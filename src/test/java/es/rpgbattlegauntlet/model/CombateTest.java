@@ -23,9 +23,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class CombateTest {
 
     @ParameterizedTest
-    @CsvSource({"MAGO,vara_aprendiz,Golpe de vara", "SANADOR,vara_aprendiz,Golpe de vara", "PICARO,daga,Puñalada",
+    @CsvSource({"MAGO,vara_kryptoi,Pulso de vara", "SANADOR,baculo_clerigo,Pulso de vara", "PICARO,daga,Puñalada",
             "GUERRERO,daga,Puñalada", "PICARO,espada_basica,Espadazo", "GUERRERO,espada_basica,Espadazo",
-            "GUERRERO,espada_pesada,Mandoble", "ARQUERO,arco_corto,Disparo", "ARQUERO,ballesta,Disparo"})
+            "GUERRERO,espada_pesada,Mandoble", "GUERRERO,espada_obsidiana,Mandoble",
+            "ARQUERO,arco_corto,Disparo", "ARQUERO,ballesta,Disparo"})
     void ataqueBasicoUsaElNombreDelArmaEnElMenuYElHistorial(ClaseHeroe clase, String codigo, String nombre) {
         var heroe = new Heroe(clase, new EstadisticasBase(150, 90, 25, 15, 25, 13, 20, 0, 0));
         heroe.equipar(CatalogoObjetos.equipo(codigo, Calidad.NORMAL, false));
@@ -36,6 +37,20 @@ class CombateTest {
         assertEquals(0, ataque.costePm());
         actuar(combate, heroe, "ataque_basico", objetivo);
         assertEquals(nombre, combate.getHistorial().getFirst().nombreHabilidad());
+    }
+
+    @Test
+    void pulsoDeVaraUsaLaMitadDeLaInteligenciaYFuncionaSinPc() {
+        var mago = new Heroe(MAGO, new EstadisticasBase(75, 100, 4, 5, 24, 14, 20, 0, 0));
+        mago.equipar(CatalogoObjetos.equipo("vara_mago", Calidad.NORMAL, false));
+        mago.consumirMagia(mago.getPmActuales());
+        var objetivo = rival(150, 1, 50, 3, 1, 100);
+        var combate = new Combate(List.of(mago), List.of(objetivo), azar(0, 0));
+
+        actuar(combate, mago, "ataque_basico", objetivo);
+
+        assertEquals(13, combate.getHistorial().getFirst().danio());
+        assertEquals(0, mago.getPmActuales());
     }
 
     @Test
@@ -98,15 +113,16 @@ class CombateTest {
         var portador = new Heroe(clase, new EstadisticasBase(100, 30, 22, 0, 10, 0, 8, 0, 0));
         var objetivo = rival(200, 1, 0, 0, 1, 0);
         var ataque = CatalogoHabilidades.ATAQUE_BASICO;
-        portador.equipar(CatalogoObjetos.equipo("maldita", Calidad.NORMAL, false));
+        portador.equipar(CatalogoObjetos.equipo("espada_maldita", Calidad.NORMAL, false));
 
         assertEquals(72, CalculoCombate.danio(portador, objetivo, ataque, false));
         int danoHabilidadConVidaCompleta = CalculoCombate.danio(portador, objetivo, portador.habilidadArma(), false);
         portador.recibirDanio(50);
-        assertEquals(83, CalculoCombate.danio(portador, objetivo, ataque, false));
-        assertTrue(CalculoCombate.danio(portador, objetivo, portador.habilidadArma(), false) > danoHabilidadConVidaCompleta);
+        assertEquals(108, CalculoCombate.danio(portador, objetivo, ataque, false));
+        assertEquals(Math.round(danoHabilidadConVidaCompleta * 1.5),
+                CalculoCombate.danio(portador, objetivo, portador.habilidadArma(), false));
         portador.recibirDanio(49);
-        assertEquals(93, CalculoCombate.danio(portador, objetivo, ataque, false));
+        assertEquals(143, CalculoCombate.danio(portador, objetivo, ataque, false));
         portador.recibirCuracion(99);
         assertEquals(72, CalculoCombate.danio(portador, objetivo, ataque, false));
         portador.recibirDanio(99);
@@ -115,7 +131,41 @@ class CombateTest {
     }
 
     @Test
-    void furiaDelCaballeroAfectaSuEspadaYContraataquePeroNoAlDanioMagico() {
+    void filoFantasmaIgnoraDefensaYResistenciaMientrasElHachaEstaEquipada() {
+        var guerrero = new Heroe(GUERRERO, new EstadisticasBase(100, 30, 20, 0, 10, 0, 20, 0, 0));
+        var objetivo = rival(200, 1, 50, 50, 1, 0);
+        guerrero.equipar(CatalogoObjetos.equipo("hacha_espectral", Calidad.NORMAL, false));
+
+        assertEquals(62, CalculoCombate.danio(guerrero, objetivo, guerrero.ataqueBasico(), false));
+        assertEquals(72, CalculoCombate.danio(guerrero, objetivo, guerrero.habilidadArma(), false));
+
+        objetivo.aplicarEstado(EstadoTemporal.PROTECCION_50, 2);
+        var combate = new Combate(List.of(guerrero), List.of(objetivo), azar());
+        var pergamino = CatalogoObjetos.pergamino("pergamino_proyectil");
+        combate.usarConsumible(combate.getTurno(), guerrero.getId(), pergamino, objetivo.getId());
+        assertEquals(33, combate.getHistorial().getFirst().danio());
+
+        guerrero.equipar(CatalogoObjetos.equipo("espada_basica", Calidad.NORMAL, false));
+        assertEquals(0, guerrero.getPenetracionFiloFantasma());
+        assertEquals(CalculoCombate.danioPergamino(objetivo, 65),
+                CalculoCombate.danioPergamino(guerrero, objetivo, 65, false));
+    }
+
+    @Test
+    void elVerdugoIgnoraLaMitadDeLaDefensaOResistencia() {
+        var verdugo = new Enemigo(TipoEnemigo.VERDUGO_ESPECTRAL,
+                new EstadisticasBase(100, 30, 20, 0, 30, 0, 8, 0, 0));
+        var objetivo = rival(200, 1, 20, 20, 1, 0);
+        var referencia = rival(200, 1, 10, 10, 1, 0);
+        var atacanteSinFilo = new Combatiente(verdugo.getEstadisticasBase());
+        for (var ataque : List.of(CatalogoEnemigos.TAJO_ESPECTRAL, CatalogoEnemigos.BOLA_FUEGO)) {
+            assertEquals(CalculoCombate.danio(atacanteSinFilo, referencia, ataque, false),
+                    CalculoCombate.danio(verdugo, objetivo, ataque, false));
+        }
+    }
+
+    @Test
+    void elCaballeroOscuroGanaUnQuincePorCientoDeDanioFisicoAMediaVida() {
         var caballero = new Enemigo(TipoEnemigo.CABALLERO_OSCURO,
                 new EstadisticasBase(100, 30, 20, 0, 14, 0, 8, 0, 0), 2);
         var objetivo = rival(200, 1, 0, 0, 1, 0);
@@ -129,7 +179,8 @@ class CombateTest {
         caballero.recibirDanio(50);
 
         assertEquals(110, CalculoCombate.danio(caballero, objetivo, espada, false));
-        assertTrue(CalculoCombate.danio(caballero, objetivo, reaccion, false) > contraataqueInicial);
+        assertEquals(Math.round(contraataqueInicial * 1.15),
+                CalculoCombate.danio(caballero, objetivo, reaccion, false));
         assertEquals(magiaInicial, CalculoCombate.danio(caballero, objetivo, hechizo, false));
     }
 

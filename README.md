@@ -74,7 +74,7 @@ Cada ciclo ordena a los participantes vivos por velocidad efectiva descendente. 
 | Sanador | Curación · 8 PC | Bendición · 6 PC |
 | Pícaro | Robar · 5 PC | Esquivar · 4 PC |
 
-El ataque básico y Defenderse son gratuitos y consumen una acción. Defenderse reduce el daño un 40 % durante un turno, o un 65 % con un escudo equipado. El escudo también eleva al 65 % la reducción del golpe cubierto por Interceptar. Interceptar protege el primer golpe que alcance al guerrero antes de su próximo turno. Si el enemigo apunta a un aliado con un ataque individual, el guerrero lo recibe en su lugar. El impacto usa la reducción de Defenderse y su protección contra quemaduras y veneno. En ataques de área, cada aliado recibe su propio golpe. Bendición aplica un 25 % a un aliado durante dos turnos. Esquivar concede 50 puntos porcentuales de esquiva durante un turno. Flecha perforante resta 4 de velocidad durante un turno al alcanzar al objetivo. Disparo preciso resta hasta 25 puntos porcentuales de esquiva en su tirada. Robar tiene una probabilidad de éxito del 20 % más dos puntos porcentuales por punto de destreza, con un tope del 90 %. Un robo exitoso coloca el objeto en el inventario y agota el botín de ese enemigo. Un intento fallido permite reintentar. El dragón puede ser objetivo de Robar y lleva el Pergamino de Dragón. El pergamino requiere 22 INT base y derrota al dragón de un solo golpe.
+El ataque básico y Defenderse son gratuitos y consumen una acción. Defenderse reduce el daño un 40 % durante un turno, o un 65 % con un escudo equipado. El escudo también eleva al 65 % la reducción del golpe cubierto por Interceptar. Interceptar protege el primer golpe que alcance al guerrero antes de su próximo turno. Si el enemigo apunta a un aliado con un ataque individual, el guerrero lo recibe en su lugar. El impacto usa la reducción de Defenderse y su protección contra quemaduras y veneno. En ataques de área, cada aliado recibe su propio golpe. Bendición aplica un 25 % a un aliado durante dos turnos. Esquivar concede 50 puntos porcentuales de esquiva durante un turno. Flecha perforante resta 4 de velocidad durante un turno al alcanzar al objetivo. Disparo preciso resta hasta 25 puntos porcentuales de esquiva en su tirada. Robar tiene una probabilidad de éxito del 20 % más dos puntos porcentuales por punto de destreza, con un tope del 90 %. Cada robo exitoso añade un objeto al inventario. Puedes repetir Robar contra el mismo enemigo hasta agotar sus objetos. Si derrotas al enemigo, solo puede soltar objetos que aún conserve. El dragón puede ser objetivo de Robar y lleva el Pergamino de Dragón. El pergamino requiere 22 INT base y derrota al dragón de un solo golpe.
 
 El historial registra una entrada por objetivo afectado, con daño o curación efectiva, esquiva y crítico. Los consumibles que recuperan PC también registran la concentración recuperada.
 
@@ -110,7 +110,7 @@ Estas estadísticas base son el punto de partida para probar los nuevos encuentr
 
 - **Nigromante.** Lanza Descarga fúnebre por 10 PC. Si cae un aliado, prioriza Reanimar por 18 PC y le devuelve el 25 % de los PV máximos. Puede hacerlo una vez por combate si conserva magia suficiente.
 - **Gólem rúnico.** Anuncia Onda rúnica, golpea al grupo en su siguiente acción y después usa Puño de piedra antes de volver a cargar. Tiene una DEF alta y una RES baja.
-- **Verdugo espectral.** Abre con Tajo espectral, marca a un héroe y dirige Sentencia espectral a ese mismo objetivo en su siguiente acción. La marca aparece sobre el héroe. Si el verdugo o el objetivo caen antes del golpe, la marca se cancela. El golpe conserva las reglas habituales de defensa e Interceptar. En la cuarta acción de su ciclo usa Barrido espectral, un ataque físico contra todos los héroes vivos con −12 de potencia.
+- **Verdugo espectral.** Abre con Tajo espectral, marca a un héroe y dirige Sentencia espectral a ese mismo objetivo en su siguiente acción. La marca aparece sobre el héroe. Si el verdugo o el objetivo caen antes del golpe, la marca se cancela. Con **Filo fantasma** ignora el 50 % de la DEF o la RES del objetivo, según el tipo de daño. El golpe marcado se puede interceptar. En la cuarta acción de su ciclo usa Barrido espectral, un ataque físico contra todos los héroes vivos con −12 de potencia.
 
 ## Fase 5 · Encuentros fijos
 
@@ -152,23 +152,32 @@ El escudo es exclusivo de guerrero y pícaro y exige tener equipada un arma de u
 
 | Pieza | Bonificaciones normales | Precio o procedencia |
 | --- | --- | --- |
-| Capucha | +1 DEF y +2 puntos porcentuales de esquiva | Equipo inicial o botín |
-| Botas | +1 DEF | Equipo inicial de todos los héroes |
-| Botas reforzadas | +1 DEF y +2 VEL | 130 MO o botín |
+| Capucha de cazador | +1 DEF y +2 puntos porcentuales de esquiva | Equipo inicial de la Arquera o botín de Goblin |
+| Túnica de cazador | +4 DEF | Equipo inicial de la Arquera, requiere 8 FUE base |
+| Calzado ligero básico | +1 DEF y +5 puntos porcentuales de esquiva | Equipo inicial de la Arquera y el Pícaro o botín de Goblin |
+| Botas Aladas | +2 DEF, +5 VEL y +12 puntos porcentuales de esquiva | Tienda, 280 MO |
+| Botas reforzadas | +4 DEF | 130 MO o botín |
+| Botas pesadas básicas | +6 DEF | Equipo inicial del Guerrero o botín de Ogro |
 | Casco reforzado | +3 DEF y +1 RES | 190 MO |
 | Casco oscuro | +3 DEF y +2 RES | Botín |
 | Escudo | +2 DEF y mejora de Defenderse e Interceptar | Botín |
 | Sombrero de mago | +1 RES y +2 de potencia mágica | Equipo inicial, requiere 12 INT base |
+| Sombrero de archimago | +2 RES y +4 de potencia mágica | 145 MO, requiere 16 INT base |
+| Túnica de archimago | +4 DEF, +1 RES y +8 de potencia mágica | 155 MO, requiere 16 INT base |
+| Capucha de clérigo | +1 RES y +2 de potencia mágica | Equipo inicial de la Sanadora |
+| Túnica de clérigo | +2 DEF, +1 RES y +4 de potencia mágica | Equipo inicial de la Sanadora |
+| Capucha de ladrón | +1 DEF, +2 puntos de crítico y +2 puntos de robo | Equipo inicial del Pícaro |
+| Túnica de ladrón | +2 DEF, +3 puntos de crítico y +3 puntos de robo | Equipo inicial del Pícaro |
 | Guantes de cuero | +1 DEF y +1 RES | Equipo inicial del Guerrero |
 | Guantes reforzados | +2 DEF | 75 MO, 14 FUE base |
 
 | Clase | Arma inicial | Torso inicial | Accesorios iniciales | Aporte al grupo |
 | --- | --- | --- | --- | --- |
-| Guerrero | Espada básica | Armadura pesada básica | Guantes de cuero y botas | Poción roja |
-| Mago | Vara de aprendiz | Túnica de aprendiz | Sombrero de mago y botas | Proyectil mágico |
-| Arquera | Arco corto | Armadura ligera básica | Capucha y botas | Poción azul |
-| Sanadora | Vara de aprendiz | Túnica de aprendiz | Sombrero de mago y botas | Cura grupal |
-| Pícaro | Daga | Ropa ligera | Capucha y botas | Poción verde |
+| Guerrero | Espada básica | Armadura pesada básica | Guantes de cuero y botas pesadas básicas | Poción roja |
+| Mago | Vara Kryptoi | Túnica de mago | Sombrero de mago | Proyectil mágico |
+| Arquera | Arco corto | Túnica de cazador | Capucha de cazador y calzado ligero | Poción azul |
+| Sanadora | Báculo de clérigo | Túnica de clérigo | Capucha de clérigo | Cura grupal |
+| Pícaro | Daga | Túnica de ladrón | Capucha de ladrón y calzado ligero | Poción verde |
 
 Cada tipo de arma concede su propio ataque. Sus tres calidades comparten el ataque y modifican las bonificaciones del arma.
 
@@ -187,15 +196,20 @@ Cada tipo de arma concede su propio ataque. Sus tres calidades comparten el ataq
 | Arco goblin | Flecha envenenada | 4 PC, potencia física +4, precisión +10 puntos porcentuales y posibilidad de envenenar al acertar |
 | Arco largo | Flecha de largo alcance | 5 PC, potencia física +12, precisión +15 puntos porcentuales y 30 % de penetración |
 | Ballesta | Virote perforante | 6 PC, potencia física +12, precisión +10 puntos porcentuales y 35 % de penetración |
-| Vara de aprendiz | Pulso de vara | 5 PC, potencia mágica +13 |
-| Vara mágica | Destello arcano | 4 PC, potencia mágica +12 |
-| Vara de chamán | Eco de la tormenta | 9 PC, potencia mágica +10 a todos los enemigos y −4 VEL durante un turno |
+| Báculo de clérigo | Luz sagrada | 4 PC, daño mágico con +10 de potencia. El báculo da +4 INT |
+| Vara Kryptoi | Pulso Kryptoi | 5 PC, potencia mágica +12. La vara da +5 INT |
+| Vara de mago | Descarga arcana | 5 PC, potencia mágica +13. La vara da +8 INT |
+| Bastón de chamán | Eco de la tormenta | 9 PC, potencia mágica +10 a todos los enemigos y −4 VEL durante un turno |
 | Vara avanzada | Descarga astral | 8 PC, potencia mágica +22 |
 | Garrote | Impacto contundente | 5 PC, potencia física +14 y 15 % de penetración |
 
 La daga ritual tiene +5 FUE y +3 puntos porcentuales de crítico en calidad normal. Requiere 12 FUE base y la pueden equipar guerrero y pícaro. Se obtiene de los chamanes y los nigromantes. Ambos pueden llevarla como botín o perderla con Robar. Sangría ritual cuenta los PV que pierde el objetivo tras sus defensas, incluidos los críticos, y la curación se limita a los PV máximos del portador.
 
-La Espada maldita concede **Furia maldita** al caballero oscuro y al guerrero o pícaro que la equipe. Por cada punto porcentual de PV perdido, añade 0,3 puntos porcentuales al daño físico final antes del redondeo. A media vida da +15 % y el bono se acerca al +30 % al quedarse con muy pocos PV. La pasiva afecta a golpes básicos, habilidades físicas y contraataques. Los hechizos, pergaminos y daños periódicos usan sus propias fórmulas.
+La Espada maldita concede **Furia maldita** al guerrero o pícaro que la equipe. Cada 1 % de PV perdidos aumenta su daño físico un 1 % antes del redondeo. A media vida, el bono es del 50 %. La pasiva afecta a golpes básicos, habilidades físicas y contraataques de estos héroes.
+
+El Caballero oscuro gana un 0,3 % de daño físico por cada 1 % de PV perdidos. A media vida, su bono es del 15 %.
+
+**Azote de dragones** aumenta el daño directo contra dragones mientras el arma esté equipada. Se aplica a ataques básicos, habilidades y pergaminos ofensivos. La Cimitarra dracónica da +30 %, el Cetro del Invierno da +75 % y las otras armas con la pasiva dan +50 %.
 
 ## Fase 7 · Botín y calidades
 
@@ -203,11 +217,11 @@ Para los enemigos de la siguiente tabla se hace una tirada independiente. Si la 
 
 | Enemigo | Probabilidad de soltar | Reparto si suelta |
 | --- | ---: | --- |
-| Goblin | 35 % | Daga curva 45 %, capucha 30 %, armadura ligera 25 % |
+| Goblin | 35 % | Daga curva 45 %, capucha de cazador 25 %, armadura ligera 20 %, calzado ligero 10 % |
 | Goblin arquero | 40 % | Arco goblin 75 %, daga curva 25 % |
 | Esqueleto | 40 % | Espada antigua 40 %, escudo 35 %, armadura antigua 25 % |
-| Chamán | 50 % | Vara de chamán 30 %, túnica de chamán 30 %, Proyectil mágico 40 % |
-| Ogro | 65 % | Garrote 50 %, armadura pesada 30 %, botas reforzadas 20 % |
+| Chamán | 50 % | Bastón de chamán 30 %, túnica de chamán 30 %, Proyectil mágico 40 % |
+| Ogro | 65 % | Garrote 50 %, armadura pesada 30 %, botas reforzadas 10 %, botas pesadas 10 % |
 | Caballero oscuro | 75 % | Espada maldita 40 %, armadura oscura 35 %, casco oscuro 25 % |
 | Nigromante | 60 % | Vara de osario 35 %, capucha funeraria 25 %, daga ritual 10 %, poción dorada 30 % |
 | Gólem rúnico | 70 % | Coraza rúnica 75 %, Protección divina 25 % |
@@ -224,7 +238,9 @@ Estos enemigos del reino dracónico entregan todos los objetos de su fila al ven
 | Vorgath | Ventisca, Cetro del Invierno y Armadura de escarcha |
 | Vitrion | Espada de obsidiana y Armadura de obsidiana |
 
-Si Robar tiene éxito, cualquiera de los dos draconianos puede perder la cimitarra o la ballesta (50 % cada una). Vorgath puede perder Ventisca (35 %), el cetro (35 %) o la armadura (30 %). Vitrion puede perder la espada o la armadura (50 % cada una).
+Si Robar tiene éxito, cualquiera de los dos draconianos puede perder las Botas Aladas (40 %), la cimitarra (30 %) o la ballesta (30 %). Vorgath puede perder Ventisca (35 %), el cetro (35 %) o la armadura (30 %). Vitrion puede perder la espada o la armadura (50 % cada una).
+
+En un robo exitoso, cada cuatro puntos porcentuales de probabilidad de robo trasladan un punto porcentual de la calidad inferior a la superior. Con un 90 % de probabilidad de robo, una pieza de calidad variable tiene un 13 % de salir inferior, un 50 % normal y un 37 % superior. Los consumibles y el equipo de calidad fija siguen su regla habitual.
 
 | Calidad | Probabilidad | Multiplicador | Venta sobre el valor base | Recompra sobre el valor base |
 | --- | ---: | ---: | ---: | ---: |
@@ -249,7 +265,7 @@ Las siguientes piezas se consiguen como botín o mediante Robar. Los consumibles
 | Vara de osario | +10 INT, dos manos, Descarga fúnebre por 7 PC | 18 INT | 200 MO |
 | Capucha funeraria | +1 DEF y +2 RES | — | 75 MO |
 | Coraza rúnica | +13 DEF y −4 VEL | 20 FUE | 220 MO |
-| Hacha espectral | +11 FUE, dos manos, Sentencia espectral por 6 PC con 25 % de penetración | 18 FUE | 210 MO |
+| Hacha espectral | +11 FUE, dos manos y Sentencia espectral por 6 PC. Filo fantasma ignora la DEF y la RES para todo el daño directo del portador, incluidos los pergaminos ofensivos | 18 FUE | 210 MO |
 | Yelmo espectral | +2 DEF y +2 puntos porcentuales de esquiva | 14 FUE | 105 MO |
 
 ## Fase 8 · Tienda y economía

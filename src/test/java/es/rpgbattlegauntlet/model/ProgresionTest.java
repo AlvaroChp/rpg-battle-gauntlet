@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayDeque;
 import java.util.List;
+import java.util.Set;
 import java.util.Random;
 
 import static es.rpgbattlegauntlet.enums.Atributo.FUE;
@@ -50,10 +51,13 @@ class ProgresionTest {
         var mago = partida.getEquipo().getLast();
         assertEquals(19, guerrero.getEstadisticasBase().fuerza() + guerrero.getBonificaciones().fuerza());
         assertEquals("escudo", guerrero.getEquipo().get(RanuraEquipo.ESCUDO).codigo());
+        assertEquals("Botas pesadas básicas", guerrero.getEquipo().get(RanuraEquipo.BOTAS).nombre());
         assertFalse(guerrero.getEquipo().containsKey(RanuraEquipo.GUANTES));
-        assertEquals(26, guerrero.getDefensaEfectiva());
+        assertEquals(31, guerrero.getDefensaEfectiva());
         assertEquals(3, guerrero.getVelocidadEfectiva());
         assertEquals(5, mago.getBonificaciones().potenciaMagica());
+        assertEquals("vara_kryptoi", mago.getEquipo().get(RanuraEquipo.ARMAS).codigo());
+        assertEquals(5, arquero.getEquipo().get(RanuraEquipo.BOTAS).bonificaciones().esquiva());
 
         partida.comprar("arco_largo", null);
         var arco = objeto(partida, "arco_largo");
@@ -71,7 +75,7 @@ class ProgresionTest {
         assertFalse(partida.getInventario().contains(inicial));
         assertTrue(partida.getOfertas().stream().noneMatch(oferta -> oferta.objeto() == inicial));
         partida.desequipar(arquero.getId(), RanuraEquipo.ARMADURAS);
-        var armaduraInicial = objeto(partida, "ligera_basica");
+        var armaduraInicial = objeto(partida, "tunica_cazador");
         oro = partida.getOro();
         partida.vender(armaduraInicial.id());
         assertEquals(oro + armaduraInicial.precioVenta(), partida.getOro());
@@ -104,7 +108,7 @@ class ProgresionTest {
     void cadaArmaTieneSuPropioAtaqueYLoConservaEnTodasLasCalidades() {
         var codigos = java.util.stream.Stream.concat(
                 CatalogoObjetos.tienda().stream().filter(objeto -> objeto.categoria() == ARMAS).map(Objeto::codigo),
-                java.util.stream.Stream.of("espada_esqueleto", "maldita", "vara_chaman", "arco_goblin")).toList();
+                java.util.stream.Stream.of("espada_antigua", "espada_maldita", "baston_chaman", "arco_goblin")).toList();
         var habilidades = new java.util.HashSet<String>();
         for (String codigo : codigos) {
             var habilidad = CatalogoObjetos.equipo(codigo, NORMAL, false).habilidad();
@@ -117,7 +121,7 @@ class ProgresionTest {
     @Test
     void filoDeLaMaldicionInfligeDanioYDebilitaLaDefensa() {
         var guerrero = new Heroe(GUERRERO, new EstadisticasBase(150, 20, 20, 15, 3, 8, 6, 5, 5));
-        guerrero.equipar(CatalogoObjetos.equipo("maldita", SUPERIOR, false));
+        guerrero.equipar(CatalogoObjetos.equipo("espada_maldita", SUPERIOR, false));
         var enemigo = new Combatiente(new EstadisticasBase(100, 0, 1, 15, 0, 0, 1, 0, 0));
         var combate = new Combate(List.of(guerrero), List.of(enemigo), azar());
         combate.ejecutar(new AccionCombate(combate.getTurno(), guerrero.getId(), "filo_maldicion", enemigo.getId()));
@@ -142,7 +146,7 @@ class ProgresionTest {
     @Test
     void ecoDeLaTormentaDaniaYRalentizaSoloALosSupervivientes() {
         var mago = CatalogoHeroes.crearHeroe(MAGO);
-        mago.equipar(CatalogoObjetos.equipo("vara_chaman", NORMAL, false));
+        mago.equipar(CatalogoObjetos.equipo("baston_chaman", NORMAL, false));
         var rival = new Combatiente(new EstadisticasBase(100, 0, 1, 0, 0, 0, 8, 0, 100));
         var fragil = new Combatiente(new EstadisticasBase(12, 0, 1, 0, 0, 0, 7, 0, 100));
         var combate = new Combate(List.of(mago), List.of(rival, fragil), azar());
@@ -186,26 +190,46 @@ class ProgresionTest {
         assertTrue(combate.puedeSerRobado(goblin));
         var robado = combate.ejecutar(new AccionCombate(combate.getTurno(), picaro.getId(), "robar", goblin.getId()));
         assertEquals("daga_curva", robado.codigo());
-        assertFalse(combate.puedeSerRobado(goblin));
-        assertThrows(IllegalArgumentException.class, () -> combate.ejecutar(
-                new AccionCombate(combate.getTurno(), picaro.getId(), "robar", goblin.getId())));
+        assertTrue(combate.puedeSerRobado(goblin));
         assertEquals(15, picaro.getPmActuales());
     }
 
     @Test
+    void elPicaroPuedeAgotarElBotinDeUnEnemigoSinDuplicados() {
+        var picaro = CatalogoHeroes.crearHeroe(PICARO);
+        var goblin = CatalogoEnemigos.crear(GOBLIN);
+        var combate = new Combate(List.of(picaro), List.of(goblin), new Random() {
+            @Override
+            public int nextInt(int limite) { return 0; }
+        });
+        for (String codigo : List.of("daga_curva", "capucha", "ligera", "calzado_ligero")) {
+            assertTrue(combate.puedeSerRobado(goblin));
+            assertEquals(codigo, combate.ejecutar(
+                    new AccionCombate(combate.getTurno(), picaro.getId(), "robar", goblin.getId())).codigo());
+        }
+
+        assertFalse(combate.puedeSerRobado(goblin));
+        assertThrows(IllegalArgumentException.class, () -> combate.ejecutar(
+                new AccionCombate(combate.getTurno(), picaro.getId(), "robar", goblin.getId())));
+        assertTrue(GeneradorBotin.alVencer(GOBLIN, combate.objetosRobados(goblin.getId()), azar()).isEmpty());
+        assertEquals("capucha", GeneradorBotin.alVencer(GOBLIN, Set.of("daga_curva"), azar(0, 0, 35)).getFirst().codigo());
+    }
+
+    @Test
     void armaRobadaEntraEnInventarioYLaDestrezaSubeLaProbabilidadDeRobo() {
-        var partida = new Partida(azar(69, 0, 35, 99, 99));
+        var partida = new Partida(azar(69, 0, 70, 99, 99));
         partida.seleccionarHeroes(List.of(PICARO, ARQUERO, GUERRERO));
         var combate = partida.iniciarCombate(PRUEBAS);
         var goblin = combate.getEnemigos().getFirst();
         var picaro = partida.getEquipo().getFirst();
         partida.actuar(new AccionCombate(combate.getTurno(), picaro.getId(), "robar", goblin.getId()));
         assertSame(objeto(partida, "daga_curva"), partida.getHistorial().getFirst().objetoRobado());
+        assertEquals(SUPERIOR, objeto(partida, "daga_curva").calidad());
         partida.actuar(new AccionCombate(combate.getTurno(), partida.getEquipo().get(1).getId(), "ataque_basico", goblin.getId()));
         assertTrue(partida.getBotin().isEmpty());
         partida.invertir(picaro.getId(), DES, 3);
         assertEquals(28, picaro.getEstadisticasBase().destreza());
-        assertEquals(76, picaro.probabilidadRobo());
+        assertEquals(81, picaro.probabilidadRobo());
     }
 
     @Test
@@ -220,12 +244,12 @@ class ProgresionTest {
         assertTrue(partida.tieneOroIlimitado());
         assertEquals(100, partida.getOro());
         partida.comprar("vara_avanzada", null);
-        partida.comprar("meteorito", null);
-        partida.comprar("meteorito", null);
-        var pergaminos = partida.getInventario().stream().filter(objeto -> objeto.codigo().equals("meteorito")).toList();
+        partida.comprar("pergamino_meteorito", null);
+        partida.comprar("pergamino_meteorito", null);
+        var pergaminos = partida.getInventario().stream().filter(objeto -> objeto.codigo().equals("pergamino_meteorito")).toList();
         assertEquals(2, pergaminos.size());
         assertNotEquals(pergaminos.get(0).id(), pergaminos.get(1).id());
-        var ofertaFija = partida.getOfertas().stream().filter(oferta -> oferta.objeto().codigo().equals("meteorito"))
+        var ofertaFija = partida.getOfertas().stream().filter(oferta -> oferta.objeto().codigo().equals("pergamino_meteorito"))
                 .findFirst().orElseThrow();
         assertNull(ofertaFija.existencias());
 
@@ -241,19 +265,19 @@ class ProgresionTest {
     @Test
     void recompraConservaIdentidadYElCatalogoFijoNoSeRepone() {
         var partida = trasPrimerEncuentro();
-        partida.comprar("proyectil", null);
+        partida.comprar("pergamino_proyectil", null);
         var pergamino = partida.getInventario().getLast();
-        assertThrows(IllegalArgumentException.class, () -> partida.comprar("proyectil", null));
+        assertThrows(IllegalArgumentException.class, () -> partida.comprar("pergamino_proyectil", null));
 
         partida.vender(pergamino.id());
-        assertEquals(2, partida.getOfertas().stream().filter(oferta -> oferta.objeto().codigo().equals("proyectil")).count());
+        assertEquals(2, partida.getOfertas().stream().filter(oferta -> oferta.objeto().codigo().equals("pergamino_proyectil")).count());
         var segundaMano = partida.getOfertas().stream().filter(oferta -> pergamino.id().equals(oferta.objeto().id()))
                 .findFirst().orElseThrow();
         assertEquals(pergamino.precioVenta() * 2, segundaMano.precio());
         partida.comprar(null, pergamino.id());
         assertSame(pergamino, partida.getInventario().getLast());
         assertThrows(IllegalArgumentException.class, () -> partida.comprar(null, pergamino.id()));
-        assertThrows(IllegalArgumentException.class, () -> partida.comprar("proyectil", null));
+        assertThrows(IllegalArgumentException.class, () -> partida.comprar("pergamino_proyectil", null));
     }
 
     @Test
@@ -262,17 +286,17 @@ class ProgresionTest {
         var mago = partida.getEquipo().getLast();
         mago.recibirDanio(10);
         mago.consumirMagia(21);
-        partida.comprar("azul", null);
-        partida.comprar("azul", null);
-        assertEquals(3, partida.getInventario().stream().filter(objeto -> objeto.codigo().equals("azul"))
+        partida.comprar("pocion_azul", null);
+        partida.comprar("pocion_azul", null);
+        assertEquals(3, partida.getInventario().stream().filter(objeto -> objeto.codigo().equals("pocion_azul"))
                 .map(Objeto::id).distinct().count());
         var primera = partida.getInventario().getLast();
         partida.usarConsumible(0, mago.getId(), primera.id(), mago.getId());
         assertEquals(75, mago.getPvActuales());
         assertEquals(100, mago.getPmActuales());
-        assertEquals(2, partida.getInventario().stream().filter(objeto -> objeto.codigo().equals("azul")).count());
+        assertEquals(2, partida.getInventario().stream().filter(objeto -> objeto.codigo().equals("pocion_azul")).count());
         assertThrows(IllegalArgumentException.class, () -> partida.usarConsumible(0, mago.getId(), primera.id(), mago.getId()));
-        assertNull(partida.getOfertas().stream().filter(oferta -> oferta.objeto().codigo().equals("azul"))
+        assertNull(partida.getOfertas().stream().filter(oferta -> oferta.objeto().codigo().equals("pocion_azul"))
                 .findFirst().orElseThrow().existencias());
         assertThrows(IllegalArgumentException.class, () -> partida.comprar("vara_avanzada", null));
     }
@@ -281,15 +305,15 @@ class ProgresionTest {
     void pergaminoPideInteligenciaBaseRespetaResistenciaYNoGastaPm() {
         var partida = trasPrimerEncuentro();
         var mago = partida.getEquipo().getLast();
-        partida.comprar("ventisca", null);
-        var pergamino = objeto(partida, "ventisca");
+        partida.comprar("pergamino_ventisca", null);
+        var pergamino = objeto(partida, "pergamino_ventisca");
         var combate = partida.avanzarRonda(1);
         var primerActor = combate.getOrdenActuacion().getFirst();
         var enemigo = combate.getEnemigos().getFirst();
 
         assertThrows(IllegalArgumentException.class, () -> partida.usarConsumible(combate.getTurno(),
                 primerActor.getId(), pergamino.id(), null));
-        assertEquals(pergamino, objeto(partida, "ventisca"));
+        assertEquals(pergamino, objeto(partida, "pergamino_ventisca"));
         while (combate.getOrdenActuacion().getFirst() != mago) {
             partida.actuar(new AccionCombate(combate.getTurno(), combate.getOrdenActuacion().getFirst().getId(), "defender", null));
         }
@@ -309,7 +333,21 @@ class ProgresionTest {
         var ofertas = new Tienda().ofertas(false, false, false);
         assertEquals(4, ofertas.stream().map(oferta -> oferta.objeto().categoria()).distinct().count());
         assertEquals(8, ofertas.stream().filter(oferta -> oferta.objeto().categoria() == ARMAS).count());
-        assertEquals(9, ofertas.stream().filter(oferta -> oferta.objeto().categoria() == ARMADURAS).count());
+        var varaDeMago = ofertas.stream().map(oferta -> oferta.objeto())
+                .filter(objeto -> objeto.codigo().equals("vara_mago")).findFirst().orElseThrow();
+        assertEquals("Vara de mago", varaDeMago.nombre());
+        assertEquals("pulso", varaDeMago.habilidad().id());
+        assertEquals(11, ofertas.stream().filter(oferta -> oferta.objeto().categoria() == ARMADURAS).count());
+        var botasAladas = ofertas.stream().filter(oferta -> oferta.objeto().codigo().equals("botas_aladas"))
+                .findFirst().orElseThrow();
+        assertEquals(280, botasAladas.precio());
+        assertEquals(RanuraEquipo.BOTAS, botasAladas.objeto().ranura());
+        assertEquals(2, botasAladas.objeto().bonificaciones().defensa());
+        assertEquals(5, botasAladas.objeto().bonificaciones().velocidad());
+        assertEquals(12, botasAladas.objeto().bonificaciones().esquiva());
+        var botasReforzadas = ofertas.stream().map(oferta -> oferta.objeto())
+                .filter(objeto -> objeto.codigo().equals("botas")).findFirst().orElseThrow();
+        assertEquals(4, botasReforzadas.bonificaciones().defensa());
         assertEquals(4, ofertas.stream().filter(oferta -> oferta.objeto().categoria() == POCIONES).count());
         assertEquals(10, ofertas.stream().filter(oferta -> oferta.objeto().categoria() == PERGAMINOS).count());
         assertTrue(ofertas.stream().filter(oferta -> oferta.objeto().categoria() == PERGAMINOS)
@@ -321,11 +359,11 @@ class ProgresionTest {
         var partida = trasPrimerEncuentro();
         var vivo = partida.getEquipo().getFirst();
         var caido = partida.getEquipo().get(1);
-        partida.comprar("revitalizacion", null);
-        var pocion = objeto(partida, "revitalizacion");
+        partida.comprar("pocion_revitalizacion", null);
+        var pocion = objeto(partida, "pocion_revitalizacion");
         assertThrows(IllegalArgumentException.class,
                 () -> partida.usarConsumible(0, vivo.getId(), pocion.id(), caido.getId()));
-        assertSame(pocion, objeto(partida, "revitalizacion"));
+        assertSame(pocion, objeto(partida, "pocion_revitalizacion"));
         caido.recibirDanio(caido.getPvActuales());
         partida.usarConsumible(0, vivo.getId(), pocion.id(), caido.getId());
         assertEquals(25, caido.getPvActuales());
@@ -339,7 +377,7 @@ class ProgresionTest {
         guerrero.recibirDanio(150);
         var rival = new Combatiente(new EstadisticasBase(100, 0, 1, 0, 0, 0, 1, 0, 0));
         var combate = new Combate(List.of(mago, guerrero), List.of(rival), azar());
-        var pocion = CatalogoObjetos.tienda().stream().filter(item -> item.codigo().equals("revitalizacion"))
+        var pocion = CatalogoObjetos.tienda().stream().filter(item -> item.codigo().equals("pocion_revitalizacion"))
                 .findFirst().orElseThrow().nuevaUnidad(false);
         combate.usarConsumible(combate.getTurno(), mago.getId(), pocion, guerrero.getId());
         assertEquals(37, guerrero.getPvActuales());
@@ -355,7 +393,7 @@ class ProgresionTest {
         var mago = new Heroe(MAGO, new EstadisticasBase(75, 100, 4, 5, 22, 14, 16, 5, 5));
         var combate = new Combate(List.of(picaro, mago), List.of(dragon), azar(69));
         var requiem = combate.ejecutar(new AccionCombate(combate.getTurno(), picaro.getId(), "robar", dragon.getId()));
-        assertEquals("requiem_dragon", requiem.codigo());
+        assertEquals("pergamino_requiem_dragon", requiem.codigo());
         assertEquals(22, requiem.inteligenciaMinima());
         assertFalse(requiem.cumpleRequisitos(CatalogoHeroes.crearHeroe(MAGO)));
         assertFalse(combate.puedeSerRobado(dragon));
@@ -375,8 +413,8 @@ class ProgresionTest {
         var partida = trasPrimerEncuentro();
         var mago = partida.getEquipo().getLast();
         mago.consumirMagia(55);
-        partida.comprar("verde", null);
-        var pocion = objeto(partida, "verde");
+        partida.comprar("pocion_verde", null);
+        var pocion = objeto(partida, "pocion_verde");
         var combate = partida.avanzarRonda(1);
         int turno = combate.getTurno();
         var actor = combate.getOrdenActuacion().getFirst();
@@ -394,8 +432,8 @@ class ProgresionTest {
     void pocionSinRecuperacionNoSaleDelInventarioNiConsumeTurno() {
         var partida = trasPrimerEncuentro();
         var mago = partida.getEquipo().getLast();
-        partida.comprar("verde", null);
-        var pocion = objeto(partida, "verde");
+        partida.comprar("pocion_verde", null);
+        var pocion = objeto(partida, "pocion_verde");
 
         assertThrows(IllegalArgumentException.class,
                 () -> partida.usarConsumible(0, mago.getId(), pocion.id(), mago.getId()));
@@ -416,7 +454,7 @@ class ProgresionTest {
         var rival = new Combatiente(new EstadisticasBase(80, 0, 5, 4, 0, 2, 1, 0, 0));
         var combate = new Combate(List.of(mago), List.of(rival), azar());
         mago.recibirDanio(60);
-        Objeto pergamino = CatalogoObjetos.pergamino("proteccion");
+        Objeto pergamino = CatalogoObjetos.pergamino("pergamino_proteccion");
 
         combate.usarConsumible(1, mago.getId(), pergamino, null);
 
@@ -457,6 +495,12 @@ class ProgresionTest {
         assertEquals(69, daga.precioRecompra());
         assertEquals("Daga curva afilada", GeneradorBotin.tirar(GOBLIN, azar(34, 25, 85)).orElseThrow().nombre());
         assertEquals("Daga curva astillada", GeneradorBotin.tirar(GOBLIN, azar(34, 44, 34)).orElseThrow().nombre());
+        assertEquals("Calzado ligero gastado", GeneradorBotin.tirar(GOBLIN, azar(34, 90, 34)).orElseThrow().nombre());
+        assertEquals("Calzado ligero de buena factura", GeneradorBotin.tirar(GOBLIN, azar(34, 95, 85)).orElseThrow().nombre());
+        assertEquals("Botas reforzadas templadas", GeneradorBotin.tirar(OGRO, azar(64, 80, 85)).orElseThrow().nombre());
+        var botasPesadas = GeneradorBotin.tirar(OGRO, azar(64, 90, 85)).orElseThrow();
+        assertEquals("Botas pesadas templadas", botasPesadas.nombre());
+        assertEquals(8, botasPesadas.bonificaciones().defensa());
         assertTrue(GeneradorBotin.tirar(GOBLIN_ARQUERO, azar(40)).isEmpty());
         assertEquals("Arco goblin reforzado", GeneradorBotin.tirar(GOBLIN_ARQUERO, azar(39, 74, 85)).orElseThrow().nombre());
         assertEquals("daga_curva", GeneradorBotin.tirar(GOBLIN_ARQUERO, azar(39, 75, 35)).orElseThrow().codigo());
@@ -466,15 +510,15 @@ class ProgresionTest {
         assertEquals(SUPERIOR, oscura.calidad());
         assertEquals(-5, oscura.bonificaciones().velocidad());
         assertEquals(20, oscura.fuerzaMinima());
-        assertEquals("Vara de chamán ritual", GeneradorBotin.tirar(CHAMAN, azar(49, 29, 85)).orElseThrow().nombre());
+        assertEquals("Bastón de chamán ritual", GeneradorBotin.tirar(CHAMAN, azar(49, 29, 85)).orElseThrow().nombre());
         assertEquals("Túnica de chamán ritual", GeneradorBotin.tirar(CHAMAN, azar(49, 30, 85)).orElseThrow().nombre());
-        assertEquals("tunica_chaman", GeneradorBotin.elegirBotinRobado(CHAMAN, azar(59, 35)).codigo());
+        assertEquals("tunica_chaman", GeneradorBotin.elegirBotinRobado(CHAMAN, azar(59, 35), 75, Set.of()).codigo());
         var proyectil = GeneradorBotin.tirar(CHAMAN, azar(49, 60)).orElseThrow();
         var comprado = CatalogoObjetos.tienda().stream()
-                .filter(objeto -> objeto.codigo().equals("proyectil")).findFirst().orElseThrow();
-        var robado = GeneradorBotin.elegirBotinRobado(CHAMAN, azar(99));
-        assertEquals("proyectil", proyectil.codigo());
-        assertEquals("proyectil", robado.codigo());
+                .filter(objeto -> objeto.codigo().equals("pergamino_proyectil")).findFirst().orElseThrow();
+        var robado = GeneradorBotin.elegirBotinRobado(CHAMAN, azar(99), 75, Set.of());
+        assertEquals("pergamino_proyectil", proyectil.codigo());
+        assertEquals("pergamino_proyectil", robado.codigo());
         assertNull(proyectil.calidad());
         assertEquals(comprado.efecto(), proyectil.efecto());
         assertEquals(comprado.efecto(), robado.efecto());
@@ -484,18 +528,21 @@ class ProgresionTest {
     @Test
     void botinDraconicoUsaLaBallestaSuperiorYVentiscaAplicaEscarcha() {
         for (var tipo : List.of(DRACONIANO_CIMITARRA, DRACONIANO_BALLESTA)) {
-            var robado = GeneradorBotin.elegirBotinRobado(tipo, azar(50));
+            var robado = GeneradorBotin.elegirBotinRobado(tipo, azar(50), 75, Set.of());
             assertEquals("Ballesta dracónica", robado.nombre());
             assertEquals(SUPERIOR, robado.calidad());
         }
-        var botinVorgath = GeneradorBotin.alVencer(DRAGON_ESCARCHA, true, azar(34, 85));
-        assertEquals(List.of("ventisca", "cetro_invierno", "armadura_escarcha"), botinVorgath.stream().map(Objeto::codigo).toList());
+        var botinVorgath = GeneradorBotin.alVencer(DRAGON_ESCARCHA, Set.of(), azar(34, 85));
+        assertEquals(List.of("pergamino_ventisca", "cetro_invierno", "armadura_escarcha"), botinVorgath.stream().map(Objeto::codigo).toList());
         var ventisca = botinVorgath.getFirst();
-        assertTrue(GeneradorBotin.permiteRobo(DRAGON_ESCARCHA));
-        assertEquals("armadura_escarcha", GeneradorBotin.elegirBotinRobado(DRAGON_ESCARCHA, azar(70, 35)).codigo());
-        assertTrue(GeneradorBotin.permiteRobo(DRAGON_OBSIDIANA));
-        assertEquals("espada_obsidiana", GeneradorBotin.elegirBotinRobado(DRAGON_OBSIDIANA, azar(49, 35)).codigo());
-        assertEquals("armadura_obsidiana", GeneradorBotin.elegirBotinRobado(DRAGON_OBSIDIANA, azar(50, 35)).codigo());
+        assertTrue(GeneradorBotin.quedanObjetosParaRobar(DRAGON_ESCARCHA, Set.of()));
+        assertEquals(List.of("cetro_invierno", "armadura_escarcha"),
+                GeneradorBotin.alVencer(DRAGON_ESCARCHA, Set.of("pergamino_ventisca"), azar(34, 85))
+                        .stream().map(Objeto::codigo).toList());
+        assertEquals("armadura_escarcha", GeneradorBotin.elegirBotinRobado(DRAGON_ESCARCHA, azar(70, 35), 75, Set.of()).codigo());
+        assertTrue(GeneradorBotin.quedanObjetosParaRobar(DRAGON_OBSIDIANA, Set.of()));
+        assertEquals("espada_obsidiana", GeneradorBotin.elegirBotinRobado(DRAGON_OBSIDIANA, azar(49, 35), 75, Set.of()).codigo());
+        assertEquals("armadura_obsidiana", GeneradorBotin.elegirBotinRobado(DRAGON_OBSIDIANA, azar(50, 35), 75, Set.of()).codigo());
         var mago = CatalogoHeroes.crearHeroe(MAGO);
         var guerrero = CatalogoHeroes.crearHeroe(GUERRERO);
         var ogro = CatalogoEnemigos.crear(OGRO);
@@ -516,17 +563,43 @@ class ProgresionTest {
     }
 
     @Test
+    void ambosDraconianosLlevanBotasAladasYLaProbabilidadDeRoboMejoraSuCalidad() {
+        for (var tipo : List.of(DRACONIANO_CIMITARRA, DRACONIANO_BALLESTA)) {
+            var roboBajo = GeneradorBotin.elegirBotinRobado(tipo, azar(60, 18), 40, Set.of());
+            var roboAlto = GeneradorBotin.elegirBotinRobado(tipo, azar(60, 18), 90, Set.of());
+            assertEquals("botas_aladas", roboBajo.codigo());
+            assertEquals(roboBajo.codigo(), roboAlto.codigo());
+            assertEquals(INFERIOR, roboBajo.calidad());
+            assertEquals(NORMAL, roboAlto.calidad());
+            assertEquals(SUPERIOR, GeneradorBotin.elegirBotinRobado(tipo, azar(99, 70), 90, Set.of()).calidad());
+        }
+    }
+
+    @Test
     void equipoDeLosDragonesAplicaSusEfectosEspeciales() {
         var stats = new EstadisticasBase(300, 40, 24, 10, 24, 10, 10, 0, 0);
         var guerrero = new Heroe(GUERRERO, stats);
         var enemigo = new Enemigo(GOBLIN, stats);
         var dragon = new Enemigo(DRAGON_ESCARCHA, stats);
-        for (var codigo : List.of("espada_obsidiana", "cetro_invierno")) {
-            var habilidad = CatalogoObjetos.habilidadArma(codigo).orElseThrow();
-            int normal = CalculoCombate.danio(guerrero, enemigo, habilidad, false);
-            assertEquals(Math.round(normal * habilidad.multiplicadorContraDragones()),
-                    CalculoCombate.danio(guerrero, dragon, habilidad, false));
-        }
+        var bonos = java.util.Map.of("espada_obsidiana", 50, "cetro_invierno", 75, "ballesta_cazadragones", 50,
+                "vara_draconica", 50, "aguijon_riscos", 50, "daga_colmillo", 50, "cimitarra_draconica", 30);
+        bonos.forEach((codigo, bono) -> {
+            var arma = CatalogoObjetos.equipo(codigo, NORMAL, false);
+            var portador = new Heroe(arma.getClasesCompatibles().getFirst(), stats);
+            portador.equipar(arma);
+            assertEquals(bono.intValue(), arma.getBonoDanioContraDragones());
+            double multiplicador = 1 + bono / 100.0;
+            for (var ataque : List.of(portador.ataqueBasico(), arma.habilidad())) {
+                int normal = CalculoCombate.danio(portador, enemigo, ataque, false);
+                // El multiplicador se aplica antes de redondear el daño.
+                assertEquals(normal * multiplicador, CalculoCombate.danio(portador, dragon, ataque, false), 1.0);
+            }
+            int danioPergamino = CalculoCombate.danioPergamino(portador, enemigo, 100, false);
+            assertEquals(Math.round(danioPergamino * multiplicador),
+                    CalculoCombate.danioPergamino(portador, dragon, 100, false));
+        });
+        assertEquals(CalculoCombate.danioPergamino(guerrero, enemigo, 100, false),
+                CalculoCombate.danioPergamino(guerrero, dragon, 100, false));
         var daga = CatalogoObjetos.habilidadArma("aguijon_riscos").orElseThrow();
         assertEquals(EstadoTemporal.ENVENENADO, daga.estado());
         assertEquals(2, daga.duracion());

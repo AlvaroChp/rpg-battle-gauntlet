@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ballestas · RPG Battle Gauntlet</title>
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #181513; color: #f7efe4; }
+    body { margin: 0; }
+    main { max-width: 780px; margin: auto; padding: clamp(16px, 5vw, 48px); }
+    h1 { font: bold 2.5rem Georgia, serif; margin: 0; }
+    h2 { font: bold 1.15rem Georgia, serif; margin: 0; }
+    p { margin: 4px 0 0; }
+    header p, .detalle { color: #d5c4b2; }
+    ul { display: grid; gap: 8px; list-style: none; padding: 0; margin: 24px 0 0; }
+    li { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 14px; padding: 10px 12px; border: 1px solid #554337; border-radius: 8px; background: #28201a; }
+    .icono { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 6px; background: #161210; }
+    img { display: block; }
+    .detalle { font-size: .88rem; }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Ballestas</h1>
+      <p>Iconos PNG a su tamaño original.</p>
+    </header>
+    <ul>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/ballesta.png" alt=""></div>
+        <div>
+          <h2>Ballesta</h2>
+          <p>Disparo · 0 PC / Virote perforante · 6 PC</p>
+          <p class="detalle">+10 FUE en calidad normal · <code>ballesta.png</code></p>
+        </div>
+      </li>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/ballesta.png" alt=""></div>
+        <div>
+          <h2>Ballesta Cazadragones</h2>
+          <p>Disparo · 0 PC / Virote rompeescamas · 8 PC</p>
+          <p>Azote de dragones (pasiva) · +50 % de daño directo contra dragones.</p>
+          <p class="detalle">+17 FUE en calidad normal · <code>ballesta.png</code></p>
+        </div>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>

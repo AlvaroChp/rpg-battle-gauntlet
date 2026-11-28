@@ -38,7 +38,7 @@ public class ControladorPartidas {
 
     public record Perfil(ClaseHeroe clase, EstadisticasBase base, List<Objeto> equipoInicial, Objeto regaloInicial) {}
     public record FichaEnemigo(TipoEnemigo tipo, EstadisticasBase base, Map<Dificultad, Integer> pvPorDificultad, List<Habilidad> habilidades,
-                               GeneradorBotin.BotinPosible botin) {}
+                               GeneradorBotin.BotinPosible botin, int penetracionFiloFantasma) {}
 
     @GetMapping("/bestiario")
     public List<FichaEnemigo> bestiario() {
@@ -51,7 +51,8 @@ public class ControladorPartidas {
                     pv.put(dificultad, dificultad.vidaEnemiga(base.pvMaximos()));
                 }
             }
-            return new FichaEnemigo(tipo, base, pv, InteligenciaEnemiga.habilidadesBestiario(enemigo), GeneradorBotin.consultar(tipo));
+            return new FichaEnemigo(tipo, base, pv, InteligenciaEnemiga.habilidadesBestiario(enemigo),
+                    GeneradorBotin.consultar(tipo), enemigo.getPenetracionFiloFantasma());
         }).toList();
     }
 

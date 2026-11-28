@@ -30,12 +30,16 @@ public class Combatiente {
         return estadisticasBase;
     }
 
+    public Bonificaciones getBonificaciones() {
+        return Bonificaciones.NINGUNA;
+    }
+
     public int getBonoMaximoFuriaMaldita() {
         return 0;
     }
 
-    public Bonificaciones getBonificaciones() {
-        return Bonificaciones.NINGUNA;
+    public int getPenetracionFiloFantasma() {
+        return 0;
     }
 
     void cambiarEstadisticas(EstadisticasBase nuevas) {

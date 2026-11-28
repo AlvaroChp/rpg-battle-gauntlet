@@ -35,8 +35,14 @@ class ApiPartidasTest {
         assertEquals("Golpe de piedra", habilidadesGolem.get(0).path("nombre").asText());
         assertEquals(List.of("ataque_basico", "preparar_onda_runica", "onda_runica", "puno_de_piedra"),
                 habilidadesGolem.valueStream().map(habilidad -> habilidad.path("id").asText()).toList());
-        assertEquals(List.of("ventisca", "cetro_invierno", "armadura_escarcha"), fichas.get(13).path("botin").path("objetos")
-                .valueStream().map(objeto -> objeto.path("codigo").asText()).toList());
+        var botinDragonEscarcha = fichas.get(13).path("botin").path("objetos");
+        assertEquals(List.of("pergamino_ventisca", "cetro_invierno", "armadura_escarcha"),
+                botinDragonEscarcha.valueStream().map(objeto -> objeto.path("codigo").asText()).toList());
+        assertEquals(75, botinDragonEscarcha.get(1).path("bonoDanioContraDragones").asInt());
+        assertTrue(botinDragonEscarcha.get(2).path("inmuneEscarcha").asBoolean());
+        var verdugo = fichas.valueStream().filter(ficha -> ficha.path("tipo").asText().equals("VERDUGO_ESPECTRAL"))
+                .findFirst().orElseThrow();
+        assertEquals(50, verdugo.path("penetracionFiloFantasma").asInt());
         for (int indice : List.of(10, 11)) {
             assertTrue(fichas.get(indice).path("botin").path("garantizado").asBoolean());
             assertEquals(List.of(indice == 10 ? "cimitarra_draconica" : "ballesta"), fichas.get(indice).path("botin").path("objetos")
@@ -73,12 +79,16 @@ class ApiPartidasTest {
         assertTrue(portada.getBody().contains("<title>RPG Battle Gauntlet</title>"));
         var perfiles = cliente.getForObject("/api/partidas/clases", JsonNode.class);
         assertEquals(5, perfiles.size());
-        assertTrue(perfiles.valueStream().allMatch(perfil -> perfil.path("equipoInicial").valueStream()
-                .anyMatch(objeto -> objeto.path("codigo").asText().equals("botas_basicas"))));
+        var calzadoPorClase = Map.of("GUERRERO", List.of("botas_pesadas"),
+                "ARQUERO", List.of("calzado_ligero"), "PICARO", List.of("calzado_ligero"));
+        perfiles.valueStream().forEach(perfil -> assertEquals(
+                calzadoPorClase.getOrDefault(perfil.path("clase").asText(), List.of()),
+                perfil.path("equipoInicial").valueStream().filter(objeto -> objeto.path("ranura").asText().equals("BOTAS"))
+                        .map(objeto -> objeto.path("codigo").asText()).toList()));
         var picaro = perfiles.valueStream().filter(perfil -> perfil.path("clase").asText().equals("PICARO")).findFirst().orElseThrow();
-        assertEquals(List.of("daga", "ropa", "capucha", "botas_basicas"),
+        assertEquals(List.of("daga", "tunica_ladron", "capucha_ladron", "calzado_ligero"),
                 picaro.path("equipoInicial").valueStream().map(objeto -> objeto.path("codigo").asText()).toList());
-        assertEquals("verde", picaro.path("regaloInicial").path("codigo").asText());
+        assertEquals("pocion_verde", picaro.path("regaloInicial").path("codigo").asText());
 
         var alta = cliente.postForEntity("/api/partidas", null, JsonNode.class);
         assertEquals(HttpStatus.CREATED, alta.getStatusCode());
@@ -98,9 +108,9 @@ class ApiPartidasTest {
         assertEquals("CAMPAMENTO_INICIAL", campamento.path("estado").asText());
         assertEquals(100, campamento.path("oro").asInt());
         assertTrue(campamento.path("enemigos").isEmpty());
-        assertEquals(List.of("azul", "cura_grupal", "roja"),
+        assertEquals(List.of("pocion_azul", "pergamino_cura_grupal", "pocion_roja"),
                 campamento.path("inventario").valueStream().map(objeto -> objeto.path("codigo").asText()).toList());
-        var compra = cliente.postForObject(ruta + "/comprar", Map.of("version", 2, "codigo", "verde"), JsonNode.class);
+        var compra = cliente.postForObject(ruta + "/comprar", Map.of("version", 2, "codigo", "pocion_verde"), JsonNode.class);
         assertEquals(60, compra.path("oro").asInt());
         var inicio = cliente.postForObject(ruta + "/avanzar", Map.of("version", 3, "ronda", 1), JsonNode.class);
         assertEquals("COMBATE", inicio.path("estado").asText());
@@ -111,7 +121,7 @@ class ApiPartidasTest {
         assertEquals(65, inicio.path("enemigos").get(0).path("pv").asInt());
         assertEquals("GOBLIN", inicio.path("enemigos").get(0).path("tipo").asText());
         assertEquals(HttpStatus.CONFLICT, cliente.postForEntity(ruta + "/comprar",
-                Map.of("version", 4, "codigo", "roja"), JsonNode.class).getStatusCode());
+                Map.of("version", 4, "codigo", "pocion_roja"), JsonNode.class).getStatusCode());
         assertTrue(cliente.getForObject(ruta + "/historial", JsonNode.class).isArray());
 
         var nueva = cliente.postForObject(ruta + "/reiniciar", Map.of("version", 4), JsonNode.class);

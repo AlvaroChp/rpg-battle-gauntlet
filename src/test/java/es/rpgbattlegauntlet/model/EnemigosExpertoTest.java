@@ -11,6 +11,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.ArrayDeque;
 import java.util.List;
+import java.util.Set;
 import java.util.Random;
 
 import static es.rpgbattlegauntlet.enums.Calidad.NORMAL;
@@ -115,7 +116,7 @@ class EnemigosExpertoTest {
         var sentencia = combate.getHistorial().getLast();
         assertEquals("sentencia_espectral", sentencia.habilidad());
         assertEquals(segundo.getId(), sentencia.objetivo());
-        assertEquals(30, sentencia.danio());
+        assertEquals(32, sentencia.danio());
         assertFalse(segundo.tieneEstado(MARCA_ESPECTRAL));
         assertNull(verdugo.getObjetivoMarcado());
         assertEquals(21, verdugo.getPmActuales());
@@ -124,7 +125,7 @@ class EnemigosExpertoTest {
         defender(combate, segundo);
         var barrido = combate.getHistorial().stream().filter(evento -> evento.habilidad().equals("barrido_espectral")).toList();
         assertEquals(List.of(primero.getId(), segundo.getId()), barrido.stream().map(EventoCombate::objetivo).toList());
-        assertTrue(barrido.stream().allMatch(evento -> evento.danio() == 14));
+        assertTrue(barrido.stream().allMatch(evento -> evento.danio() == 15));
         assertEquals(12, verdugo.getPmActuales());
 
         defender(combate, primero);
@@ -142,15 +143,15 @@ class EnemigosExpertoTest {
     @CsvSource({
             "NIGROMANTE,60,34,vara_osario", "NIGROMANTE,60,35,capucha_funeraria",
             "NIGROMANTE,60,59,capucha_funeraria", "NIGROMANTE,60,60,daga_ritual",
-            "NIGROMANTE,60,69,daga_ritual", "NIGROMANTE,60,70,revitalizacion", "GOLEM_RUNICO,70,0,coraza_runica",
-            "GOLEM_RUNICO,70,74,coraza_runica", "GOLEM_RUNICO,70,75,proteccion",
+            "NIGROMANTE,60,69,daga_ritual", "NIGROMANTE,60,70,pocion_revitalizacion", "GOLEM_RUNICO,70,0,coraza_runica",
+            "GOLEM_RUNICO,70,74,coraza_runica", "GOLEM_RUNICO,70,75,pergamino_proteccion",
             "VERDUGO_ESPECTRAL,65,39,hacha_espectral", "VERDUGO_ESPECTRAL,65,40,yelmo_espectral",
-            "VERDUGO_ESPECTRAL,65,75,cura_mayor"
+            "VERDUGO_ESPECTRAL,65,75,pergamino_cura_mayor"
     })
     void botinRespetaElRepartoYTambienSePuedeRobar(TipoEnemigo tipo, int probabilidad, int tirada, String codigo) {
         assertTrue(GeneradorBotin.tirar(tipo, azar(probabilidad)).isEmpty());
         var botin = GeneradorBotin.tirar(tipo, azar(probabilidad - 1, tirada, 35)).orElseThrow();
-        var robado = GeneradorBotin.elegirBotinRobado(tipo, azar(tirada, 35));
+        var robado = GeneradorBotin.elegirBotinRobado(tipo, azar(tirada, 35), 75, Set.of());
 
         assertEquals(codigo, botin.codigo());
         assertEquals(codigo, robado.codigo());
@@ -181,7 +182,7 @@ class EnemigosExpertoTest {
         assertEquals(18, hacha.fuerzaMinima());
         assertEquals(11, hacha.bonificaciones().fuerza());
         assertEquals(6, hacha.habilidad().costePm());
-        assertEquals(25, hacha.habilidad().penetracion());
+        assertTrue(hacha.isFiloFantasma());
         assertTrue(GeneradorBotin.habilidadesDeArmas(VERDUGO_ESPECTRAL).isEmpty());
     }
 

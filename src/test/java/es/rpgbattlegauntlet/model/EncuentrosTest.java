@@ -130,7 +130,7 @@ class EncuentrosTest {
         for (int ronda = 1; ronda <= 14; ronda++) {
             ganarEncuentroDePrueba(partida);
             assertEquals(15, partida.getTotalRondas());
-            var oferta = partida.getOfertas().stream().filter(o -> o.objeto().codigo().equals("requiem_dragon")).findFirst();
+            var oferta = partida.getOfertas().stream().filter(o -> o.objeto().codigo().equals("pergamino_requiem_dragon")).findFirst();
             assertEquals(ronda == 14, oferta.isPresent());
             if (ronda == 14) {
                 partida.invertir(mago.getId(), es.rpgbattlegauntlet.enums.Atributo.INT, 4);
@@ -138,7 +138,7 @@ class EncuentrosTest {
                 if (comprar) {
                     assertEquals(1000, oferta.orElseThrow().precio());
                     int oro = partida.getOro();
-                    partida.comprar("requiem_dragon", null);
+                    partida.comprar("pergamino_requiem_dragon", null);
                     assertEquals(dificultad == Dificultad.PRUEBAS ? oro : oro - 1000, partida.getOro());
                     // El grupo se defiende mientras espera la llegada de los draconianos.
                     for (var heroe : partida.getEquipo()) {
@@ -154,7 +154,7 @@ class EncuentrosTest {
         }
         var combate = partida.getCombate();
         var azrath = combate.getEnemigos().getFirst();
-        var capucha = partida.getInventario().stream().filter(objeto -> objeto.codigo().equals("capucha")).findFirst().orElseThrow();
+        var capucha = partida.getInventario().stream().filter(objeto -> objeto.codigo().equals("capucha_ladron")).findFirst().orElseThrow();
         int turno = combate.getTurno();
         var actorActual = combate.getOrdenActuacion().getFirst();
         var error = assertThrows(IllegalArgumentException.class,
@@ -173,7 +173,7 @@ class EncuentrosTest {
             var actor = combate.getOrdenActuacion().getFirst();
             partida.actuar(new AccionCombate(combate.getTurno(), actor.getId(), "defender", null));
         }
-        var pergamino = partida.getInventario().stream().filter(o -> o.codigo().equals("requiem_dragon")).findFirst().orElseThrow();
+        var pergamino = partida.getInventario().stream().filter(o -> o.codigo().equals("pergamino_requiem_dragon")).findFirst().orElseThrow();
         if (dificultad == Dificultad.EXPERTO) azrath.recibirDanio(azrath.getPvActuales() - 301);
         int pvAlCruzar = Math.max(1, azrath.getPvActuales() / 2);
         int accionesPrevias = ((Enemigo) azrath).getAccionesRealizadas();
@@ -212,8 +212,8 @@ class EncuentrosTest {
         assertFalse(partida.getOfertas().stream().anyMatch(o -> o.objeto().codigo().equals("ballesta")));
         ganarEncuentroDePrueba(partida);
         assertEquals(List.of("cimitarra_draconica", "ballesta"), partida.getBotin().stream().map(Objeto::codigo).toList());
-        assertTrue(partida.getOfertas().stream().anyMatch(o -> o.objeto().codigo().equals("cazadragones")));
-        assertTrue(partida.getOfertas().stream().anyMatch(o -> o.objeto().codigo().equals("ventisca")));
+        assertTrue(partida.getOfertas().stream().anyMatch(o -> o.objeto().codigo().equals("ballesta_cazadragones")));
+        assertTrue(partida.getOfertas().stream().anyMatch(o -> o.objeto().codigo().equals("pergamino_ventisca")));
         assertTrue(partida.getOfertas().stream().anyMatch(o -> o.objeto().codigo().equals("ballesta")
                 && o.objeto().calidad() == es.rpgbattlegauntlet.enums.Calidad.SUPERIOR));
         assertTrue(partida.getOfertas().stream().anyMatch(o -> o.objeto().codigo().equals("cimitarra_draconica")));
@@ -230,7 +230,7 @@ class EncuentrosTest {
             ganarEncuentroDePrueba(partida);
             var botin = switch (ronda) {
                 case 17 -> List.of("aguijon_riscos");
-                case 18 -> List.of("ventisca", "cetro_invierno", "armadura_escarcha");
+                case 18 -> List.of("pergamino_ventisca", "cetro_invierno", "armadura_escarcha");
                 case 19 -> List.of("espada_obsidiana", "armadura_obsidiana");
                 default -> List.of();
             };
@@ -268,8 +268,8 @@ class EncuentrosTest {
         partida.equipar(guerrero.getId(), espada.id());
         assertTrue(guerrero.getEquipo().containsValue(espada));
 
-        partida.comprar("requiem_dragon", null);
-        var pergamino = partida.getInventario().stream().filter(o -> o.codigo().equals("requiem_dragon")).findFirst().orElseThrow();
+        partida.comprar("pergamino_requiem_dragon", null);
+        var pergamino = partida.getInventario().stream().filter(o -> o.codigo().equals("pergamino_requiem_dragon")).findFirst().orElseThrow();
         var combate = partida.avanzarRonda(14);
         var actor = (Heroe) combate.getOrdenActuacion().getFirst();
         assertFalse(pergamino.cumpleRequisitos(actor));

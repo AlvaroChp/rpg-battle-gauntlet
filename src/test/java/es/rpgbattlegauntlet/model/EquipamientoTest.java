@@ -30,11 +30,11 @@ class EquipamientoTest {
         equipar(guerrero, "escudo");
 
         assertEquals(6, guerrero.getEquipo().size());
-        assertEquals(20, guerrero.getBonificaciones().defensa());
-        assertEquals(-1, guerrero.getBonificaciones().velocidad());
+        assertEquals(23, guerrero.getBonificaciones().defensa());
+        assertEquals(-3, guerrero.getBonificaciones().velocidad());
         assertSame(guantes, guerrero.desequipar(GUANTES));
         assertSame(torso, guerrero.getEquipo().get(ARMADURAS));
-        assertEquals(18, guerrero.getBonificaciones().defensa());
+        assertEquals(21, guerrero.getBonificaciones().defensa());
     }
 
     @Test
@@ -81,14 +81,14 @@ class EquipamientoTest {
 
         assertEquals("sombrero_mago", sombrero.codigo());
         assertEquals(12, sombrero.inteligenciaMinima());
-        assertEquals("tunica_aprendiz", mago.getEquipo().get(ARMADURAS).codigo());
+        assertEquals("tunica_mago", mago.getEquipo().get(ARMADURAS).codigo());
         assertEquals(5, mago.getBonificaciones().potenciaMagica());
         assertEquals(1, mago.getBonificaciones().resistencia());
     }
 
     @ParameterizedTest
-    @CsvSource({"GUERRERO,espada_basica,true", "PICARO,daga,true", "MAGO,vara_magica,false",
-            "SANADOR,vara_aprendiz,false", "ARQUERO,arco_largo,false"})
+    @CsvSource({"GUERRERO,espada_basica,true", "PICARO,daga,true", "MAGO,vara_mago,false",
+            "SANADOR,baculo_clerigo,false", "ARQUERO,arco_largo,false"})
     void escudoRespetaClaseYArma(ClaseHeroe clase, String arma, boolean permitido) {
         var heroe = heroe(clase);
         equipar(heroe, arma);
@@ -104,8 +104,8 @@ class EquipamientoTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"arco_corto", "arco_goblin", "arco_largo", "ballesta", "vara_aprendiz", "vara_magica",
-            "vara_avanzada", "vara_chaman", "garrote", "espada_pesada", "maldita"})
+    @CsvSource({"arco_corto", "arco_goblin", "arco_largo", "ballesta", "vara_kryptoi", "vara_mago",
+            "vara_avanzada", "baston_chaman", "garrote", "espada_pesada", "espada_maldita"})
     void armasDeDosManosConservanLaRestriccionEnTodasLasCalidades(String codigo) {
         for (Calidad calidad : Calidad.values()) {
             assertTrue(CatalogoObjetos.equipo(codigo, calidad, false).dosManos());

@@ -328,7 +328,7 @@ class EnemigoTest {
         var combate = new Combate(List.of(picaro), List.of(herido, aliado), azarObjetivo(69, 0));
 
         var pocion = combate.ejecutar(new AccionCombate(combate.getTurno(), picaro.getId(), "robar", aliado.getId()));
-        assertEquals("revitalizacion", pocion.codigo());
+        assertEquals("pocion_revitalizacion", pocion.codigo());
         assertFalse(aliado.tienePocionRevitalizacion());
         assertTrue(herido.tienePocionRevitalizacion());
 

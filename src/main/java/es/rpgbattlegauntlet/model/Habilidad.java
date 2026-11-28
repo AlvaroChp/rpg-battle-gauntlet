@@ -21,14 +21,6 @@ public record Habilidad(
         int probabilidadEstado,
         int porcentajeRoboVida
 ) {
-    public double multiplicadorContraDragones() {
-        return switch (id) {
-            case "filo_matadragones" -> 1.5;
-            case "congelacion" -> 1.75;
-            default -> 1;
-        };
-    }
-
     public Habilidad conCoste(int coste) {
         return coste == costePm ? this : new Habilidad(id, nombre, descripcion, coste, objetivo, efecto, potencia,
                 precisionAdicional, criticoAdicional, penetracion, estado, duracion, golpes, probabilidadEstado, porcentajeRoboVida);

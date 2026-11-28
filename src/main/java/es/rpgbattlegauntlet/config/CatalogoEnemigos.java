@@ -60,7 +60,9 @@ public final class CatalogoEnemigos {
     public static final Habilidad INCENDIO_CENIZA = ataqueDeFuego("incendio_ceniza", "Incendio de ceniza", ENEMIGOS, 30, 40, 100);
     public static final Habilidad RUGIDO = estado("rugido", "Rugido", ENEMIGOS, 8, RALENTIZACION);
     public static final Habilidad TAJO_DRACONICO = ataque("tajo_draconico", "Tajo dracónico", DANIO_FISICO, ENEMIGO, 0, 8, null);
-    public static final Habilidad CORTE_ESCAMAS = ataque("corte_escamas", "Corte de escamas", DANIO_FISICO, ENEMIGO, 6, 14, DEFENSA_DEBILITADA);
+    public static final Habilidad CORTE_ESCAMAS = new Habilidad("corte_escamas", "Corte de escamas",
+            "Inflige daño físico con +14 de potencia y debilita la defensa durante dos turnos.",
+            6, ENEMIGO, DANIO_FISICO, 14, 0, 0, 0, DEFENSA_DEBILITADA, 2);
     public static final Habilidad VIROTE_DRACONICO = ataque("virote_draconico", "Virote dracónico", DANIO_FISICO, ENEMIGO, 0, 8, null);
     public static final Habilidad AGUIJONAZO = new Habilidad("aguijonazo", "Aguijonazo", "Puede envenenar durante dos turnos.",
             0, ENEMIGO, DANIO_FISICO, 5, 0, 0, 0, ENVENENADO, 2, 1, 50);

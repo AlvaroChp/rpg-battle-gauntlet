@@ -34,7 +34,7 @@ public final class CatalogoObjetos {
             int venta = (precio + 1) / 2;
             return new Objeto(null, codigo, nombre, PERGAMINOS, null, false, Bonificaciones.NINGUNA,
                     0, inteligencia, precio, venta, 2 * venta, null, null,
-                    new EfectoConsumible(tipo, objetivo, cantidad, 0, proteccion, incendiario, codigo.equals("ventisca")), null, false);
+                    new EfectoConsumible(tipo, objetivo, cantidad, 0, proteccion, incendiario, codigo.equals("pergamino_ventisca")), null, false);
         }
     }
 
@@ -61,22 +61,29 @@ public final class CatalogoObjetos {
             4, ENEMIGO, TipoEfecto.DANIO_FISICO, 4, 10, 0, 0, EstadoTemporal.ENVENENADO, 2, 1, 50);
     private static final Habilidad FLECHA_DE_ALCANCE = habilidad("flecha_de_alcance", "Flecha de largo alcance", 5, false, 12, 15, 0, 30);
     private static final Habilidad BALLESTA = habilidad("virote_perforante", "Virote perforante", 6, false, 12, 10, 0, 35);
-    private static final Habilidad PULSO = habilidad("pulso", "Pulso de vara", 5, true, 13, 0, 0, 0);
-    private static final Habilidad DESTELLO_ARCANO = habilidad("destello_arcano", "Destello arcano", 4, true, 12, 0, 0, 0);
+    private static final Habilidad DESCARGA_ARCANA = habilidad("pulso", "Descarga arcana", 5, true, 13, 0, 0, 0);
+    private static final Habilidad PULSO_KRYPTOI = habilidad("pulso_kryptoi", "Pulso Kryptoi", 5, true, 12, 0, 0, 0);
+    private static final Habilidad LUZ_SAGRADA = habilidad("luz_sagrada", "Luz sagrada", 4, true, 10, 0, 0, 0);
     private static final Habilidad ECO_DE_LA_TORMENTA = new Habilidad("eco_de_la_tormenta", "Eco de la tormenta",
             "Inflige daño mágico a todos los enemigos con +10 de potencia y reduce su velocidad en 4 durante un turno.",
             9, ENEMIGOS, TipoEfecto.DANIO_MAGICO, 10, 0, 0, 0, EstadoTemporal.RALENTIZACION, 1);
     private static final Habilidad DESCARGA_ASTRAL = habilidad("descarga_astral", "Descarga astral", 8, true, 22, 0, 0, 0);
     private static final Habilidad GARROTE = habilidad("impacto", "Impacto contundente", 5, false, 14, 0, 0, 15);
-    private static final Habilidad ROMPEESCAMAS = habilidad("virote_rompeescamas", "Virote rompeescamas", 8, false, 20, 10, 0, 55);
+    private static final Habilidad ROMPEESCAMAS = new Habilidad("virote_rompeescamas", "Virote rompeescamas",
+            "Inflige daño físico con +20 de potencia, reduce la esquiva en 10 puntos porcentuales e ignora el 55 % de la defensa.",
+            8, ENEMIGO, TipoEfecto.DANIO_FISICO, 20, 10, 0, 55, null, 0);
     private static final Habilidad CORTE_ESCAMAS = CatalogoEnemigos.CORTE_ESCAMAS;
-    private static final Habilidad MORDIDA_COLMILLO = habilidad("mordida_colmillo", "Mordida de colmillo", 6, false, 14, 15, 30, 0);
-    private static final Habilidad ECO_DRACONICO = habilidad("eco_draconico", "Eco dracónico", 8, true, 27, 0, 0, 0);
+    private static final Habilidad MORDIDA_COLMILLO = new Habilidad("mordida_colmillo", "Mordida de colmillo",
+            "Inflige daño físico con +14 de potencia. Reduce la esquiva en 15 puntos porcentuales y añade 30 puntos porcentuales de crítico.",
+            6, ENEMIGO, TipoEfecto.DANIO_FISICO, 14, 15, 30, 0, null, 0);
+    private static final Habilidad ECO_DRACONICO = new Habilidad("eco_draconico", "Eco dracónico",
+            "Inflige daño mágico con +27 de potencia.",
+            8, ENEMIGO, TipoEfecto.DANIO_MAGICO, 27, 0, 0, 0, null, 0);
     private static final Habilidad FILO_MATADRAGONES = new Habilidad("filo_matadragones", "Filo matadragones",
-            "Inflige daño físico con +18 de potencia. Causa un 50 % más de daño contra dragones.",
-            7, ENEMIGO, TipoEfecto.DANIO_FISICO, 18, 0, 0, 0, null, 0);
+            "Inflige daño físico con +22 de potencia.",
+            7, ENEMIGO, TipoEfecto.DANIO_FISICO, 22, 0, 0, 0, null, 0);
     private static final Habilidad CONGELACION = new Habilidad("congelacion", "Congelación",
-            "Inflige daño mágico de hielo con +26 de potencia y aplica Escarcha durante un turno. Causa un 75 % más de daño contra dragones.",
+            "Inflige daño mágico de hielo con +26 de potencia y aplica Escarcha durante un turno.",
             10, ENEMIGO, TipoEfecto.DANIO_MAGICO, 26, 0, 0, 0, EstadoTemporal.ESCARCHA, 1);
     private static final Habilidad PUNZADA_VENENOSA = new Habilidad("punzada_venenosa", "Punzada venenosa",
             "Inflige daño físico con +12 de potencia. Puede envenenar durante dos turnos con un 50 % de probabilidad, o un 25 % con Defenderse o Bendición.",
@@ -85,28 +92,28 @@ public final class CatalogoObjetos {
     private static final Habilidad DESCARGA_FUNEBRE = habilidad(
             "descarga_funebre", "Descarga fúnebre", 7, true, 12, 0, 0, 0);
     private static final Habilidad SENTENCIA_ESPECTRAL = habilidad(
-            "sentencia_espectral", "Sentencia espectral", 6, false, 10, 0, 0, 25);
+            "sentencia_espectral", "Sentencia espectral", 6, false, 10, 0, 0, 0);
 
     private static final Map<String, Equipo> EQUIPOS = equipos();
     private static final List<Pergamino> PERGAMINOS_DISPONIBLES = List.of(
-            perg("proyectil", "Proyectil mágico", TipoConsumible.DANIO, ENEMIGO, 65, 5, 65),
-            perg("cura", "Cura", TipoConsumible.CURACION, ALIADO, 90, 6, 75),
-            perg("cura_mayor", "Cura mayor", TipoConsumible.CURACION, ALIADO, 120, 8, 100),
-            new Pergamino("llamarada", "Llamarada", TipoConsumible.DANIO, ENEMIGO, 100, 10, 110, true),
-            perg("ventisca", "Ventisca", TipoConsumible.DANIO, ENEMIGOS, 65, 12, 140),
-            perg("cura_grupal", "Cura grupal", TipoConsumible.CURACION, ALIADOS, 70, 14, 150),
-            perg("tormenta", "Tormenta eléctrica", TipoConsumible.DANIO, ENEMIGOS, 80, 15, 170),
-            perg("proteccion", "Protección divina", TipoConsumible.PROTECCION, ALIADOS, 50, 16, 160),
-            perg("cura_total", "Cura total", TipoConsumible.CURA_TOTAL, ALIADO, 100, 18, 180),
-            new Pergamino("meteorito", "Meteorito", TipoConsumible.DANIO, ENEMIGOS, 140, 22, 250, true)
+            perg("pergamino_proyectil", "Proyectil mágico", TipoConsumible.DANIO, ENEMIGO, 65, 5, 65),
+            perg("pergamino_cura", "Cura", TipoConsumible.CURACION, ALIADO, 90, 6, 75),
+            perg("pergamino_cura_mayor", "Cura mayor", TipoConsumible.CURACION, ALIADO, 120, 8, 100),
+            new Pergamino("pergamino_llamarada", "Llamarada", TipoConsumible.DANIO, ENEMIGO, 100, 10, 110, true),
+            perg("pergamino_ventisca", "Ventisca", TipoConsumible.DANIO, ENEMIGOS, 65, 12, 140),
+            perg("pergamino_cura_grupal", "Cura grupal", TipoConsumible.CURACION, ALIADOS, 70, 14, 150),
+            perg("pergamino_tormenta", "Tormenta eléctrica", TipoConsumible.DANIO, ENEMIGOS, 80, 15, 170),
+            perg("pergamino_proteccion", "Protección divina", TipoConsumible.PROTECCION, ALIADOS, 50, 16, 160),
+            perg("pergamino_cura_total", "Cura total", TipoConsumible.CURA_TOTAL, ALIADO, 100, 18, 180),
+            new Pergamino("pergamino_meteorito", "Meteorito", TipoConsumible.DANIO, ENEMIGOS, 140, 22, 250, true)
     );
 
-    private static final Objeto REVITALIZACION = pocion("revitalizacion", "Poción dorada", 120,
+    private static final Objeto REVITALIZACION = pocion("pocion_revitalizacion", "Poción dorada", 120,
             new EfectoConsumible(TipoConsumible.REVITALIZACION, ALIADO_CAIDO, 25, 0, 0));
     private static final List<Objeto> POCIONES_DISPONIBLES = List.of(
-            pocion("roja", "Poción roja", 80, 0, 40),
-            pocion("verde", "Poción verde", 0, 50, 40),
-            pocion("azul", "Poción azul", 50, 30, 55),
+            pocion("pocion_roja", "Poción roja", 80, 0, 40),
+            pocion("pocion_verde", "Poción verde", 0, 50, 40),
+            pocion("pocion_azul", "Poción azul", 50, 30, 55),
             REVITALIZACION
     );
     private static final List<Objeto> CATALOGO = java.util.stream.Stream.of(
@@ -122,7 +129,7 @@ public final class CatalogoObjetos {
         return CATALOGO;
     }
 
-    private static final List<String> EQUIPO_DRACONICO = List.of("cazadragones", "daga_colmillo", "vara_medula",
+    private static final List<String> EQUIPO_DRACONICO = List.of("ballesta_cazadragones", "daga_colmillo", "vara_draconica",
             "coraza_escamas", "jubon_guiverno", "tunica_escarcha");
 
     public static List<Objeto> tiendaDraconica() {
@@ -142,13 +149,13 @@ public final class CatalogoObjetos {
 
     public static Objeto regaloInicial(ClaseHeroe clase) {
         return switch (clase) {
-            case SANADOR -> pergamino("cura_grupal");
-            case MAGO -> pergamino("proyectil");
+            case SANADOR -> pergamino("pergamino_cura_grupal");
+            case MAGO -> pergamino("pergamino_proyectil");
             case GUERRERO, PICARO, ARQUERO -> {
                 String codigo = switch (clase) {
-                    case GUERRERO -> "roja";
-                    case PICARO -> "verde";
-                    default -> "azul";
+                    case GUERRERO -> "pocion_roja";
+                    case PICARO -> "pocion_verde";
+                    default -> "pocion_azul";
                 };
                 yield POCIONES_DISPONIBLES.stream().filter(pocion -> pocion.codigo().equals(codigo))
                         .findFirst().orElseThrow().nuevaUnidad(false);
@@ -170,7 +177,7 @@ public final class CatalogoObjetos {
     }
 
     public static Objeto pergaminoDragon(boolean aLaVenta) {
-        return new Objeto(null, "requiem_dragon", "Pergamino de Dragón", PERGAMINOS, null, false,
+        return new Objeto(null, "pergamino_requiem_dragon", "Pergamino de Dragón", PERGAMINOS, null, false,
                 Bonificaciones.NINGUNA, 0, 22, aLaVenta ? 1000 : 0, 0, 0, null, null,
                 new EfectoConsumible(TipoConsumible.ANIQUILAR_DRAGON, ENEMIGO, 0, 0, 0), null, false);
     }
@@ -197,10 +204,11 @@ public final class CatalogoObjetos {
 
     private static List<String> codigosIniciales(ClaseHeroe clase) {
         return switch (clase) {
-            case GUERRERO -> List.of("espada_basica", "pesada_basica", "escudo", "botas_basicas");
-            case MAGO, SANADOR -> List.of("vara_aprendiz", "tunica_aprendiz", "sombrero_mago", "botas_basicas");
-            case ARQUERO -> List.of("arco_corto", "ligera_basica", "capucha", "botas_basicas");
-            case PICARO -> List.of("daga", "ropa", "capucha", "botas_basicas");
+            case GUERRERO -> List.of("espada_basica", "pesada_basica", "escudo", "botas_pesadas");
+            case MAGO -> List.of("vara_kryptoi", "tunica_mago", "sombrero_mago");
+            case SANADOR -> List.of("baculo_clerigo", "tunica_clerigo", "capucha_clerigo");
+            case ARQUERO -> List.of("arco_corto", "tunica_cazador", "capucha", "calzado_ligero");
+            case PICARO -> List.of("daga", "tunica_ladron", "capucha_ladron", "calzado_ligero");
         };
     }
 
@@ -214,16 +222,17 @@ public final class CatalogoObjetos {
             arma("espada_basica", "Espada básica mellada", "Espada básica", "Espada básica afilada", 4, 0, 0, 0, 0, 50, FamiliaArma.ESPADA, CORTE_AMPLIO, true),
             arma("arco_corto", "Arco corto astillado", "Arco corto", "Arco corto templado", 4, 0, 0, 10, 0, 60, FamiliaArma.ARCO, DISPARO_TENSO, true),
             arma("arco_goblin", "Arco goblin astillado", "Arco goblin", "Arco goblin reforzado", 5, 0, 0, 10, 0, 75, FamiliaArma.ARCO, FLECHA_ENVENENADA, false),
-            arma("vara_aprendiz", "Vara de aprendiz agrietada", "Vara de aprendiz", "Vara de aprendiz reforzada", 0, 3, 0, 0, 12, 60, FamiliaArma.VARA, PULSO, true),
+            arma("baculo_clerigo", "Báculo de clérigo agrietado", "Báculo de clérigo", "Báculo de clérigo reforzado", 0, 4, 0, 0, 12, 70, FamiliaArma.VARA, LUZ_SAGRADA, false),
+            arma("vara_kryptoi", "Vara Kryptoi agrietada", "Vara Kryptoi", "Vara Kryptoi reforzada", 0, 5, 0, 0, 12, 90, FamiliaArma.VARA, PULSO_KRYPTOI, false),
             arma("garrote", "Garrote astillado", "Garrote", "Garrote ferrado", 7, 0, 0, 15, 0, 100, FamiliaArma.GARROTE, GARROTE, true),
             arma("arco_largo", "Arco largo torcido", "Arco largo", "Arco largo templado", 8, 0, 0, 15, 0, 130, FamiliaArma.ARCO, FLECHA_DE_ALCANCE, true),
             arma("ballesta", "Ballesta desgastada", "Ballesta", "Ballesta dracónica", 10, 0, 0, 16, 0, 175, FamiliaArma.BALLESTA, BALLESTA, true),
-            arma("cazadragones", "Ballesta Cazadragones gastada", "Ballesta Cazadragones", "Ballesta Cazadragones",
+            arma("ballesta_cazadragones", "Ballesta Cazadragones gastada", "Ballesta Cazadragones", "Ballesta Cazadragones",
                     17, 0, 0, 20, 0, 560, FamiliaArma.BALLESTA, ROMPEESCAMAS, false),
             arma("cimitarra_draconica", "Cimitarra dracónica mellada", "Cimitarra dracónica", "Cimitarra dracónica bruñida",
                     14, 0, 0, 18, 0, 360, FamiliaArma.ESPADA, CORTE_ESCAMAS, false),
             arma("espada_obsidiana", "Espada de obsidiana mellada", "Espada de obsidiana", "Espada de obsidiana bruñida",
-                    17, 0, 0, 20, 0, 540, FamiliaArma.ESPADA, FILO_MATADRAGONES, false),
+                    21, 0, 0, 20, 0, 540, FamiliaArma.ESPADA, FILO_MATADRAGONES, false),
             armadura("armadura_obsidiana", "Armadura de obsidiana agrietada", "Armadura de obsidiana", "Armadura de obsidiana templada",
                     20, 4, -4, 0, 0, 20, 0, 560, false),
             arma("cetro_invierno", "Cetro del Invierno agrietado", "Cetro del Invierno", "Cetro del Invierno engastado",
@@ -234,7 +243,7 @@ public final class CatalogoObjetos {
                     13, 0, 6, 16, 0, 400, FamiliaArma.DAGA, PUNZADA_VENENOSA, false),
             arma("daga_colmillo", "Daga de colmillo desgastada", "Daga de colmillo", "Daga de colmillo",
                     12, 0, 8, 16, 0, 430, FamiliaArma.DAGA, MORDIDA_COLMILLO, false),
-            arma("vara_medula", "Vara de médula dracónica agrietada", "Vara de médula dracónica", "Vara de médula dracónica",
+            arma("vara_draconica", "Vara Dracónica agrietada", "Vara Dracónica", "Vara Dracónica",
                     0, 17, 0, 0, 24, 495, FamiliaArma.VARA, ECO_DRACONICO, false),
             armadura("coraza_escamas", "Coraza de escamas agrietada", "Coraza de escamas", "Coraza de escamas",
                     19, 4, -4, 0, 0, 20, 0, 470, false),
@@ -243,34 +252,49 @@ public final class CatalogoObjetos {
             armadura("tunica_escarcha", "Túnica de escarcha raída", "Túnica de escarcha", "Túnica de escarcha",
                     7, 10, 0, 0, 11, 0, 21, 445, false),
             arma("espada_acero", "Espada de acero mellada", "Espada de acero", "Espada de acero bruñida", 9, 0, 0, 16, 0, 150, FamiliaArma.ESPADA, ESTOCADA_PRECISA, true),
-            arma("vara_magica", "Vara mágica agrietada", "Vara mágica", "Vara mágica reforzada", 0, 8, 0, 0, 14, 150, FamiliaArma.VARA, DESTELLO_ARCANO, true),
-            arma("vara_chaman", "Vara de chamán agrietada", "Vara de chamán", "Vara de chamán ritual", 0, 9, 0, 0, 16, 170, FamiliaArma.VARA, ECO_DE_LA_TORMENTA, false),
+            arma("vara_mago", "Vara de mago agrietada", "Vara de mago", "Vara de mago reforzada", 0, 8, 0, 0, 14, 150, FamiliaArma.VARA, DESCARGA_ARCANA, true),
+            arma("baston_chaman", "Bastón de chamán agrietado", "Bastón de chamán", "Bastón de chamán ritual", 0, 9, 0, 0, 16, 170, FamiliaArma.VARA, ECO_DE_LA_TORMENTA, false),
             arma("espada_pesada", "Espada pesada mellada", "Espada pesada", "Espada pesada forjada", 12, 0, 0, 18, 0, 200, FamiliaArma.ESPADA, TAJO_DEMOLEDOR, true),
             arma("vara_avanzada", "Vara avanzada agrietada", "Vara avanzada", "Vara avanzada engastada", 0, 13, 0, 0, 22, 240, FamiliaArma.VARA, DESCARGA_ASTRAL, true),
-            armadura("ropa", "Ropa ligera remendada", "Ropa ligera", "Ropa ligera bordada", 2, 0, 0, 2, 0, 0, 0, 30, true),
+            armadura("tunica_cazador", "Túnica de cazador rasgada", "Túnica de cazador", "Túnica de cazador remachada",
+                    4, 0, 0, 0, 0, 8, 0, 65, true),
             armadura("guantes", "Guantes de cuero remendados", "Guantes de cuero", "Guantes de cuero curtido", 1, 1, 0, 0, 0, 0, 0, 45, true),
             armadura("guantes_reforzados", "Guantes reforzados abollados", "Guantes reforzados", "Guantes reforzados bruñidos", 2, 0, 0, 0, 0, 14, 0, 75, true),
-            armadura("capucha", "Capucha desgastada", "Capucha", "Capucha nueva", 1, 0, 0, 2, 0, 0, 0, 45, true),
+            armadura("capucha", "Capucha de cazador desgastada", "Capucha de cazador", "Capucha de cazador nueva", 1, 0, 0, 2, 0, 0, 0, 45, false),
             armadura("sombrero_mago", "Sombrero de mago raído", "Sombrero de mago", "Sombrero de mago bordado",
                     0, 1, 0, 0, 2, 0, 12, 80, true),
-            armadura("tunica_aprendiz", "Túnica de aprendiz raída", "Túnica de aprendiz", "Túnica de aprendiz impecable", 2, 0, 0, 0, 3, 0, 0, 50, true),
+            armadura("sombrero_archimago", "Sombrero de archimago raído", "Sombrero de archimago", "Sombrero de archimago bordado",
+                    0, 2, 0, 0, 4, 0, 16, 145, true),
+            armadura("capucha_clerigo", "Capucha de clérigo raída", "Capucha de clérigo", "Capucha de clérigo bordada",
+                    0, 1, 0, 0, 2, 0, 0, 65, false),
+            armadura("tunica_clerigo", "Túnica de clérigo raída", "Túnica de clérigo", "Túnica de clérigo bordada",
+                    2, 1, 0, 0, 4, 0, 0, 85, false),
+            armadura("capucha_ladron", "Capucha de ladrón raída", "Capucha de ladrón", "Capucha de ladrón bordada",
+                    1, 0, 0, 0, 0, 0, 0, 50, false, 2),
+            armadura("tunica_ladron", "Túnica de ladrón raída", "Túnica de ladrón", "Túnica de ladrón bordada",
+                    2, 0, 0, 0, 0, 0, 0, 65, false, 3),
             armadura("ligera", "Armadura ligera rasgada", "Armadura ligera", "Armadura ligera remachada", 4, 0, 0, 0, 0, 8, 0, 65, true),
-            armadura("tunica_mago", "Túnica de mago raída", "Túnica de mago", "Túnica de mago impecable", 3, 0, 0, 0, 6, 0, 12, 110, true),
+            armadura("tunica_mago", "Túnica de mago raída", "Túnica de mago", "Túnica de mago impecable", 2, 0, 0, 0, 3, 0, 0, 50, false),
+            armadura("tunica_archimago", "Túnica de archimago raída", "Túnica de archimago", "Túnica de archimago impecable",
+                    4, 1, 0, 0, 8, 0, 16, 155, true),
             armadura("tunica_chaman", "Túnica de chamán raída", "Túnica de chamán", "Túnica de chamán ritual", 4, 2, 0, 0, 7, 0, 16, 145, false),
             armadura("media", "Armadura media abollada", "Armadura media", "Armadura media ensamblada", 7, 0, -1, 0, 0, 12, 0, 120, true),
-            armadura("botas", "Botas reforzadas gastadas", "Botas reforzadas", "Botas reforzadas ligeras", 1, 0, 2, 0, 0, 10, 0, 130, true),
-            armadura("botas_basicas", "Botas gastadas", "Botas", "Botas cuidadas", 1, 0, 0, 0, 0, 0, 0, 20, false),
+            armadura("botas", "Botas reforzadas gastadas", "Botas reforzadas", "Botas reforzadas templadas", 4, 0, 0, 0, 0, 10, 0, 130, true),
+            armadura("botas_aladas", "Botas Aladas desgastadas", "Botas Aladas", "Botas Aladas de buena factura",
+                    2, 0, 5, 12, 0, 0, 0, 280, true),
+            armadura("botas_pesadas", "Botas pesadas abolladas", "Botas pesadas básicas", "Botas pesadas templadas", 6, 0, 0, 0, 0, 15, 0, 160, false),
+            armadura("calzado_ligero", "Calzado ligero gastado", "Calzado ligero básico", "Calzado ligero de buena factura", 1, 0, 0, 5, 0, 0, 0, 35, false),
             armadura("pesada", "Armadura pesada abollada", "Armadura pesada", "Armadura pesada bruñida", 12, 0, -3, 0, 0, 16, 0, 180, true),
             armadura("casco", "Casco reforzado abollado", "Casco reforzado", "Casco reforzado templado", 3, 1, 0, 0, 0, 16, 0, 190, true),
             armadura("pesada_basica", "Armadura pesada básica abollada", "Armadura pesada básica", "Armadura pesada básica bruñida", 8, 0, -3, 0, 0, 15, 0, 100, false),
             armadura("ligera_basica", "Armadura ligera básica rasgada", "Armadura ligera básica", "Armadura ligera básica remachada", 4, 0, 0, 0, 0, 8, 0, 0, false),
-            arma("espada_esqueleto", "Espada antigua oxidada", "Espada antigua", "Espada antigua afilada",
+            arma("espada_antigua", "Espada antigua oxidada", "Espada antigua", "Espada antigua afilada",
                     6, 0, 0, 12, 0, 80, FamiliaArma.ESPADA, CORTE_ULTRATUMBA, false),
             armadura("escudo", "Escudo abollado", "Escudo", "Escudo reforzado", 2, 0, 0, 0, 0, 10, 0, 70, false),
             armadura("escudo_antiguo", "Escudo antiguo agrietado", "Escudo antiguo", "Escudo antiguo restaurado", 1, 1, 0, 0, 0, 10, 0, 70, false),
             armadura("escudo_magico", "Escudo mágico desgastado", "Escudo mágico", "Escudo mágico reforzado", 2, 0, 0, 0, 0, 10, 0, 120, true),
             armadura("antigua", "Armadura antigua agrietada", "Armadura antigua", "Armadura antigua restaurada", 7, 2, -1, 0, 0, 12, 0, 100, false),
-            arma("maldita", "Espada maldita mellada", "Espada maldita", "Espada maldita ritual", 14, 0, 0, 20, 0, 250, FamiliaArma.ESPADA, FILO_MALDICION, false),
+            arma("espada_maldita", "Espada maldita mellada", "Espada maldita", "Espada maldita ritual", 14, 0, 0, 20, 0, 250, FamiliaArma.ESPADA, FILO_MALDICION, false),
             armadura("oscura", "Armadura oscura agrietada", "Armadura oscura", "Armadura oscura templada", 15, 0, -4, 0, 0, 20, 0, 300, false),
             armadura("casco_oscuro", "Casco oscuro abollado", "Casco oscuro", "Casco oscuro grabado", 3, 2, 0, 0, 0, 16, 0, 190, false),
             arma("vara_osario", "Vara de osario agrietada", "Vara de osario", "Vara de osario engastada",
@@ -295,7 +319,8 @@ public final class CatalogoObjetos {
                 minFuerza, minInteligencia, precio, habilidad, familia, enTienda, RanuraEquipo.ARMAS,
                 switch (familia) {
                     case ARCO, BALLESTA, VARA, GARROTE, HACHA -> true;
-                    case ESPADA -> codigo.equals("espada_pesada") || codigo.equals("maldita");
+                    case ESPADA -> codigo.equals("espada_pesada") || codigo.equals("espada_maldita")
+                            || codigo.equals("espada_obsidiana");
                     case DAGA -> false;
                 });
     }
@@ -303,13 +328,21 @@ public final class CatalogoObjetos {
     private static Equipo armadura(String codigo, String inferior, String nombre, String superior,
                                    int defensa, int resistencia, int velocidad, int esquiva, int potencia,
                                    int fuerza, int inteligencia, int precio, boolean enTienda) {
+        return armadura(codigo, inferior, nombre, superior, defensa, resistencia, velocidad, esquiva, potencia,
+                fuerza, inteligencia, precio, enTienda, 0);
+    }
+
+    private static Equipo armadura(String codigo, String inferior, String nombre, String superior,
+                                   int defensa, int resistencia, int velocidad, int esquiva, int potencia,
+                                   int fuerza, int inteligencia, int precio, boolean enTienda, int critico) {
         return new Equipo(codigo, inferior, nombre, superior, ARMADURAS,
-                new Bonificaciones(0, defensa, 0, resistencia, velocidad, 0, esquiva, potencia),
+                new Bonificaciones(0, defensa, 0, resistencia, velocidad, critico, esquiva, potencia),
                 fuerza, inteligencia, precio, null, null, enTienda,
                 switch (codigo) {
                     case "guantes", "guantes_reforzados" -> RanuraEquipo.GUANTES;
-                    case "botas", "botas_basicas" -> RanuraEquipo.BOTAS;
-                    case "capucha", "casco", "casco_oscuro", "capucha_funeraria", "yelmo_espectral", "sombrero_mago" -> RanuraEquipo.CABEZA;
+                    case "botas", "botas_aladas", "botas_pesadas", "calzado_ligero" -> RanuraEquipo.BOTAS;
+                    case "capucha", "casco", "casco_oscuro", "capucha_funeraria", "yelmo_espectral",
+                            "sombrero_mago", "sombrero_archimago", "capucha_clerigo", "capucha_ladron" -> RanuraEquipo.CABEZA;
                     case "escudo", "escudo_antiguo", "escudo_magico" -> RanuraEquipo.ESCUDO;
                     default -> RanuraEquipo.ARMADURAS;
                 }, false);

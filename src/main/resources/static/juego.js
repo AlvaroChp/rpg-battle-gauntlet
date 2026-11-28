@@ -61,9 +61,9 @@ async function cargarSpriteDerrotado(tipo, precarga = false) {
 }
 const biografias = {
     GUERRERO: {
-        titulo: 'Therakos - Guerrero',
+        titulo: 'Therakon - Guerrero',
         parrafos: [
-            'Antiguo capitán de los Caballeros de la Luna Quebrada, Therakos renegó del culto tras descubrir las verdaderas intenciones del Padre Fundador. Acusado de herejía, se vio obligado a acabar con la vida de su mejor amigo en defensa propia.',
+            'Antiguo capitán de los Caballeros de la Luna Quebrada, Therakon renegó del culto tras descubrir las verdaderas intenciones del Padre Fundador. Acusado de herejía, se vio obligado a acabar con la vida de su mejor amigo en defensa propia.',
             'Desde entonces vive como mercenario, ocultando bajo su armadura los tatuajes que delatan su pasado como miembro de la orden. Ofrece su espada a cualquiera que pueda pagar por sus servicios, pero se niega a servir a tirano alguno.'
         ]
     },
@@ -685,7 +685,7 @@ function mostrarSeleccion() {
                     <summary><span>Ver conceptos básicos</span><span>Ocultar conceptos básicos</span></summary>
                     <p><strong>Equipo y turnos.</strong> Elige tres héroes y supera diez rondas en Normal o quince en Difícil, Experto y Pruebas. La velocidad (VEL) decide el orden. En cada turno puedes atacar, usar una habilidad o un objeto, o defenderte.</p>
                     <p><strong>Vida y concentración.</strong> Los Puntos de Vida (PV) son la salud de nuestro personaje. Con 0 PV, el héroe cae. Los puntos de concentración (PC) se gastan al usar habilidades. La poción roja recupera 80 PV, la verde recupera 50 PC y la azul recupera 50 PV y 30 PC. El ataque básico y Defenderse son gratuitos.</p>
-                    <p><strong>Interceptar.</strong> Therakos puede gastar 4 PC para proteger el próximo golpe que reciba o ponerse en el lugar de un aliado ante un ataque individual. La postura termina al empezar su siguiente turno. Un escudo equipado eleva del 40 % al 65 % la reducción del daño físico al Defenderse y la del daño del golpe interceptado. Al Defenderse, los magos, los sanadores y quienes llevan un escudo mágico reducen también el daño mágico un 40 %.</p>
+                    <p><strong>Interceptar.</strong> Therakon puede gastar 4 PC para proteger el próximo golpe que reciba o ponerse en el lugar de un aliado ante un ataque individual. La postura termina al empezar su siguiente turno. Un escudo equipado eleva del 40 % al 65 % la reducción del daño físico al Defenderse y la del daño del golpe interceptado. Al Defenderse, los magos, los sanadores y quienes llevan un escudo mágico reducen también el daño mágico un 40 %.</p>
                     <p><strong>Daño físico.</strong> La fuerza (FUE) aumenta el daño y la defensa (DEF) lo reduce.</p>
                     <p><strong>Magia.</strong> La inteligencia (INT) mejora el daño mágico y la curación. La resistencia (RES) reduce el daño mágico. Los ataques mágicos siempre aciertan y carecen de crítico.</p>
                     <p><strong>Quemadura y veneno.</strong> El fuego y Flecha envenenada pueden aplicar un estado con un 50 % de probabilidad, o un 25 % con Defenderse o Bendición. Incendio de ceniza quema con un 100 % de probabilidad, o un 50 % con alguna de esas protecciones. El daño dura dos turnos del objetivo. El veneno quita un 2 % de sus PV máximos por turno (mínimo 1 PV).</p>
@@ -716,7 +716,7 @@ function mostrarBestiario() {
     juego.innerHTML = `<div class="fila">${boton('Volver a la selección', 'cerrar-bestiario')}</div>
         <h1>Bestiario</h1>
         <p>PV por dificultad · Normal / Difícil / Experto. El guion indica que el enemigo no aparece en esa dificultad.</p>
-        <div class="rejilla seleccion-heroes bestiario">${fichasBestiario.map(({ tipo, base, pvPorDificultad, habilidades, botin }) => {
+        <div class="rejilla seleccion-heroes bestiario">${fichasBestiario.map(({ tipo, base, pvPorDificultad, habilidades, botin, penetracionFiloFantasma }) => {
             const vida = pvPorDificultad
                 ? ['FACIL', 'DIFICIL', 'EXPERTO'].map(modo => pvPorDificultad[modo] ?? '-').join('/') + ' PV'
                 : `${base.pvMaximos} PV base`;
@@ -734,6 +734,7 @@ function mostrarBestiario() {
                 <p>${escapar(armas || armasNaturales[tipo])}</p>
                 <h3>Ataques y habilidades</h3>
                 ${listaHabilidadesEnemigo(habilidades)}
+                ${penetracionFiloFantasma > 0 ? `<p>Filo fantasma (pasiva) · Ignora el ${penetracionFiloFantasma} % de la DEF o la RES del objetivo según el tipo de daño directo.</p>` : ''}
                 ${tipo === 'CABALLERO_OSCURO' ? '<p>Puede usar una Poción dorada para revivir a un aliado si aún la conserva.</p>' : ''}
                 <details class="detalle-seleccion botin-bestiario">
                     <summary>Botín al vencerlo</summary>
@@ -806,30 +807,45 @@ const iconosPorObjeto = {
     cetro_invierno: 'armas/cetro_invierno.png',
     cimitarra_draconica: 'armas/cimitarra.png',
     daga_curva: 'armas/daga_curva.png',
-    maldita: 'armas/espada_maldita.png',
-    roja: 'pociones/pocion_roja.png',
-    verde: 'pociones/pocion_verde.png',
-    azul: 'pociones/pocion_azul.png',
-    revitalizacion: 'pociones/pocion_dorada.png',
-    proyectil: 'pergaminos/proyectil_magico.png',
-    cura: 'pergaminos/cura.png',
-    cura_mayor: 'pergaminos/cura.png',
-    cura_grupal: 'pergaminos/cura.png',
-    cura_total: 'pergaminos/cura.png',
-    proteccion: 'pergaminos/proteccion_divina.png',
-    llamarada: 'pergaminos/llamarada.png',
-    ventisca: 'pergaminos/ventisca.png',
-    tormenta: 'pergaminos/tormenta_electrica.png',
-    meteorito: 'pergaminos/meteorito.png',
-    requiem_dragon: 'pergaminos/dragon.png',
+    espada_acero: 'armas/espada_acero.png',
+    espada_antigua: 'armas/espada_antigua.png',
+    espada_maldita: 'armas/espada_maldita.png',
+    espada_pesada: 'armas/espada_pesada.png',
+    espada_obsidiana: 'armas/espada_obsidiana.png',
+    hacha_espectral: 'armas/hacha_espectral.png',
+    pocion_roja: 'pociones/pocion_roja.png',
+    pocion_verde: 'pociones/pocion_verde.png',
+    pocion_azul: 'pociones/pocion_azul.png',
+    pocion_revitalizacion: 'pociones/pocion_dorada.png',
+    pergamino_proyectil: 'pergaminos/proyectil_magico.png',
+    pergamino_cura: 'pergaminos/cura.png',
+    pergamino_cura_mayor: 'pergaminos/cura.png',
+    pergamino_cura_grupal: 'pergaminos/cura.png',
+    pergamino_cura_total: 'pergaminos/cura.png',
+    pergamino_proteccion: 'pergaminos/proteccion_divina.png',
+    pergamino_llamarada: 'pergaminos/llamarada.png',
+    pergamino_ventisca: 'pergaminos/ventisca.png',
+    pergamino_tormenta: 'pergaminos/tormenta_electrica.png',
+    pergamino_meteorito: 'pergaminos/meteorito.png',
+    pergamino_requiem_dragon: 'pergaminos/dragon.png',
     vara_avanzada: 'armas/vara_avanzada.png',
-    ropa: 'armaduras/ropa_ligera.png',
+    baculo_clerigo: 'armas/vara_clerigo.png',
+    vara_kryptoi: 'armas/vara_arcana.png',
+    vara_mago: 'armas/vara_mago.png',
+    baston_chaman: 'armas/vara_chaman.png',
+    vara_osario: 'armas/vara_nigromante.png',
+    vara_draconica: 'armas/vara_dragon.png',
+    tunica_cazador: 'armaduras/tunica_cazador.png',
     coraza_runica: 'armaduras/armadura_runica.png',
     armadura_escarcha: 'armaduras/armadura_escarcha.png',
-    capucha: 'armaduras/capucha.png',
+    capucha: 'armaduras/capucha_cazador.png',
+    capucha_clerigo: 'armaduras/capucha_clerigo.png',
+    capucha_ladron: 'armaduras/capucha_ladron.png',
     capucha_funeraria: 'armaduras/capucha_funeraria.png',
-    botas: 'armaduras/botas.png',
-    botas_basicas: 'armaduras/botas.png',
+    botas: 'armaduras/botas_reforzadas.png',
+    botas_aladas: 'armaduras/botas_aladas.png',
+    botas_pesadas: 'armaduras/botas_pesadas.png',
+    calzado_ligero: 'armaduras/calzado_ligero.png',
     guantes: 'armaduras/guantes.png',
     guantes_reforzados: 'armaduras/guantes_reforzados.png',
     casco: 'armaduras/yelmo.png',
@@ -839,8 +855,11 @@ const iconosPorObjeto = {
     escudo_antiguo: 'armaduras/escudo_esqueleto.png',
     escudo_magico: 'armaduras/escudo_magico.png',
     sombrero_mago: 'armaduras/sombrero_mago.png',
-    tunica_aprendiz: 'armaduras/tunica_mago.png',
     tunica_mago: 'armaduras/tunica_mago.png',
+    tunica_archimago: 'armaduras/tunica_archimago.png',
+    sombrero_archimago: 'armaduras/sombrero_archimago.png',
+    tunica_clerigo: 'armaduras/tunica_clerigo.png',
+    tunica_ladron: 'armaduras/tunica_ladron.png',
     tunica_chaman: 'armaduras/tunica_mago.png'
 };
 
@@ -850,25 +869,28 @@ const iconosPorFamilia = {
     ARCO: 'armas/arco.png',
     BALLESTA: 'armas/ballesta.png',
     GARROTE: 'armas/garrote.png',
-    VARA: 'armas/vara.png'
+    VARA: 'armas/vara_mago.png'
 };
 
 const iconosPorCategoria = {
     ARMADURAS: 'armaduras/armadura.png'
 };
 
-function iconoObjeto(objeto) {
+function iconoObjeto(objeto, calidadIcono = objeto.calidad) {
     const ruta = iconosPorObjeto[objeto.codigo] ?? iconosPorFamilia[objeto.familiaArma]
         ?? iconosPorCategoria[objeto.categoria];
-    const calidad = escapar(objeto.calidad ?? 'SIN_CALIDAD');
+    const calidad = escapar(calidadIcono ?? 'SIN_CALIDAD');
+    if (objeto.codigo === 'hacha_espectral') {
+        return `<object class="icono-objeto" data-calidad="${calidad}" data="imagenes/${ruta}" type="image/png" aria-hidden="true">🪓</object>`;
+    }
     if (!ruta) return `<span class="icono-objeto" data-calidad="${calidad}" aria-hidden="true"></span>`;
     return `<img class="icono-objeto" data-calidad="${calidad}" src="imagenes/${ruta}?v=consumibles-44" alt="" width="40" height="40">`;
 }
 
 function iconoAtaque(arma, basico) {
     if (!arma) return '';
-    if (arma.familiaArma === 'HACHA') {
-        return `<span class="icono-objeto"${basico ? ' data-calidad="SIN_CALIDAD"' : ''} aria-hidden="true">🪓</span>`;
+    if (arma.familiaArma === 'HACHA' || arma.codigo === 'espada_pesada') {
+        return iconoObjeto(arma, basico ? 'SIN_CALIDAD' : arma.calidad);
     }
     if (!basico) return iconoObjeto(arma);
     const ruta = iconosPorFamilia[arma.familiaArma];
@@ -879,8 +901,8 @@ const nombrePergaminoDragon = 'Pergamino de Dragón';
 const nombrePocionDorada = 'Poción dorada';
 
 function nombreObjeto(objeto) {
-    if (objeto.codigo === 'requiem_dragon') return nombrePergaminoDragon;
-    if (objeto.codigo === 'revitalizacion') return nombrePocionDorada;
+    if (objeto.codigo === 'pergamino_requiem_dragon') return nombrePergaminoDragon;
+    if (objeto.codigo === 'pocion_revitalizacion') return nombrePocionDorada;
     return objeto.nombre;
 }
 
@@ -891,7 +913,7 @@ const etiquetasCombate = { ataque_basico: 'Ataque básico', defender: 'Defenders
         corte_ultratumba: 'Corte de ultratumba', filo_maldicion: 'Filo de la maldición',
         estocada_rapida: 'Estocada rápida', puntada_traicionera: 'Puntada traicionera', corte_al_tendon: 'Corte al tendón', sangria_ritual: 'Sangría ritual',
         impacto: 'Impacto contundente',
-        flecha_de_alcance: 'Flecha de largo alcance', destello_arcano: 'Destello arcano', descarga_astral: 'Descarga astral',
+        flecha_de_alcance: 'Flecha de largo alcance', pulso: 'Descarga arcana', descarga_astral: 'Descarga astral',
         eco_de_la_tormenta: 'Eco de la tormenta',
         flechazo_goblin: 'Flechazo goblin', flecha_envenenada: 'Flecha envenenada', veneno: 'Veneno', quemadura: 'Quemadura',
         preparar_furia_animal: 'Prepara Furia animal', furia_animal: 'Furia animal', furia_interrumpida: 'Furia animal interrumpida',
@@ -1037,7 +1059,8 @@ function menuAcciones(actor) {
         const icono = basico || accion.id === especial ? iconoAtaque(armaEquipada, basico)
             : accion.id === 'defender' && escudoEquipado ? iconoObjeto(escudoEquipado) : '';
         const abierta = accion.id === accionElegida && !accion.avisoBloqueo;
-        const descripcion = accion.descripcion + (accion.id === 'robar' ? ` Probabilidad: ${actor.probabilidadRobo} %.` : '');
+        const descripcion = accion.descripcion + (accion.id === 'robar'
+            ? ` Probabilidad de éxito: ${actor.probabilidadRobo} %. Una probabilidad mayor favorece el equipo de calidad superior.` : '');
         const atributos = `data-habilidad="${escapar(accion.id)}" data-objeto="${escapar(accion.objeto?.id ?? '')}"`;
         if (accion.objetivo === 'PROPIO') {
             return boton(accion.texto, 'ejecutar-accion', actor.id,
@@ -1125,9 +1148,7 @@ function actualizarMenuAcciones(accion, valor) {
 function describir(objeto) {
     const bonos = Object.entries(objeto.bonificaciones).filter(([, valor]) => valor !== 0)
         .map(([clave, valor]) => `${valor > 0 ? '+' : ''}${valor} ${atributos[clave]}`).join(' · ');
-    if (!objeto.efecto) return [bonos, objeto.resistenciaFuego ? `−${objeto.resistenciaFuego} % de daño de fuego` : '',
-        objeto.inmuneEscarcha ? 'Inmunidad a Escarcha' : '']
-        .filter(Boolean).join(' · ');
+    if (!objeto.efecto) return bonos;
     const {tipo, objetivo, cantidad, magia, proteccion} = objeto.efecto;
     const grupo = objetivo === 'ENEMIGOS' ? ' a todos los enemigos' : objetivo === 'ALIADOS' ? ' a todos los aliados vivos' : '';
     if (tipo === 'DANIO') return `${cantidad} de daño mágico${objeto.efecto.escarcha ? ' de hielo' : ''}${grupo}${objeto.efecto.incendiario ? ' · Puede causar quemaduras' : ''}${objeto.efecto.escarcha ? ' · Aplica Escarcha durante un turno (+4 PC a las habilidades de pago)' : ''}`;
@@ -1137,6 +1158,19 @@ function describir(objeto) {
     if (tipo === 'PROTECCION') return `${proteccion} % de reducción durante 2 turnos${grupo}`;
     if (tipo === 'CURA_TOTAL') return `Recupera ${cantidad} % de PV máximos`;
     return [cantidad ? `+${cantidad} PV${grupo}` : '', magia ? `+${magia} PC` : ''].filter(Boolean).join(' · ');
+}
+
+function describirEfectosDeEquipo(objeto) {
+    return [
+        objeto.bonoMaximoFuriaMaldita && 'Furia maldita · Cada 1 % de PV perdidos da al portador un 1 % más de daño físico.',
+        objeto.filoFantasma && 'Filo fantasma · El daño directo del portador ignora la DEF y la RES del objetivo, incluidos los pergaminos ofensivos.',
+        objeto.bonoDanioContraDragones > 0 && `Azote de dragones (pasiva) · +${objeto.bonoDanioContraDragones} % de daño directo contra dragones mientras el arma esté equipada, incluidos los pergaminos ofensivos.`,
+        objeto.bonoRobo && `+${objeto.bonoRobo} puntos porcentuales de probabilidad de robo.`,
+        objeto.resistenciaFuego && `−${objeto.resistenciaFuego} % de daño de fuego recibido.`,
+        objeto.inmuneEscarcha && 'Inmunidad a Escarcha.',
+        objeto.ranura === 'ESCUDO' && 'Requiere un arma de una mano. Con escudo, Defenderse reduce el daño físico un 65 % e Interceptar reduce el daño del golpe un 65 %.',
+        objeto.codigo === 'escudo_magico' && 'Defenderse reduce también el daño mágico un 40 %.'
+    ].filter(Boolean);
 }
 
 function articulo(objeto, controles, detalle = '', cantidad = 1) {
@@ -1154,9 +1188,7 @@ function articulo(objeto, controles, detalle = '', cantidad = 1) {
         ${calidad ? `<small>Calidad: ${escapar(nombre(calidad))}</small>` : ''}
         ${tipoEquipo ? `<small>${tipoEquipo}${objeto.dosManos && objeto.familiaArma !== 'VARA' ? ' · Dos manos' : ''}</small>` : ''}
         <small>${escapar(describir(objeto))}</small>${requisitos ? `<small>Requisitos · ${requisitos}</small>` : ''}
-        ${objeto.ranura === 'ESCUDO' ? '<small>Requiere un arma de una mano. Con escudo, Defenderse reduce el daño físico un 65 % e Interceptar reduce el daño del golpe un 65 %.</small>' : ''}
-        ${objeto.codigo === 'escudo_magico' ? '<small>Defenderse reduce también el daño mágico un 40 %.</small>' : ''}
-        ${objeto.bonoMaximoFuriaMaldita ? `<small>Furia maldita · El daño físico aumenta hasta un ${objeto.bonoMaximoFuriaMaldita} % según los PV perdidos.</small>` : ''}
+        ${describirEfectosDeEquipo(objeto).map(efecto => `<small>${escapar(efecto)}</small>`).join('')}
         ${objeto.habilidad ? `<details class="habilidad-arma">
             <summary><strong>${escapar(objeto.habilidad.nombre)}</strong> · ${objeto.habilidad.costePm} PC</summary>
             <small>${escapar(objeto.habilidad.descripcion)}</small>

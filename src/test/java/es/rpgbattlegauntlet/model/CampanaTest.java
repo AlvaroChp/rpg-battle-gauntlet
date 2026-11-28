@@ -65,7 +65,7 @@ class CampanaTest {
             int ronda = partida.getRonda();
             int falta = vidaFaltante(vulnerable);
             if (ronda == 10 && vulnerable.getPvActuales() < 100 && vulnerable.getReduccionDanio() == 0
-                    && usarSiExiste(partida, actor, buscar(partida, "proteccion").filter(objeto -> objeto.cumpleRequisitos(actor)), null)) {
+                    && usarSiExiste(partida, actor, buscar(partida, "pergamino_proteccion").filter(objeto -> objeto.cumpleRequisitos(actor)), null)) {
                 continue;
             }
             if (falta >= 45 && habilidades.stream().anyMatch(habilidad -> habilidad.id().equals("curacion"))) {
@@ -73,11 +73,11 @@ class CampanaTest {
                 continue;
             }
             if (falta >= 55 && vulnerable.getPvActuales() < (ronda == 10 ? 90 : 42)
-                    && usarSiExiste(partida, actor, buscar(partida, "roja"), vulnerable)) {
+                    && usarSiExiste(partida, actor, buscar(partida, "pocion_roja"), vulnerable)) {
                 continue;
             }
             if (actor.getClase() == SANADOR && actor.getPmActuales() < 13
-                    && usarSiExiste(partida, actor, buscar(partida, "verde"), actor)) {
+                    && usarSiExiste(partida, actor, buscar(partida, "pocion_verde"), actor)) {
                 continue;
             }
             if (ronda >= 9 && (vivos.size() > 1 || objetivo.getPvActuales() > 90)) {
@@ -112,19 +112,19 @@ class CampanaTest {
 
         comprar(partida, "arco_largo", arquero);
         if (ronda >= 3) comprar(partida, "espada_pesada", guerrero);
-        if (ronda >= 4) comprar(partida, "tunica_mago", sanador);
+        if (ronda >= 4) comprar(partida, "tunica_archimago", sanador);
         if (ronda >= 8) {
             comprar(partida, "pesada", guerrero);
-            comprar(partida, "proteccion", sanador);
+            comprar(partida, "pergamino_proteccion", sanador);
         }
-        if (ronda == 9) comprar(partida, "tormenta", sanador);
+        if (ronda == 9) comprar(partida, "pergamino_tormenta", sanador);
         for (Heroe heroe : partida.getEquipo()) {
-            if (heroe.estaVivo() && vidaFaltante(heroe) >= 40 && comprar(partida, "azul", heroe)) {
-                usarSiExiste(partida, heroe, buscar(partida, "azul"), heroe);
+            if (heroe.estaVivo() && vidaFaltante(heroe) >= 40 && comprar(partida, "pocion_azul", heroe)) {
+                usarSiExiste(partida, heroe, buscar(partida, "pocion_azul"), heroe);
             }
         }
-        reponer(partida, "roja", ronda >= 8 ? 5 : 2, sanador);
-        reponer(partida, "verde", ronda >= 8 ? 2 : 1, sanador);
+        reponer(partida, "pocion_roja", ronda >= 8 ? 5 : 2, sanador);
+        reponer(partida, "pocion_verde", ronda >= 8 ? 2 : 1, sanador);
         if (ronda >= 6 && partida.getOro() >= 180) {
             comprar(partida, "guantes_reforzados", guerrero);
             comprar(partida, "botas", arquero);

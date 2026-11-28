@@ -60,13 +60,25 @@ public final class Heroe extends Combatiente {
     }
 
     public int probabilidadRobo() {
-        return Math.min(90, 20 + 2 * getEstadisticasBase().destreza());
+        int bonoEquipo = equipo.values().stream().mapToInt(Objeto::getBonoRobo).sum();
+        return Math.min(90, 20 + 2 * getEstadisticasBase().destreza() + bonoEquipo);
     }
 
     @Override
     public int getBonoMaximoFuriaMaldita() {
         Objeto arma = equipo.get(RanuraEquipo.ARMAS);
         return arma == null ? 0 : arma.getBonoMaximoFuriaMaldita();
+    }
+
+    @Override
+    public int getPenetracionFiloFantasma() {
+        Objeto arma = equipo.get(RanuraEquipo.ARMAS);
+        return arma != null && arma.isFiloFantasma() ? 100 : 0;
+    }
+
+    public int getBonoDanioContraDragones() {
+        Objeto arma = equipo.get(RanuraEquipo.ARMAS);
+        return arma == null ? 0 : arma.getBonoDanioContraDragones();
     }
 
     @Override
@@ -140,15 +152,16 @@ public final class Heroe extends Combatiente {
     Habilidad ataqueBasico() {
         Objeto arma = equipo.get(RanuraEquipo.ARMAS);
         var familia = arma == null ? null : arma.familiaArma();
-        String nombre = familia == null ? "Golpe" : switch (familia) {
-            case VARA -> "Golpe de vara";
-            case DAGA -> "Puñalada";
-            case ESPADA -> arma.dosManos() ? "Mandoble" : "Espadazo";
-            case ARCO, BALLESTA -> "Disparo";
-            case GARROTE -> "Garrotazo";
-            case HACHA -> "Hachazo";
+        var basico = CatalogoHabilidades.ATAQUE_BASICO;
+        return switch (familia) {
+            case null -> basico.conNombre("Golpe");
+            case VARA -> CatalogoHabilidades.PULSO_DE_VARA;
+            case DAGA -> basico.conNombre("Puñalada");
+            case ESPADA -> basico.conNombre(arma.dosManos() ? "Mandoble" : "Espadazo");
+            case ARCO, BALLESTA -> basico.conNombre("Disparo");
+            case GARROTE -> basico.conNombre("Garrotazo");
+            case HACHA -> basico.conNombre("Hachazo");
         };
-        return CatalogoHabilidades.ATAQUE_BASICO.conNombre(nombre);
     }
 
     void ganarExperiencia(int cantidad) {

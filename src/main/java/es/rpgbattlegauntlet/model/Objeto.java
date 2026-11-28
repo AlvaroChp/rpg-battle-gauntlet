@@ -22,7 +22,20 @@ public record Objeto(UUID id, String codigo, String nombre, Categoria categoria,
     }
 
     public int getBonoMaximoFuriaMaldita() {
-        return "maldita".equals(codigo) ? Equilibrio.BONO_MAXIMO_FURIA_MALDITA : 0;
+        return "espada_maldita".equals(codigo) ? Equilibrio.BONO_MAXIMO_FURIA_MALDITA : 0;
+    }
+
+    public boolean isFiloFantasma() {
+        return "hacha_espectral".equals(codigo);
+    }
+
+    public int getBonoDanioContraDragones() {
+        return switch (codigo) {
+            case "cimitarra_draconica" -> 30;
+            case "espada_obsidiana", "ballesta_cazadragones", "vara_draconica", "aguijon_riscos", "daga_colmillo" -> 50;
+            case "cetro_invierno" -> 75;
+            default -> 0;
+        };
     }
 
     public int getResistenciaFuego() {
@@ -31,6 +44,13 @@ public record Objeto(UUID id, String codigo, String nombre, Categoria categoria,
 
     public boolean isInmuneEscarcha() {
         return "armadura_escarcha".equals(codigo);
+    }
+
+    public int getBonoRobo() {
+        return switch (codigo) {
+            case "capucha_ladron", "tunica_ladron" -> bonificaciones.critico();
+            default -> 0;
+        };
     }
 
     public List<ClaseHeroe> getClasesCompatibles() {

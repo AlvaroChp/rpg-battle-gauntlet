@@ -16,6 +16,11 @@ public final class CatalogoHabilidades {
             "ataque_basico", "Ataque básico", "Inflige daño físico a un enemigo.",
             0, ENEMIGO, DANIO_FISICO, 0, 0, 0, 0, null, 0);
 
+    public static final Habilidad PULSO_DE_VARA = new Habilidad(
+            ATAQUE_BASICO.id(), "Pulso de vara",
+            "Inflige daño mágico a un enemigo con una potencia igual a la mitad de tu INT total.",
+            0, ENEMIGO, DANIO_MAGICO, 0, 0, 0, 0, null, 0);
+
     public static final Habilidad DEFENDER = new Habilidad(
             "defender", "Defenderse", "Durante un turno, reduce el daño físico un 40 %, o un 65 % con escudo. Magos, sanadores y portadores de un escudo mágico reducen también el daño mágico un 40 %.",
             0, PROPIO, ESTADO, 0, 0, 0, 0, DEFENSA, 1);
@@ -43,7 +48,7 @@ public final class CatalogoHabilidades {
                     new Habilidad("bendicion", "Bendición", "Reduce el daño recibido por un aliado un 25 % durante dos turnos.",
                             6, ALIADO, ESTADO, 0, 0, 0, 0, BENDICION, 2)),
             ClaseHeroe.PICARO, List.of(
-                    new Habilidad("robar", "Robar", "Intenta robar un objeto al enemigo. La destreza aumenta la probabilidad.",
+                    new Habilidad("robar", "Robar", "Intenta robar uno de los objetos que aún lleva el enemigo. Puedes repetir el robo mientras le queden objetos.",
                             5, ENEMIGO, ROBO, 0, 0, 0, 0, null, 0),
                     new Habilidad("esquivar", "Esquivar", "Añade 50 puntos porcentuales de esquiva durante un turno.",
                             4, PROPIO, ESTADO, 0, 0, 0, 0, EVASION, 1))

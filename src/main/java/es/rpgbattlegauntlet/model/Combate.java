@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -55,7 +56,7 @@ public final class Combate {
     private final int accionesPreviasDeAzrath;
     private final Deque<Combatiente> pendientes = new ArrayDeque<>();
     private final List<EventoCombate> historial = new ArrayList<>();
-    private final Set<UUID> objetivosRobados = new HashSet<>();
+    private final Map<UUID, Set<String>> objetosRobados = new HashMap<>();
     private ResultadoCombate resultado = EN_CURSO;
     private final int primerTurno;
     private int turno;
@@ -146,13 +147,14 @@ public final class Combate {
                 .map(habilidad -> habilidad.conCoste(actor.costeHabilidad(habilidad))).toList();
     }
 
-    public synchronized boolean fueRobado(UUID objetivo) {
-        return objetivosRobados.contains(objetivo);
+    public synchronized Set<String> objetosRobados(UUID objetivo) {
+        return Set.copyOf(objetosRobados.getOrDefault(objetivo, Set.of()));
     }
 
     public synchronized boolean puedeSerRobado(Combatiente objetivo) {
         return objetivo instanceof Enemigo enemigo && enemigo != azrathTrasladado && enemigo.estaVivo()
-                && GeneradorBotin.permiteRobo(enemigo.getTipo()) && !fueRobado(enemigo.getId());
+                && (enemigo.tienePocionRevitalizacion()
+                        || GeneradorBotin.quedanObjetosParaRobar(enemigo.getTipo(), objetosRobados(enemigo.getId())));
     }
 
     public synchronized Objeto ejecutar(AccionCombate accion) {
@@ -240,7 +242,7 @@ public final class Combate {
                 magiaRecuperada = objetivo.recuperarMagia(efecto.magia());
             }
             case DANIO -> {
-                danio = infligirDanio(objetivo, CalculoCombate.danioPergamino(objetivo, efecto.cantidad(), efecto.incendiario()));
+                danio = infligirDanio(objetivo, CalculoCombate.danioPergamino(actor, objetivo, efecto.cantidad(), efecto.incendiario()));
                 if (efecto.incendiario()) aplicarEstado(objetivo, QUEMADO, 2, 50, false);
                 if (efecto.escarcha() && objetivo.estaVivo()) objetivo.aplicarEstado(ESCARCHA, 1);
             }
@@ -383,7 +385,7 @@ public final class Combate {
 
     private void registrarConReaccion(Combatiente actor, Combatiente objetivo, EventoCombate evento) {
         historial.add(evento);
-        if (evento.objetoRobado() != null && "requiem_dragon".equals(evento.objetoRobado().codigo())) {
+        if (evento.objetoRobado() != null && "pergamino_requiem_dragon".equals(evento.objetoRobado().codigo())) {
             registrarDialogo(objetivo, "dialogo_robo", "¡Devuélveme eso, gusano! ¡No tienes ni idea de lo que es!");
         }
         if (evento.danio() > 0 && !objetivo.estaVivo()) registrarDialogoJefe(objetivo, false);
@@ -493,11 +495,15 @@ public final class Combate {
             case MARCAR -> ((Enemigo) actor).marcarObjetivo(objetivo.getId());
             case ESTADO -> { }
             case ROBO -> {
-                if (azar.nextInt(100) < ((Heroe) actor).probabilidadRobo()) {
+                int probabilidadRobo = ((Heroe) actor).probabilidadRobo();
+                if (azar.nextInt(100) < probabilidadRobo) {
                     Enemigo enemigo = (Enemigo) objetivo;
                     objetoRobado = enemigo.retirarPocionRevitalizacion();
-                    if (objetoRobado == null) objetoRobado = GeneradorBotin.elegirBotinRobado(enemigo.getTipo(), azar);
-                    objetivosRobados.add(objetivo.getId());
+                    if (objetoRobado == null) {
+                        objetoRobado = GeneradorBotin.elegirBotinRobado(enemigo.getTipo(), azar, probabilidadRobo,
+                                objetosRobados(enemigo.getId()));
+                    }
+                    objetosRobados.computeIfAbsent(enemigo.getId(), id -> new HashSet<>()).add(objetoRobado.codigo());
                 }
             }
         }

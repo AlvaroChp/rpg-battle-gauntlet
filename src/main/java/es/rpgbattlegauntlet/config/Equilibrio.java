@@ -2,7 +2,8 @@ package es.rpgbattlegauntlet.config;
 
 public final class Equilibrio {
     public static final int REDUCCION_ESCUDO = 65;
-    public static final int BONO_MAXIMO_FURIA_MALDITA = 30;
+    public static final int BONO_MAXIMO_FURIA_MALDITA = 100;
+    public static final int BONO_MAXIMO_FURIA_CABALLERO_OSCURO = 30;
     public static final int PV_POR_PUNTO = 12;
     public static final int PM_POR_PUNTO = 8;
     public static final int PV_AL_SUBIR = 30;

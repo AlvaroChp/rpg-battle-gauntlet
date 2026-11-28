@@ -34,7 +34,12 @@ public final class Enemigo extends Combatiente {
 
     @Override
     public int getBonoMaximoFuriaMaldita() {
-        return tipo == TipoEnemigo.CABALLERO_OSCURO ? Equilibrio.BONO_MAXIMO_FURIA_MALDITA : 0;
+        return tipo == TipoEnemigo.CABALLERO_OSCURO ? Equilibrio.BONO_MAXIMO_FURIA_CABALLERO_OSCURO : 0;
+    }
+
+    @Override
+    public int getPenetracionFiloFantasma() {
+        return tipo == TipoEnemigo.VERDUGO_ESPECTRAL ? 50 : 0;
     }
 
     public double getMultiplicadorDanio() {

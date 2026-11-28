@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Espadas · RPG Battle Gauntlet</title>
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #181513; color: #f7efe4; }
+    body { margin: 0; }
+    main { max-width: 780px; margin: auto; padding: clamp(16px, 5vw, 48px); }
+    h1 { font: bold 2.5rem Georgia, serif; margin: 0; }
+    h2 { font: bold 1.15rem Georgia, serif; margin: 0; }
+    p { margin: 4px 0 0; }
+    header p, .detalle { color: #d5c4b2; }
+    ul { display: grid; gap: 8px; list-style: none; padding: 0; margin: 24px 0 0; }
+    li { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 14px; padding: 10px 12px; border: 1px solid #554337; border-radius: 8px; background: #28201a; }
+    .icono { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 6px; background: #161210; }
+    img { display: block; }
+    .detalle { font-size: .88rem; }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Espadas</h1>
+      <p>Siete armas con sus iconos a tamaño original.</p>
+    </header>
+    <ul>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/espada.png" alt=""></div>
+        <div>
+          <h2>Espada básica</h2>
+          <p>Espadazo · 0 PC / Corte amplio · 4 PC</p>
+          <p class="detalle">+4 FUE en calidad normal · <code>espada.png</code></p>
+        </div>
+      </li>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/espada_antigua.png" alt=""></div>
+        <div>
+          <h2>Espada antigua</h2>
+          <p>Espadazo · 0 PC / Corte de ultratumba · 4 PC</p>
+          <p class="detalle">+6 FUE en calidad normal · <code>espada_antigua.png</code></p>
+        </div>
+      </li>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/espada_acero.png" alt=""></div>
+        <div>
+          <h2>Espada de acero</h2>
+          <p>Espadazo · 0 PC / Estocada precisa · 4 PC</p>
+          <p class="detalle">+9 FUE en calidad normal · <code>espada_acero.png</code></p>
+        </div>
+      </li>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/espada_pesada.png" alt=""></div>
+        <div>
+          <h2>Espada pesada</h2>
+          <p>Mandoble · 0 PC / Tajo demoledor · 6 PC</p>
+          <p class="detalle">+12 FUE en calidad normal · <code>espada_pesada.png</code></p>
+        </div>
+      </li>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/espada_maldita.png" alt=""></div>
+        <div>
+          <h2>Espada maldita</h2>
+          <p>Mandoble · 0 PC / Filo de la maldición · 6 PC</p>
+          <p>Furia maldita (pasiva) · +1 % de daño físico por cada 1 % de PV perdidos.</p>
+          <p class="detalle">+14 FUE en calidad normal · <code>espada_maldita.png</code></p>
+        </div>
+      </li>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/cimitarra.png" alt=""></div>
+        <div>
+          <h2>Cimitarra dracónica</h2>
+          <p>Espadazo · 0 PC / Corte de escamas · 6 PC</p>
+          <p>Azote de dragones (pasiva) · +30 % de daño directo contra dragones.</p>
+          <p class="detalle">+14 FUE en calidad normal · <code>cimitarra.png</code></p>
+        </div>
+      </li>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/espada_obsidiana.png" alt=""></div>
+        <div>
+          <h2>Espada de obsidiana</h2>
+          <p>Mandoble · 0 PC / Filo matadragones · 7 PC · +22 de potencia</p>
+          <p>Azote de dragones (pasiva) · +50 % de daño directo contra dragones.</p>
+          <p class="detalle">+21 FUE en calidad normal · <code>espada_obsidiana.png</code></p>
+        </div>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Varas · RPG Battle Gauntlet</title>
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #181513; color: #f7efe4; }
+    body { margin: 0; }
+    main { max-width: 780px; margin: auto; padding: clamp(16px, 5vw, 48px); }
+    h1 { font: bold 2.5rem Georgia, serif; margin: 0; }
+    h2 { font: bold 1.15rem Georgia, serif; margin: 0; }
+    p { margin: 4px 0 0; }
+    header p, .detalle { color: #d5c4b2; }
+    ul { display: grid; gap: 8px; list-style: none; padding: 0; margin: 24px 0 0; }
+    li { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 14px; padding: 10px 12px; border: 1px solid #554337; border-radius: 8px; background: #28201a; }
+    .icono { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 6px; background: #161210; }
+    img { display: block; }
+    .detalle { font-size: .88rem; }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Varas</h1>
+      <p>Pulso de vara es el ataque básico de las ocho varas. Cuesta 0 PC y su potencia mágica equivale al 50 % de la INT total.</p>
+    </header>
+    <ul>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/vara_clerigo.png" alt=""></div>
+        <div>
+          <h2>Báculo de clérigo</h2>
+          <p>Luz sagrada · 4 PC · Potencia +10</p>
+          <p class="detalle">+4 INT en calidad normal · <code>vara_clerigo.png</code></p>
+        </div>
+      </li>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/vara_arcana.png" alt=""></div>
+        <div>
+          <h2>Vara Kryptoi</h2>
+          <p>Pulso Kryptoi · 5 PC · Potencia +12</p>
+          <p class="detalle">+5 INT en calidad normal · <code>vara_arcana.png</code></p>
+        </div>
+      </li>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/vara_mago.png" alt=""></div>
+        <div>
+          <h2>Vara de mago</h2>
+          <p>Descarga arcana · 5 PC · Potencia +13</p>
+          <p class="detalle">+8 INT en calidad normal · <code>vara_mago.png</code></p>
+        </div>
+      </li>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/vara_chaman.png" alt=""></div>
+        <div>
+          <h2>Bastón de chamán</h2>
+          <p>Eco de la tormenta · 9 PC · Potencia +10 a todos los enemigos y −4 VEL durante 1 turno</p>
+          <p class="detalle">+9 INT en calidad normal · <code>vara_chaman.png</code></p>
+        </div>
+      </li>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/vara_nigromante.png" alt=""></div>
+        <div>
+          <h2>Vara de osario</h2>
+          <p>Descarga fúnebre · 7 PC · Potencia +12</p>
+          <p class="detalle">+10 INT en calidad normal · <code>vara_nigromante.png</code></p>
+        </div>
+      </li>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/vara_avanzada.png" alt=""></div>
+        <div>
+          <h2>Vara avanzada</h2>
+          <p>Descarga astral · 8 PC · Potencia +22</p>
+          <p class="detalle">+13 INT en calidad normal · <code>vara_avanzada.png</code></p>
+        </div>
+      </li>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/vara_dragon.png" alt=""></div>
+        <div>
+          <h2>Vara Dracónica</h2>
+          <p>Eco dracónico · 8 PC · Potencia +27</p>
+          <p>Azote de dragones (pasiva) · +50 % de daño directo contra dragones.</p>
+          <p class="detalle">+17 INT en calidad normal · <code>vara_dragon.png</code></p>
+        </div>
+      </li>
+      <li>
+        <div class="icono"><img src="../src/main/resources/static/imagenes/armas/cetro_invierno.png" alt=""></div>
+        <div>
+          <h2>Cetro del Invierno</h2>
+          <p>Congelación · 10 PC · Potencia +26, Escarcha durante 1 turno</p>
+          <p>Azote de dragones (pasiva) · +75 % de daño directo contra dragones.</p>
+          <p class="detalle">+19 INT en calidad normal · <code>cetro_invierno.png</code></p>
+        </div>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>

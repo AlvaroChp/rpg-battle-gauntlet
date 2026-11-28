@@ -303,7 +303,7 @@ public final class Partida {
         for (Combatiente enemigo : combate.getEnemigos()) {
             var tipo = ((Enemigo) enemigo).getTipo();
             tienda.desbloquearArmas(tipo);
-            GeneradorBotin.alVencer(tipo, combate.fueRobado(enemigo.getId()), azar)
+            GeneradorBotin.alVencer(tipo, combate.objetosRobados(enemigo.getId()), azar)
                     .forEach(objeto -> botin.put(objeto.id(), objeto));
         }
     }
