@@ -6,6 +6,7 @@ import es.rpgbattlegauntlet.enums.TipoEnemigo;
 import es.rpgbattlegauntlet.model.Habilidad;
 import es.rpgbattlegauntlet.model.Objeto;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -56,7 +57,8 @@ public final class GeneradorBotin {
     private GeneradorBotin() {
     }
 
-    public record BotinPosible(int probabilidad, List<Objeto> objetos, List<Objeto> armas, boolean garantizado) {}
+    public record BotinPosible(int probabilidad, List<Objeto> objetos, List<Objeto> armas,
+                               boolean garantizado, List<Objeto> objetosCondicionales) {}
 
     private static List<String> codigosGarantizados(TipoEnemigo tipo) {
         return switch (tipo) {
@@ -81,15 +83,20 @@ public final class GeneradorBotin {
     public static BotinPosible consultar(TipoEnemigo tipo) {
         var garantizados = codigosGarantizados(tipo);
         if (!garantizados.isEmpty()) {
-            return new BotinPosible(100, garantizados.stream().map(GeneradorBotin::objetoDeReferencia).toList(), List.of(), true);
+            return new BotinPosible(100, garantizados.stream().map(GeneradorBotin::objetoDeReferencia).toList(),
+                    List.of(), true, List.of());
         }
         Tabla tabla = TABLAS.get(tipo);
-        if (tabla == null) return new BotinPosible(0, List.of(), List.of(), false);
-        var objetos = tabla.entradas().stream().map(Entrada::codigo).map(GeneradorBotin::objetoDeReferencia).toList();
+        if (tabla == null) return new BotinPosible(0, List.of(), List.of(), false, List.of());
+        var condicionales = tipo == CABALLERO_OSCURO
+                ? List.of(objetoDeReferencia("pocion_revitalizacion")) : List.<Objeto>of();
+        var objetos = new ArrayList<>(tabla.entradas().stream()
+                .map(Entrada::codigo).map(GeneradorBotin::objetoDeReferencia).toList());
+        objetos.addAll(condicionales);
         var armas = tabla.entradas().stream().filter(Entrada::enemigoUsaArma).map(Entrada::codigo)
                 .filter(codigo -> CatalogoObjetos.habilidadArma(codigo).isPresent())
                 .map(GeneradorBotin::objetoDeReferencia).toList();
-        return new BotinPosible(tabla.probabilidad(), objetos, armas, false);
+        return new BotinPosible(tabla.probabilidad(), objetos, armas, false, condicionales);
     }
 
     private static Objeto objetoDeReferencia(String codigo) {

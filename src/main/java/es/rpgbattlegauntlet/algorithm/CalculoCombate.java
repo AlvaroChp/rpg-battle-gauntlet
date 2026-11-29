@@ -4,12 +4,18 @@ import es.rpgbattlegauntlet.model.Combatiente;
 import es.rpgbattlegauntlet.model.Enemigo;
 import es.rpgbattlegauntlet.model.Habilidad;
 import es.rpgbattlegauntlet.model.Heroe;
+import es.rpgbattlegauntlet.config.Equilibrio;
 
 import static es.rpgbattlegauntlet.config.CatalogoHabilidades.PULSO_DE_VARA;
+import static es.rpgbattlegauntlet.enums.EstadoTemporal.ENVENENADO;
+import static es.rpgbattlegauntlet.enums.EstadoTemporal.ESCARCHA;
 import static es.rpgbattlegauntlet.enums.TipoEfecto.DANIO_FISICO;
 import static es.rpgbattlegauntlet.enums.TipoEfecto.DANIO_MAGICO;
 import static es.rpgbattlegauntlet.enums.EstadoTemporal.VINCULO_ROTO;
 import static es.rpgbattlegauntlet.enums.EstadoTemporal.QUEMADO;
+import static es.rpgbattlegauntlet.enums.TipoEnemigo.DRAGON_ESCARCHA;
+import static es.rpgbattlegauntlet.enums.TipoEnemigo.GOLEM_RUNICO;
+import static es.rpgbattlegauntlet.enums.TipoEnemigo.GUIVERNO;
 
 public final class CalculoCombate {
 
@@ -28,7 +34,7 @@ public final class CalculoCombate {
         double potencia = magico ? inteligencia + bonos.potenciaMagica()
                 : 2.0 * (origen.fuerza() + bonos.fuerza());
         if (PULSO_DE_VARA.equals(habilidad)) {
-            potencia = inteligencia * 0.5;
+            potencia = inteligencia * (Equilibrio.POTENCIA_PULSO_DE_VARA / 100.0);
         }
         double defensa = defensaContra(atacante, objetivo, magico);
         double mitigacion = defensa * (100 - habilidad.penetracion()) / 100.0;
@@ -43,6 +49,7 @@ public final class CalculoCombate {
         }
         int reduccion = Math.max(objetivo.reduccionDanio(magico), reduccionMinima);
         multiplicador *= multiplicadorContraDragones(atacante, objetivo);
+        multiplicador *= multiplicadorPasivas(atacante, objetivo, magico, habilidad.estado() == ESCARCHA);
         if (habilidad.estado() == QUEMADO) multiplicador *= multiplicadorFuego(objetivo);
         return aplicarMitigacion(bruto, mitigacion, critico, multiplicador * vulnerabilidad(objetivo), reduccion);
     }
@@ -56,9 +63,33 @@ public final class CalculoCombate {
     }
 
     public static int danioPergamino(Combatiente atacante, Combatiente objetivo, int potencia, boolean incendiario) {
+        return danioPergamino(atacante, objetivo, potencia, incendiario, false);
+    }
+
+    public static int danioPergamino(Combatiente atacante, Combatiente objetivo, int potencia,
+                                     boolean incendiario, boolean escarcha) {
         double multiplicador = multiplicadorContraDragones(atacante, objetivo)
-                * vulnerabilidad(objetivo) * (incendiario ? multiplicadorFuego(objetivo) : 1);
+                * vulnerabilidad(objetivo) * (incendiario ? multiplicadorFuego(objetivo) : 1)
+                * multiplicadorPasivas(atacante, objetivo, true, escarcha);
         return aplicarMitigacion(potencia, defensaContra(atacante, objetivo, true), false, multiplicador, objetivo.reduccionDanio(true));
+    }
+
+    private static double multiplicadorPasivas(Combatiente atacante, Combatiente objetivo,
+                                                boolean magico, boolean escarcha) {
+        double multiplicador = 1;
+        if (objetivo instanceof Enemigo enemigo) {
+            if (magico && enemigo.getTipo() == GOLEM_RUNICO) {
+                multiplicador *= (100 - Equilibrio.REDUCCION_MAGIA_GOLEM_RUNICO) / 100.0;
+            }
+            if (escarcha && enemigo.getTipo() == DRAGON_ESCARCHA) {
+                multiplicador *= (100 - Equilibrio.REDUCCION_HIELO_DRAGON_ESCARCHA) / 100.0;
+            }
+        }
+        if (atacante instanceof Enemigo enemigo && enemigo.getTipo() == GUIVERNO
+                && objetivo instanceof Heroe && objetivo.tieneEstado(ENVENENADO)) {
+            multiplicador *= 1 + Equilibrio.BONO_DANIO_GUIVERNO_HEROE_ENVENENADO / 100.0;
+        }
+        return multiplicador;
     }
 
     private static double defensaContra(Combatiente atacante, Combatiente objetivo, boolean magico) {
@@ -75,11 +106,15 @@ public final class CalculoCombate {
     }
 
     public static int danioQuemadura(Combatiente objetivo) {
-        return (int) Math.round(QUEMADO.danioPeriodico() * multiplicadorFuego(objetivo));
+        return (int) Math.round(danioPorcentajePv(objetivo, 2) * multiplicadorFuego(objetivo));
     }
 
-    public static int danioVeneno(Combatiente objetivo) {
-        return Math.max(1, (int) (objetivo.getEstadisticasBase().pvMaximos() * 2L / 100));
+    public static int danioVeneno(Combatiente objetivo, boolean agravado) {
+        return danioPorcentajePv(objetivo, agravado ? 4 : 2);
+    }
+
+    private static int danioPorcentajePv(Combatiente objetivo, int porcentaje) {
+        return Math.max(1, (int) (objetivo.getEstadisticasBase().pvMaximos() * (long) porcentaje / 100));
     }
 
     private static double multiplicadorFuego(Combatiente objetivo) {

@@ -40,7 +40,7 @@ class CombateTest {
     }
 
     @Test
-    void pulsoDeVaraUsaLaMitadDeLaInteligenciaYFuncionaSinPc() {
+    void pulsoDeVaraUsaTodaLaInteligenciaYFuncionaSinPc() {
         var mago = new Heroe(MAGO, new EstadisticasBase(75, 100, 4, 5, 24, 14, 20, 0, 0));
         mago.equipar(CatalogoObjetos.equipo("vara_mago", Calidad.NORMAL, false));
         mago.consumirMagia(mago.getPmActuales());
@@ -49,7 +49,7 @@ class CombateTest {
 
         actuar(combate, mago, "ataque_basico", objetivo);
 
-        assertEquals(13, combate.getHistorial().getFirst().danio());
+        assertEquals(29, combate.getHistorial().getFirst().danio());
         assertEquals(0, mago.getPmActuales());
     }
 
@@ -317,9 +317,144 @@ class CombateTest {
         if (aplica) {
             int pv = objetivoFuego.getPvActuales();
             actuar(combate, objetivoFuego, "defender", null);
-            assertEquals(pv - 5, objetivoFuego.getPvActuales());
+            assertEquals(pv - 3, objetivoFuego.getPvActuales());
             assertEquals(1, objetivoFuego.getEstados().get(EstadoTemporal.QUEMADO));
         }
+    }
+
+    @Test
+    void quemaduraReduceVelocidadSinSumarseARalentizacion() {
+        var objetivo = rival(300, 1, 0, 0, 12, 0);
+        objetivo.aplicarEstado(EstadoTemporal.QUEMADO, 2);
+        assertEquals(6, CalculoCombate.danioQuemadura(objetivo));
+        assertEquals(8, objetivo.getVelocidadEfectiva());
+        objetivo.aplicarEstado(EstadoTemporal.RALENTIZACION, 1);
+        assertEquals(8, objetivo.getVelocidadEfectiva());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"ataque_basico,12", "bendicion,12", "defender,6", "pocion_roja,6", "pergamino_proyectil,6"})
+    void elVenenoSeAgravaSalvoAlDefenderseOUsarConsumibles(String accion, int esperado) {
+        var sanadora = new Heroe(SANADOR, new EstadisticasBase(300, 40, 15, 0, 20, 0, 20, 0, 0));
+        var objetivo = rival(300, 1, 0, 0, 1, 0);
+        sanadora.recibirDanio(100);
+        sanadora.aplicarEstado(EstadoTemporal.ENVENENADO, 2);
+        var combate = new Combate(List.of(sanadora), List.of(objetivo), azarFijo(99));
+
+        switch (accion) {
+            case "pergamino_proyectil" -> combate.usarConsumible(combate.getTurno(), sanadora.getId(),
+                    CatalogoObjetos.pergamino(accion), objetivo.getId());
+            case "pocion_roja" -> combate.usarConsumible(combate.getTurno(), sanadora.getId(),
+                    CatalogoObjetos.regaloInicial(GUERRERO), sanadora.getId());
+            case "ataque_basico" -> actuar(combate, sanadora, accion, objetivo);
+            case "bendicion" -> actuar(combate, sanadora, accion, sanadora);
+            default -> actuar(combate, sanadora, accion, null);
+        }
+
+        var veneno = combate.getHistorial().stream().filter(evento -> evento.habilidad().equals("veneno"))
+                .findFirst().orElseThrow();
+        assertEquals(esperado, veneno.danio());
+    }
+
+    @Test
+    void elFuegoEnemigoQuitaEscarchaYLaQuemaduraPuedeEntrarEnUnTurnoPosterior() {
+        var heroe = new Heroe(GUERRERO, new EstadisticasBase(300, 40, 15, 10, 10, 5, 20, 0, 0));
+        var chaman = CatalogoEnemigos.crear(TipoEnemigo.CHAMAN);
+        heroe.aplicarEstado(EstadoTemporal.ESCARCHA, 2);
+        var combate = new Combate(List.of(heroe), List.of(chaman), azarFijo(0));
+
+        actuar(combate, heroe, "defender", null);
+
+        var fuego = combate.getHistorial().getLast();
+        assertEquals("fuego_chaman", fuego.habilidad());
+        assertTrue(fuego.danio() > 0);
+        assertEquals(1, fuego.cambioEstados().antes().get(EstadoTemporal.ESCARCHA));
+        assertFalse(heroe.tieneEstado(EstadoTemporal.ESCARCHA));
+        assertFalse(heroe.tieneEstado(EstadoTemporal.QUEMADO));
+
+        actuar(combate, heroe, "defender", null);
+        assertTrue(heroe.tieneEstado(EstadoTemporal.QUEMADO));
+    }
+
+    @Test
+    void ventiscaAplicaDosTurnosDeEscarchaYLlamaradaLaEliminaSinQuemar() {
+        var mago = new Heroe(MAGO, new EstadisticasBase(300, 40, 15, 10, 20, 5, 20, 0, 0));
+        var objetivo = rival(300, 1, 0, 0, 1, 0);
+        var combate = new Combate(List.of(mago), List.of(objetivo), azarFijo(0));
+        combate.usarConsumible(combate.getTurno(), mago.getId(),
+                CatalogoObjetos.pergamino("pergamino_ventisca"), null);
+        assertEquals(2, objetivo.getEstados().get(EstadoTemporal.ESCARCHA));
+
+        actuar(combate, objetivo, "defender", null);
+        combate.usarConsumible(combate.getTurno(), mago.getId(),
+                CatalogoObjetos.pergamino("pergamino_llamarada"), objetivo.getId());
+
+        assertFalse(objetivo.tieneEstado(EstadoTemporal.ESCARCHA));
+        assertFalse(objetivo.tieneEstado(EstadoTemporal.QUEMADO));
+    }
+
+    @Test
+    void elDiosDragonAtacaConHieloYDespuesElFuegoDisipaLaEscarchaDelGrupo() {
+        var guerrero = new Heroe(GUERRERO, new EstadisticasBase(500, 50, 20, 10, 10, 10, 20, 0, 0));
+        var mago = new Heroe(MAGO, new EstadisticasBase(500, 50, 10, 10, 20, 10, 19, 0, 0));
+        var dios = CatalogoEnemigos.crear(TipoEnemigo.DIOS_DRAGON);
+        var combate = new Combate(List.of(guerrero, mago), List.of(dios), azarFijo(0));
+        for (int i = 0; i < 2; i++) {
+            actuar(combate, guerrero, "defender", null);
+            actuar(combate, mago, "defender", null);
+        }
+        for (var heroe : List.of(guerrero, mago)) {
+            assertEquals(2, heroe.getEstados().get(EstadoTemporal.ESCARCHA));
+        }
+
+        actuar(combate, guerrero, "defender", null);
+        actuar(combate, mago, "defender", null);
+
+        var aliento = combate.getHistorial().stream().filter(evento -> evento.habilidad().equals("aliento_ancestral")).toList();
+        assertEquals(2, aliento.size());
+        for (var golpe : aliento) {
+            assertTrue(golpe.danio() > 0);
+            assertEquals(1, golpe.cambioEstados().antes().get(EstadoTemporal.ESCARCHA));
+            assertFalse(golpe.cambioEstados().despues().containsKey(EstadoTemporal.ESCARCHA));
+            assertFalse(golpe.cambioEstados().despues().containsKey(EstadoTemporal.QUEMADO));
+        }
+    }
+
+    @Test
+    void rupturaDelVinculoCompruebaLosPcAlPrepararYAlLanzar() {
+        var guerrero = new Heroe(GUERRERO, new EstadisticasBase(500, 50, 20, 10, 10, 10, 20, 0, 0));
+        var dios = CatalogoEnemigos.crear(TipoEnemigo.DIOS_DRAGON);
+        dios.recibirDanio(dios.getPvActuales() * 3 / 4);
+        dios.consumirMagia(dios.getPmActuales() - 29);
+        var combate = new Combate(List.of(guerrero), List.of(dios), azarFijo(0));
+        actuar(combate, guerrero, "defender", null);
+        assertEquals("garra_ancestral", combate.getHistorial().getLast().habilidad());
+        assertEquals(29, dios.getPmActuales());
+
+        dios.recuperarMagia(1);
+        actuar(combate, guerrero, "defender", null);
+        assertEquals("preparar_ruptura", combate.getHistorial().getLast().habilidad());
+        assertEquals(30, dios.getPmActuales());
+
+        actuar(combate, guerrero, "defender", null);
+        assertEquals("ruptura_vinculo", combate.getHistorial().getLast().habilidad());
+        assertEquals(0, dios.getPmActuales());
+    }
+
+    @Test
+    void escarchaPuedeImpedirUnaRupturaYaPreparada() {
+        var guerrero = new Heroe(GUERRERO, new EstadisticasBase(500, 50, 20, 10, 10, 10, 20, 0, 0));
+        var dios = CatalogoEnemigos.crear(TipoEnemigo.DIOS_DRAGON);
+        dios.recibirDanio(dios.getPvActuales() * 3 / 4);
+        dios.consumirMagia(dios.getPmActuales() - 30);
+        var combate = new Combate(List.of(guerrero), List.of(dios), azarFijo(0));
+        actuar(combate, guerrero, "defender", null);
+        assertTrue(dios.tieneEstado(EstadoTemporal.CARGA_RUPTURA_VINCULO));
+
+        dios.aplicarEstado(EstadoTemporal.ESCARCHA, 2);
+        actuar(combate, guerrero, "defender", null);
+        assertEquals("garra_ancestral", combate.getHistorial().getLast().habilidad());
+        assertEquals(30, dios.getPmActuales());
     }
 
     @Test
@@ -379,6 +514,75 @@ class CombateTest {
         assertEquals(3, combate.getTurno());
     }
 
+    @Test
+    void pasivasElementalesReducenElDanioYElDragonDeEscarchaEsInmune() {
+        var mago = new Heroe(MAGO, new EstadisticasBase(150, 100, 4, 5, 30, 8, 20, 5, 0));
+        var golem = CatalogoEnemigos.crear(TipoEnemigo.GOLEM_RUNICO);
+        var golemReferencia = new Combatiente(golem.getEstadisticasBase());
+        int danioMagico = CalculoCombate.danio(mago, golemReferencia, CatalogoEnemigos.BOLA_FUEGO, false);
+        assertEquals(Math.round(danioMagico * 0.8),
+                CalculoCombate.danio(mago, golem, CatalogoEnemigos.BOLA_FUEGO, false));
+        int danioPergamino = CalculoCombate.danioPergamino(mago, golemReferencia, 100, false);
+        assertEquals(Math.round(danioPergamino * 0.8),
+                CalculoCombate.danioPergamino(mago, golem, 100, false));
+
+        var dragon = CatalogoEnemigos.crear(TipoEnemigo.DRAGON_ESCARCHA);
+        var dragonReferencia = new Combatiente(dragon.getEstadisticasBase());
+        int danioHielo = CalculoCombate.danio(mago, dragonReferencia, CatalogoEnemigos.LANZA_HIELO, false);
+        assertEquals(Math.round(danioHielo * 0.8),
+                CalculoCombate.danio(mago, dragon, CatalogoEnemigos.LANZA_HIELO, false));
+        int danioPergaminoHielo = CalculoCombate.danioPergamino(mago, dragonReferencia, 100, false, true);
+        assertEquals(Math.round(danioPergaminoHielo * 0.8),
+                CalculoCombate.danioPergamino(mago, dragon, 100, false, true));
+        dragon.aplicarEstado(EstadoTemporal.ESCARCHA, 2);
+        assertFalse(dragon.tieneEstado(EstadoTemporal.ESCARCHA));
+    }
+
+    @Test
+    void guivernoInfligeMasDanioDirectoAlHeroeEnvenenado() {
+        var guiverno = CatalogoEnemigos.crear(TipoEnemigo.GUIVERNO);
+        var heroe = new Heroe(ARQUERO, new EstadisticasBase(300, 30, 20, 10, 5, 8, 10, 5, 0));
+        int danioNormal = CalculoCombate.danio(guiverno, heroe, CatalogoEnemigos.GARRA, false);
+        heroe.aplicarEstado(EstadoTemporal.ENVENENADO, 2);
+
+        assertEquals(Math.round(danioNormal * 1.15),
+                CalculoCombate.danio(guiverno, heroe, CatalogoEnemigos.GARRA, false));
+    }
+
+    @Test
+    void esqueletoEsInmuneAlEstadoYDanioPeriodicoDeVeneno() {
+        var heroe = new Heroe(GUERRERO, new EstadisticasBase(300, 20, 15, 15, 3, 8, 20, 5, 0));
+        var esqueleto = new Enemigo(TipoEnemigo.ESQUELETO,
+                new EstadisticasBase(200, 20, 12, 10, 0, 5, 7, 5, 5));
+        esqueleto.aplicarEstado(EstadoTemporal.ENVENENADO, 2);
+        assertFalse(esqueleto.tieneEstado(EstadoTemporal.ENVENENADO));
+        var combate = new Combate(List.of(heroe), List.of(esqueleto), azarFijo(99));
+
+        actuar(combate, heroe, "defender", null);
+
+        assertEquals(200, esqueleto.getPvActuales());
+        assertTrue(combate.getHistorial().stream()
+                .noneMatch(evento -> evento.actor().equals(esqueleto.getId())
+                        && evento.habilidad().equals(EstadoTemporal.ENVENENADO.eventoDanio())));
+    }
+
+    @Test
+    void ogroReduceElPrimerGolpeDirectoYRenuevaLaProteccionTrasSuTurno() {
+        var heroe = new Heroe(GUERRERO, new EstadisticasBase(1000, 30, 20, 0, 0, 0, 20, 0, 0, 0));
+        var ogro = CatalogoEnemigos.crear(TipoEnemigo.OGRO);
+        var combate = new Combate(List.of(heroe), List.of(ogro), azarFijo(99));
+        int danioBase = CalculoCombate.danio(heroe, ogro, CatalogoHabilidades.ATAQUE_BASICO, false);
+
+        actuar(combate, heroe, "ataque_basico", ogro);
+        actuar(combate, heroe, "ataque_basico", ogro);
+
+        var golpes = combate.getHistorial().stream()
+                .filter(evento -> evento.actor().equals(heroe.getId()) && evento.habilidad().equals("ataque_basico"))
+                .toList();
+        assertEquals(Math.round(danioBase * 0.8), golpes.get(0).danio());
+        assertEquals(Math.round(danioBase * 0.8), golpes.get(1).danio());
+    }
+
     private static Combatiente rival(int pv, int fuerza, int defensa, int resistencia, int velocidad, int esquiva) {
         return new Combatiente(new EstadisticasBase(pv, 0, fuerza, defensa, 0, resistencia, velocidad, 0, esquiva));
     }
@@ -395,6 +599,20 @@ class CombateTest {
             public int nextInt(int limite) {
                 assertEquals(100, limite);
                 return pendientes.removeFirst();
+            }
+
+            @Override
+            public long nextLong() {
+                throw new AssertionError("El combate usa tiradas porcentuales");
+            }
+        };
+    }
+
+    private static RandomGenerator azarFijo(int tirada) {
+        return new RandomGenerator() {
+            @Override
+            public int nextInt(int limite) {
+                return Math.min(tirada, limite - 1);
             }
 
             @Override

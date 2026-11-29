@@ -136,10 +136,10 @@ class EncuentrosTest {
                 partida.invertir(mago.getId(), es.rpgbattlegauntlet.enums.Atributo.INT, 4);
                 partida.desequipar(partida.getEquipo().getFirst().getId(), es.rpgbattlegauntlet.enums.RanuraEquipo.CABEZA);
                 if (comprar) {
-                    assertEquals(1000, oferta.orElseThrow().precio());
+                    assertEquals(800, oferta.orElseThrow().precio());
                     int oro = partida.getOro();
                     partida.comprar("pergamino_requiem_dragon", null);
-                    assertEquals(dificultad == Dificultad.PRUEBAS ? oro : oro - 1000, partida.getOro());
+                    assertEquals(dificultad == Dificultad.PRUEBAS ? oro : oro - 800, partida.getOro());
                     // El grupo se defiende mientras espera la llegada de los draconianos.
                     for (var heroe : partida.getEquipo()) {
                         if (heroe.getClase() == PICARO || heroe.getClase() == GUERRERO) {

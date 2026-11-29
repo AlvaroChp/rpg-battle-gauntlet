@@ -83,8 +83,8 @@ public final class CatalogoObjetos {
             "Inflige daño físico con +22 de potencia.",
             7, ENEMIGO, TipoEfecto.DANIO_FISICO, 22, 0, 0, 0, null, 0);
     private static final Habilidad CONGELACION = new Habilidad("congelacion", "Congelación",
-            "Inflige daño mágico de hielo con +26 de potencia y aplica Escarcha durante un turno.",
-            10, ENEMIGO, TipoEfecto.DANIO_MAGICO, 26, 0, 0, 0, EstadoTemporal.ESCARCHA, 1);
+            "Inflige daño mágico de hielo con +26 de potencia y aplica Escarcha durante dos turnos.",
+            10, ENEMIGO, TipoEfecto.DANIO_MAGICO, 26, 0, 0, 0, EstadoTemporal.ESCARCHA, 2);
     private static final Habilidad PUNZADA_VENENOSA = new Habilidad("punzada_venenosa", "Punzada venenosa",
             "Inflige daño físico con +12 de potencia. Puede envenenar durante dos turnos con un 50 % de probabilidad, o un 25 % con Defenderse o Bendición.",
             5, ENEMIGO, TipoEfecto.DANIO_FISICO, 12, 0, 0, 0, EstadoTemporal.ENVENENADO, 2, 1, 50);
@@ -178,7 +178,7 @@ public final class CatalogoObjetos {
 
     public static Objeto pergaminoDragon(boolean aLaVenta) {
         return new Objeto(null, "pergamino_requiem_dragon", "Pergamino de Dragón", PERGAMINOS, null, false,
-                Bonificaciones.NINGUNA, 0, 22, aLaVenta ? 1000 : 0, 0, 0, null, null,
+                Bonificaciones.NINGUNA, 0, 22, aLaVenta ? 800 : 0, 0, 0, null, null,
                 new EfectoConsumible(TipoConsumible.ANIQUILAR_DRAGON, ENEMIGO, 0, 0, 0), null, false);
     }
 

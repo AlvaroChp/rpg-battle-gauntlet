@@ -79,9 +79,11 @@ public final class CatalogoEnemigos {
     public static final Habilidad PREPARAR_DERRUMBE = estado("preparar_derrumbe", "Prepara Derrumbe", PROPIO, 0, CARGA_DERRUMBE);
     public static final Habilidad DERRUMBE = ataque("derrumbe", "Derrumbe", DANIO_FISICO, ENEMIGOS, 12, 10, null);
     public static final Habilidad GARRA_ANCESTRAL = ataque("garra_ancestral", "Garra ancestral", DANIO_FISICO, ENEMIGO, 0, 18, null);
-    public static final Habilidad ALIENTO_ANCESTRAL = ataqueDeFuego("aliento_ancestral", "Aliento ancestral", ENEMIGOS, 18, 30, 50);
+    public static final Habilidad ALIENTO_GELIDO_ANCESTRAL = hielo(
+            "aliento_gelido_ancestral", "Aliento gélido ancestral", ENEMIGOS, 14, 20);
+    public static final Habilidad ALIENTO_ANCESTRAL = ataqueDeFuego("aliento_ancestral", "Aliento ígneo ancestral", ENEMIGOS, 18, 30, 50);
     public static final Habilidad PREPARAR_RUPTURA = estado("preparar_ruptura", "Prepara Ruptura del vínculo", PROPIO, 0, CARGA_RUPTURA_VINCULO);
-    public static final Habilidad RUPTURA = ataque("ruptura_vinculo", "Ruptura del vínculo", DANIO_MAGICO, ENEMIGOS, 0, 48, null);
+    public static final Habilidad RUPTURA = ataque("ruptura_vinculo", "Ruptura del vínculo", DANIO_MAGICO, ENEMIGOS, 30, 48, null);
 
     private static final Map<TipoEnemigo, EstadisticasBase> ESTADISTICAS = Map.of(
             TipoEnemigo.GOBLIN, new EstadisticasBase(65, 12, 10, 5, 0, 4, 11, 5, 10),
@@ -107,7 +109,7 @@ public final class CatalogoEnemigos {
         var base = switch (tipo) {
             case DRACONIANO_CIMITARRA -> new EstadisticasBase(133, 45, 28, 22, 5, 16, 12, 12, 8);
             case DRACONIANO_BALLESTA -> new EstadisticasBase(118, 45, 25, 17, 5, 16, 15, 14, 10);
-            case GUIVERNO -> new EstadisticasBase(555, 86, 34, 22, 23, 22, 17, 14, 12);
+            case GUIVERNO -> new EstadisticasBase(350, 86, 34, 22, 23, 22, 17, 14, 12);
             case DRAGON_ESCARCHA -> new EstadisticasBase(660, 125, 35, 26, 34, 29, 12, 10, 7);
             case DRAGON_OBSIDIANA -> new EstadisticasBase(730, 90, 39, 49, 12, 21, 8, 14, 3);
             case DIOS_DRAGON -> new EstadisticasBase(925, 150, 44, 33, 40, 32, 14, 17, 8);
@@ -119,8 +121,8 @@ public final class CatalogoEnemigos {
     }
 
     private static Habilidad hielo(String id, String nombre, TipoObjetivo objetivo, int pc, int potencia) {
-        return new Habilidad(id, nombre, "Inflige daño mágico de hielo y aplica Escarcha.",
-                pc, objetivo, DANIO_MAGICO, potencia, 0, 0, 0, ESCARCHA, 1);
+        return new Habilidad(id, nombre, "Inflige daño mágico de hielo y aplica Escarcha durante dos turnos.",
+                pc, objetivo, DANIO_MAGICO, potencia, 0, 0, 0, ESCARCHA, 2);
     }
 
     private static Habilidad ataque(String id, String nombre, TipoEfecto efecto, TipoObjetivo objetivo,

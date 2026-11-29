@@ -44,19 +44,28 @@ const jefesConPausaDeDerrota = new Set([
     'OGRO', 'GOLEM_RUNICO', 'VERDUGO_ESPECTRAL', 'DRAGON', 'DRAGON_ESCARCHA', 'DRAGON_OBSIDIANA', 'DIOS_DRAGON'
 ]);
 
-async function cargarSpriteDerrotado(tipo, precarga = false) {
-    const original = spritesCombate[tipo];
+function spriteCombatiente(combatiente) {
+    if (combatiente.tipo === 'GUERRERO' && !combatiente.equipo?.ESCUDO) {
+        return 'heroes/guerrero_noescudo.png';
+    }
+    if (combatiente.tipo === 'ARQUERO' && combatiente.equipo?.ARMAS?.familiaArma === 'BALLESTA') {
+        return 'heroes/arquero_ballesta.png';
+    }
+    return spritesCombate[combatiente.tipo];
+}
+
+async function cargarSpriteDerrotado(original, precarga = false) {
     if (!original) return null;
-    const anterior = spritesDerrotados.get(tipo);
+    const anterior = spritesDerrotados.get(original);
     if (anterior) {
         const ruta = await anterior;
         if (ruta || precarga) return ruta;
-        if (spritesDerrotados.get(tipo) !== anterior) return spritesDerrotados.get(tipo);
+        if (spritesDerrotados.get(original) !== anterior) return spritesDerrotados.get(original);
     }
     const imagen = new Image();
     imagen.src = `imagenes/${original.replace(/\.png(?=\?|$)/, '_vencido.png')}`;
     const carga = imagen.decode().then(() => imagen.src, () => null);
-    spritesDerrotados.set(tipo, carga);
+    spritesDerrotados.set(original, carga);
     return carga;
 }
 const biografias = {
@@ -139,7 +148,7 @@ const historiasEnemigos = {
     ESQUELETO: 'Los guardianes del antiguo puesto de avanzada siguen haciendo ronda. Conservan el escudo y la espada que recibieron al prestar juramento.',
     CHAMAN: 'Los chamanes guardan brasas de sus primeras hogueras en nudos de tela. Enseñan que el fuego recuerda el nombre de todo aquel que lo alimenta.',
     OGRO: 'El antiguo guardián de las mazmorras sigue en su puesto a cambio de poder comer lo que quiera y devorar a quien le plazca. Suele comerse a los prisioneros, aunque de vez en cuando cae algún goblin despistado.',
-    CABALLERO_OSCURO: 'Antiguos guerreros al servicio del Concilio de Thar’Kael, la Luna del Juicio. Convencidos de que el mundo debe ser purificado antes de la llegada del fin, recorren sus tierras impartiendo una justicia implacable en nombre de los Exégetas del Fin.',
+    CABALLERO_OSCURO: 'Antiguos miembros de la Orden de la Luna Quebrada que, tras la aparición de Azrath, vieron en el dragón la encarnación de las profecías del Padre Fundador. Abandonaron la orden para ponerse a su servicio, convencidos de que su poder precipitaría el fin del mundo. Ahora custodian sus dominios y consideran hereje a cualquiera que se oponga a su causa.',
     NIGROMANTE: 'Expulsados de Kael-Seriv, estos estudiosos probaron a fijar un eco de la voluntad en los huesos. Algunos de sus primeros sujetos aún les sirven de escolta.',
     GOLEM_RUNICO: 'Los Kryptoi levantaron esta figura para sostener un arco durante el Cataclismo. El arco se vino abajo hace siglos, pero las runas aún le ordenan mantener su puesto.',
     VERDUGO_ESPECTRAL: 'En vida ejecutaba las sentencias de un tribunal sin testigos. Ahora recorre las celdas vacías y marca a cualquiera que responda cuando pasa lista.',
@@ -149,7 +158,7 @@ const historiasEnemigos = {
     GUIVERNO: 'Los guivernos son una estirpe inferior y deformada de los dragones verdaderos. Anidan en riscos escarpados. Sus presas rara vez caen por el golpe del aguijón. El veneno hace el resto mientras el guiverno vigila desde lo alto. Los cazadores de dragones fabrican dagas con la punta de su cola, que conserva el veneno incluso después de la muerte.',
     DRAGON_ESCARCHA: 'Vorgath es el último de los dragones de hielo. Cuando su padre, el Dios Dragón, inició la Era del Fuego, redujo a cenizas al resto de su estirpe con un solo aliento. Se dice que el frío que albergaba Vorgath era tan profundo que ni siquiera aquellas llamas pudieron consumirlo. Su resistencia le granjeó el respeto de su padre, que desde entonces le permite morar cerca de su trono, solo a él le confió su verdadero nombre.',
     DRAGON_OBSIDIANA: 'Vitrion es el hijo más poderoso del Dios Dragón. Durante milenios ha templado su cuerpo en el magma que rodea el trono de su padre. Su aliento es puro magma y su coraza puede resistir el peso de una montaña. Todo ese tiempo se ha preparado para un solo día: aquel en su padre que decida iniciar la Era del Hielo. Entonces será el último dragón de fuego y su padre le confiará su verdadero nombre.',
-    DIOS_DRAGON: 'Antes de que se alzara el primer reino, antes de que los mortales aprendieran a despertar la magia, él ya reinaba. Padre de todos los dragones, lleva en una cabeza el fuego que consume y en la otra el hielo que preserva. Cuando despliega sus cuatro alas, se oscurece el firmamento. Ninguna espada mortal ha hendido jamás sus escamas doradas. Se dice que, cuando llegue la hora, su aliento helado sepultará a todos los dragones de fuego salvo a uno y a él y solo a él le confiará su verdadero nombre. Así comenzará una nueva era de hielo, como tantas otras en el ciclo que impone a su reino desde hace eones.\n\nNingún mortal ha regresado de su reino para contar lo que vio. Y ahora, por vuestra osadía, sois vosotros quienes comparecéis ante su trono.'
+    DIOS_DRAGON: 'Antes de que se alzara el primer reino, antes de que los mortales aprendieran a despertar la magia, él ya reinaba. Padre de todos los dragones y soberano de una estirpe más antigua que la memoria del mundo, porta en una de sus cabezas el fuego que todo lo consume y, en la otra, el hielo que todo lo preserva. Cuando despliega sus cuatro alas, el firmamento se oscurece. Ninguna espada mortal ha logrado hendir sus escamas doradas, y hasta el más poderoso de los dragones inclina la cabeza ante su presencia.\n\nLas antiguas profecías anuncian que, cuando llegue la hora, su aliento helado sepultará a todos los dragones de fuego salvo a uno. A él, y solo a él, le confiará su verdadero nombre, un secreto que ni siquiera los más antiguos de su estirpe se atreven a pronunciar.Así dará comienzo una nueva era de hielo, como tantas otras que la precedieron, perpetuando el ciclo de fuego y escarcha al que ha sometido su reino desde hace eones.\n\nNingún mortal ha regresado jamás de sus dominios para relatar las maravillas y los horrores que allí contempló.\n\nY ahora, por vuestra osadía, sois vosotros quienes comparecéis ante su trono.\n\nNo estáis ante un rey al que destronar, ni ante una bestia a la que dar muerte. Estáis ante aquel que ha visto nacer y perecer eras enteras, cuya voluntad gobierna el eterno ciclo del fuego y el hielo.\n\nContemplad al Dios Dragón, padre de todos los dragones, soberano de las eras y señor del principio y del fin.'
 };
 
 const armasNaturales = {
@@ -160,7 +169,7 @@ const armasNaturales = {
     GUIVERNO: 'Garras, aguijón y veneno.',
     DRAGON_ESCARCHA: 'Garras y magia de hielo.',
     DRAGON_OBSIDIANA: 'Cola acorazada y aliento de magma.',
-    DIOS_DRAGON: 'Garras, fuego y magia del vínculo.',
+    DIOS_DRAGON: 'Garras, hielo, fuego y magia del vínculo.',
     DRACONIANO_CIMITARRA: 'Cimitarra dracónica.',
     DRACONIANO_BALLESTA: 'Ballesta dracónica.'
 };
@@ -574,8 +583,9 @@ async function mostrarSpriteCombatiente(combatiente, figura) {
     const imagen = figura?.querySelector('.sprite-combate');
     if (!imagen) return;
     figura.closest('.luchador').classList.toggle('caido', combatiente.pv === 0);
-    const derrotado = combatiente.pv === 0 ? await cargarSpriteDerrotado(combatiente.tipo) : null;
-    imagen.src = derrotado ?? `imagenes/${spritesCombate[combatiente.tipo]}`;
+    const sprite = spriteCombatiente(combatiente);
+    const derrotado = combatiente.pv === 0 ? await cargarSpriteDerrotado(sprite) : null;
+    imagen.src = derrotado ?? `imagenes/${sprite}`;
     imagen.classList.toggle('sprite-vencido', Boolean(derrotado));
 }
 
@@ -688,7 +698,7 @@ function mostrarSeleccion() {
                     <p><strong>Interceptar.</strong> Therakon puede gastar 4 PC para proteger el próximo golpe que reciba o ponerse en el lugar de un aliado ante un ataque individual. La postura termina al empezar su siguiente turno. Un escudo equipado eleva del 40 % al 65 % la reducción del daño físico al Defenderse y la del daño del golpe interceptado. Al Defenderse, los magos, los sanadores y quienes llevan un escudo mágico reducen también el daño mágico un 40 %.</p>
                     <p><strong>Daño físico.</strong> La fuerza (FUE) aumenta el daño y la defensa (DEF) lo reduce.</p>
                     <p><strong>Magia.</strong> La inteligencia (INT) mejora el daño mágico y la curación. La resistencia (RES) reduce el daño mágico. Los ataques mágicos siempre aciertan y carecen de crítico.</p>
-                    <p><strong>Quemadura y veneno.</strong> El fuego y Flecha envenenada pueden aplicar un estado con un 50 % de probabilidad, o un 25 % con Defenderse o Bendición. Incendio de ceniza quema con un 100 % de probabilidad, o un 50 % con alguna de esas protecciones. El daño dura dos turnos del objetivo. El veneno quita un 2 % de sus PV máximos por turno (mínimo 1 PV).</p>
+                    <p><strong>Quemadura, Veneno y Escarcha.</strong> Cada estado dura dos turnos del objetivo. La Quemadura quita un 2 % de los PV máximos por turno y reduce la VEL en 4. El Veneno quita un 4 % por turno, o un 2 % si el afectado se defiende o usa una poción o pergamino. Defenderse o Bendición reducen a la mitad la probabilidad de sufrir Quemadura o Veneno. Escarcha añade 4 PC a las habilidades de pago. Un golpe de fuego elimina Escarcha y evita que el objetivo se queme en ese turno.</p>
                     <p><strong>Esquiva.</strong> Es la probabilidad de evitar un golpe físico por completo. Una prenda como la capucha puede aumentarla. La precisión del arma o del ataque puede reducir la esquiva del objetivo para ese golpe.</p>
                     <p><strong>Crítico.</strong> Cuando un golpe físico acierta, puede infligir un 50 % más de daño. Cada punto de destreza (DES) aporta un punto porcentual de crítico base. El equipo y el ataque pueden añadir bonos, como los de la daga y su Estocada rápida.</p>
                     <p><strong>Campamento.</strong> Entre rondas puedes recoger botín, comprar equipo y gastar puntos de nivel. Cada arma concede un ataque propio. La Poción dorada revive a un aliado caído con el 25 % de sus PV máximos.</p>
@@ -716,7 +726,7 @@ function mostrarBestiario() {
     juego.innerHTML = `<div class="fila">${boton('Volver a la selección', 'cerrar-bestiario')}</div>
         <h1>Bestiario</h1>
         <p>PV por dificultad · Normal / Difícil / Experto. El guion indica que el enemigo no aparece en esa dificultad.</p>
-        <div class="rejilla seleccion-heroes bestiario">${fichasBestiario.map(({ tipo, base, pvPorDificultad, habilidades, botin, penetracionFiloFantasma }) => {
+        <div class="rejilla seleccion-heroes bestiario">${fichasBestiario.map(({ tipo, base, pvPorDificultad, habilidades, botin, pasivas }) => {
             const vida = pvPorDificultad
                 ? ['FACIL', 'DIFICIL', 'EXPERTO'].map(modo => pvPorDificultad[modo] ?? '-').join('/') + ' PV'
                 : `${base.pvMaximos} PV base`;
@@ -734,13 +744,19 @@ function mostrarBestiario() {
                 <p>${escapar(armas || armasNaturales[tipo])}</p>
                 <h3>Ataques y habilidades</h3>
                 ${listaHabilidadesEnemigo(habilidades)}
-                ${penetracionFiloFantasma > 0 ? `<p>Filo fantasma (pasiva) · Ignora el ${penetracionFiloFantasma} % de la DEF o la RES del objetivo según el tipo de daño directo.</p>` : ''}
-                ${tipo === 'CABALLERO_OSCURO' ? '<p>Puede usar una Poción dorada para revivir a un aliado si aún la conserva.</p>' : ''}
+                ${pasivas.length ? `<h3>Pasivas</h3><ul>${pasivas.map(({ nombre: pasiva, descripcion }) =>
+                    `<li><strong>${escapar(pasiva)}</strong> · ${escapar(descripcion)}</li>`).join('')}</ul>` : ''}
                 <details class="detalle-seleccion botin-bestiario">
                     <summary>Botín al vencerlo</summary>
-                    ${botin.probabilidad ? `<p>${botin.garantizado ? 'Botín garantizado al vencerlo.' : `${botin.probabilidad} % de probabilidad de soltar un objeto.`}</p>
-                        <ul role="list">${botin.objetos.map(objeto => `<li>${iconoObjeto(objeto)}${escapar(nombreObjeto(objeto))}</li>`).join('')}</ul>`
-                        : '<p>Sin botín al vencerlo.</p>'}
+                    ${botin.probabilidad
+                        ? `<p>${botin.garantizado ? 'Botín garantizado al vencerlo.' : `${botin.probabilidad} % de probabilidad de obtener botín aleatorio.`}</p>`
+                        : botin.objetos.length ? '' : '<p>Sin botín al vencerlo.</p>'}
+                    ${botin.objetos.length
+                        ? `<ul role="list">${botin.objetos.map(objeto => `<li>${iconoObjeto(objeto)}${escapar(nombreObjeto(objeto))}</li>`).join('')}</ul>`
+                        : ''}
+                    ${botin.objetosCondicionales.length
+                        ? '<p>La Poción dorada cae si no se la has robado y el Caballero Oscuro no la ha gastado.</p>'
+                        : ''}
                 </details>
                 ${tipo === 'DRAGON' ? '<p>Se le puede robar el Pergamino de Dragón.</p>' : ''}
             </article>`;
@@ -776,7 +792,7 @@ function mostrarEstados(figura, estados) {
 function luchador(datos, enCampamento = false) {
     const turnoActual = !enCampamento && partida.orden[0] === datos.id;
     const indicarTurno = turnoActual && datos.pv > 0;
-    const sprite = spritesCombate[datos.tipo];
+    const sprite = spriteCombatiente(datos);
     const imagen = sprite
         ? `<img class="sprite-combate" src="imagenes/${sprite}" alt="">`
         : `<span class="icono" aria-hidden="true">${iconos[datos.tipo]}</span>`;
@@ -928,7 +944,8 @@ const etiquetasCombate = { ataque_basico: 'Ataque básico', defender: 'Defenders
         garra_helada: 'Garra helada', lanza_hielo: 'Lanza de hielo', preparar_aliento_glacial: 'Prepara Aliento glacial',
         aliento_glacial: 'Aliento glacial', coletazo_obsidiana: 'Coletazo de obsidiana', aliento_magma: 'Aliento de magma',
         preparar_derrumbe: 'Prepara Derrumbe',
-        derrumbe: 'Derrumbe', garra_ancestral: 'Garra ancestral', aliento_ancestral: 'Aliento ancestral',
+        derrumbe: 'Derrumbe', garra_ancestral: 'Garra ancestral', aliento_ancestral: 'Aliento ígneo ancestral',
+        aliento_gelido_ancestral: 'Aliento gélido ancestral',
         preparar_ruptura: 'Prepara Ruptura del vínculo', ruptura_vinculo: 'Ruptura del vínculo',
         mordida_colmillo: 'Mordida de colmillo', eco_draconico: 'Eco dracónico',
         filo_matadragones: 'Filo matadragones', congelacion: 'Congelación', punzada_venenosa: 'Punzada venenosa',
@@ -984,7 +1001,7 @@ function siguientesTurnos(estado = partida, incluirActual = false) {
     const combatientes = new Map(vivos.map(combatiente => [combatiente.id, {
         nombre: nombre(combatiente.tipo),
         velocidadBase: combatiente.base.velocidad + (combatiente.modificadoresEquipo?.velocidad ?? 0),
-        turnosRalentizado: combatiente.estados.RALENTIZACION ?? 0
+        turnosRalentizado: Math.max(combatiente.estados.RALENTIZACION ?? 0, combatiente.estados.QUEMADO ?? 0)
     }]));
     const velocidad = id => {
         const datos = combatientes.get(id);
@@ -1123,8 +1140,8 @@ function mostrarCombate() {
         if (combatiente.pv === 0) {
             const figura = juego.querySelector(`[data-combatiente="${combatiente.id}"] .figura-combate`);
             void mostrarSpriteCombatiente(combatiente, figura);
-        } else if (spritesCombate[combatiente.tipo]) {
-            void cargarSpriteDerrotado(combatiente.tipo, true);
+        } else {
+            void cargarSpriteDerrotado(spriteCombatiente(combatiente), true);
         }
     }
 }
@@ -1151,7 +1168,7 @@ function describir(objeto) {
     if (!objeto.efecto) return bonos;
     const {tipo, objetivo, cantidad, magia, proteccion} = objeto.efecto;
     const grupo = objetivo === 'ENEMIGOS' ? ' a todos los enemigos' : objetivo === 'ALIADOS' ? ' a todos los aliados vivos' : '';
-    if (tipo === 'DANIO') return `${cantidad} de daño mágico${objeto.efecto.escarcha ? ' de hielo' : ''}${grupo}${objeto.efecto.incendiario ? ' · Puede causar quemaduras' : ''}${objeto.efecto.escarcha ? ' · Aplica Escarcha durante un turno (+4 PC a las habilidades de pago)' : ''}`;
+    if (tipo === 'DANIO') return `${cantidad} de daño mágico${objeto.efecto.escarcha ? ' de hielo' : ''}${grupo}${objeto.efecto.incendiario ? ' · Puede causar quemaduras' : ''}${objeto.efecto.escarcha ? ' · Aplica Escarcha durante dos turnos (+4 PC a las habilidades de pago)' : ''}`;
     if (tipo === 'ANIQUILAR_DRAGON') return ['EXPERTO', 'PRUEBAS'].includes(partida.dificultad)
         ? 'Reduce a la mitad los PV restantes de Azrath e invierte su invocación.' : 'Derrota al dragón de un solo golpe.';
     if (tipo === 'REVITALIZACION') return `Revive a un héroe caído con el ${cantidad} % de sus PV máximos.`;

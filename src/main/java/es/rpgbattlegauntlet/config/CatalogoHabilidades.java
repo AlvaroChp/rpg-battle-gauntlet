@@ -18,7 +18,7 @@ public final class CatalogoHabilidades {
 
     public static final Habilidad PULSO_DE_VARA = new Habilidad(
             ATAQUE_BASICO.id(), "Pulso de vara",
-            "Inflige daño mágico a un enemigo con una potencia igual a la mitad de tu INT total.",
+            "Inflige daño mágico a un enemigo con una potencia igual al " + Equilibrio.POTENCIA_PULSO_DE_VARA + " % de tu INT total.",
             0, ENEMIGO, DANIO_MAGICO, 0, 0, 0, 0, null, 0);
 
     public static final Habilidad DEFENDER = new Habilidad(

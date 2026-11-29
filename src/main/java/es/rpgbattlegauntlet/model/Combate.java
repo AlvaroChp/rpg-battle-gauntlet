@@ -57,6 +57,7 @@ public final class Combate {
     private final Deque<Combatiente> pendientes = new ArrayDeque<>();
     private final List<EventoCombate> historial = new ArrayList<>();
     private final Map<UUID, Set<String>> objetosRobados = new HashMap<>();
+    private final Set<UUID> inmunesAQuemaduraEsteTurno = new HashSet<>();
     private ResultadoCombate resultado = EN_CURSO;
     private final int primerTurno;
     private int turno;
@@ -227,7 +228,7 @@ public final class Combate {
         }
         if (actor instanceof Heroe) consumiblesUsados++;
         registrarAjustes(primerEvento, List.of(ajuste), true);
-        avanzarTurno(daniosPendientes);
+        avanzarTurno(daniosPendientes, false);
     }
 
     private EventoCombate resolverConsumible(Combatiente actor, Combatiente objetivo, Objeto objeto) {
@@ -242,9 +243,11 @@ public final class Combate {
                 magiaRecuperada = objetivo.recuperarMagia(efecto.magia());
             }
             case DANIO -> {
-                danio = infligirDanio(objetivo, CalculoCombate.danioPergamino(actor, objetivo, efecto.cantidad(), efecto.incendiario()));
+                int calculado = CalculoCombate.danioPergamino(actor, objetivo, efecto.cantidad(),
+                        efecto.incendiario(), efecto.escarcha());
+                danio = infligirDanio(objetivo, reducirPrimerGolpeDirecto(objetivo, calculado));
                 if (efecto.incendiario()) aplicarEstado(objetivo, QUEMADO, 2, 50, false);
-                if (efecto.escarcha() && objetivo.estaVivo()) objetivo.aplicarEstado(ESCARCHA, 1);
+                if (efecto.escarcha() && objetivo.estaVivo()) objetivo.aplicarEstado(ESCARCHA, 2);
             }
             case CURACION -> curacion = objetivo.recibirCuracion(efecto.cantidad());
             case CURA_TOTAL -> curacion = objetivo.recibirCuracion(
@@ -321,6 +324,7 @@ public final class Combate {
                 UUID objetivo = decision.objetivo() == null ? null : decision.objetivo().getId();
                 ejecutarHabilidad(enemigo, decision.habilidad(), objetivos(enemigo, decision.habilidad().objetivo(), objetivo));
             }
+            enemigo.reiniciarReduccionPrimerGolpe();
             enemigo.registrarAccion();
         }
     }
@@ -358,7 +362,7 @@ public final class Combate {
         if (historial.size() > primerEvento) {
             registrarAjustes(historial.size() - 1, List.of(antesDelCierre.cambio()), false);
         }
-        avanzarTurno(daniosPendientes);
+        avanzarTurno(daniosPendientes, !habilidad.id().equals(CatalogoHabilidades.DEFENDER.id()));
     }
 
     private record EstadoVisual(Combatiente combatiente, int pc, Map<EstadoTemporal, Integer> estados) {
@@ -481,11 +485,13 @@ public final class Combate {
                     var base = actor.getEstadisticasBase();
                     int criticoBase = actor instanceof Heroe ? base.destreza() : base.critico();
                     critico = azar.nextInt(100) < criticoBase + actor.getBonificaciones().critico() + habilidad.criticoAdicional();
-                    danio = infligirDanio(objetivo, CalculoCombate.danio(actor, objetivo, habilidad, critico, reduccionMinima));
+                    int calculado = CalculoCombate.danio(actor, objetivo, habilidad, critico, reduccionMinima);
+                    danio = infligirDanio(objetivo, reducirPrimerGolpeDirecto(objetivo, calculado));
                 }
             }
             case DANIO_MAGICO -> {
-                danio = infligirDanio(objetivo, CalculoCombate.danio(actor, objetivo, habilidad, false, reduccionMinima));
+                int calculado = CalculoCombate.danio(actor, objetivo, habilidad, false, reduccionMinima);
+                danio = infligirDanio(objetivo, reducirPrimerGolpeDirecto(objetivo, calculado));
             }
             case CURACION -> curacion = objetivo.recibirCuracion(CalculoCombate.curacion(actor, habilidad));
             case REVIVIR -> {
@@ -527,20 +533,28 @@ public final class Combate {
         return danio;
     }
 
+    private int reducirPrimerGolpeDirecto(Combatiente objetivo, int danio) {
+        return objetivo instanceof Enemigo enemigo ? enemigo.reducirPrimerGolpeDirecto(danio) : danio;
+    }
+
     private void aplicarEstado(Combatiente objetivo, EstadoTemporal estado, int duracion, int probabilidad, boolean interceptando) {
+        if (estado == QUEMADO) {
+            if (objetivo.retirarEstado(ESCARCHA)) inmunesAQuemaduraEsteTurno.add(objetivo.getId());
+            if (inmunesAQuemaduraEsteTurno.contains(objetivo.getId())) return;
+        }
         if (!objetivo.estaVivo()) return;
         boolean protegido = interceptando || objetivo.tieneEstado(DEFENSA) || objetivo.tieneEstado(BENDICION);
         int efectiva = estado.causaDanioPeriodico() && protegido ? probabilidad / 2 : probabilidad;
         if (efectiva >= 100 || azar.nextInt(100) < efectiva) objetivo.aplicarEstado(estado, duracion);
     }
 
-    private void avanzarTurno(List<EstadoTemporal> daniosPendientes) {
+    private void avanzarTurno(List<EstadoTemporal> daniosPendientes, boolean venenoAgravado) {
         Combatiente actor = pendientes.remove();
         if (!daniosPendientes.isEmpty() && actor.estaVivo() && heroes.stream().anyMatch(Combatiente::estaVivo)
                 && enemigos.stream().anyMatch(Combatiente::estaVivo)) {
             for (EstadoTemporal estado : daniosPendientes) {
                 int potencia = switch (estado) {
-                    case ENVENENADO -> CalculoCombate.danioVeneno(actor);
+                    case ENVENENADO -> CalculoCombate.danioVeneno(actor, venenoAgravado);
                     case QUEMADO -> CalculoCombate.danioQuemadura(actor);
                     default -> estado.danioPeriodico();
                 };
@@ -553,6 +567,7 @@ public final class Combate {
                 }
             }
         }
+        inmunesAQuemaduraEsteTurno.clear();
         incorporarRefuerzos(actor);
         var antesDeLasMarcas = heroes.stream().map(EstadoVisual::new).toList();
         actualizarMarcasEspectrales();

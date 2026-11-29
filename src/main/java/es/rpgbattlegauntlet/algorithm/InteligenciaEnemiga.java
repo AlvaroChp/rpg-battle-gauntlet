@@ -74,7 +74,7 @@ public final class InteligenciaEnemiga {
             case GUIVERNO -> List.of(AGUIJONAZO, PICADO, PREPARAR_NUBE, NUBE);
             case DRAGON_ESCARCHA -> List.of(GARRA_HELADA, LANZA_HIELO, PREPARAR_ALIENTO_GLACIAL, ALIENTO_GLACIAL);
             case DRAGON_OBSIDIANA -> List.of(COLETAZO, ALIENTO_MAGMA, PREPARAR_DERRUMBE, DERRUMBE);
-            case DIOS_DRAGON -> List.of(GARRA_ANCESTRAL, ALIENTO_ANCESTRAL, PREPARAR_RUPTURA, RUPTURA);
+            case DIOS_DRAGON -> List.of(GARRA_ANCESTRAL, ALIENTO_GELIDO_ANCESTRAL, ALIENTO_ANCESTRAL, PREPARAR_RUPTURA, RUPTURA);
         };
     }
 
@@ -174,9 +174,17 @@ public final class InteligenciaEnemiga {
     }
 
     private static Decision decisionDiosDragon(Enemigo enemigo, int vida) {
-        if (enemigo.tieneEstado(EstadoTemporal.CARGA_RUPTURA_VINCULO)) return new Decision(RUPTURA, null);
-        if (vida <= 35 && !enemigo.haIniciadoAtaqueUnico()) return new Decision(PREPARAR_RUPTURA, enemigo);
-        return new Decision(alternar(enemigo, GARRA_ANCESTRAL, ALIENTO_ANCESTRAL), null);
+        if (enemigo.tieneEstado(EstadoTemporal.CARGA_RUPTURA_VINCULO)) {
+            return new Decision(puedeUsar(enemigo, RUPTURA) ? RUPTURA : GARRA_ANCESTRAL, null);
+        }
+        int accionesDeRotacion = enemigo.getAccionesRealizadas() - (enemigo.haIniciadoAtaqueUnico() ? 2 : 0);
+        int fase = accionesDeRotacion % 3;
+        if (fase == 2 && puedeUsar(enemigo, ALIENTO_ANCESTRAL)) return new Decision(ALIENTO_ANCESTRAL, null);
+        if (vida <= 35 && !enemigo.haIniciadoAtaqueUnico() && puedeUsar(enemigo, RUPTURA)) {
+            return new Decision(PREPARAR_RUPTURA, enemigo);
+        }
+        return new Decision(fase == 1 && puedeUsar(enemigo, ALIENTO_GELIDO_ANCESTRAL)
+                ? ALIENTO_GELIDO_ANCESTRAL : GARRA_ANCESTRAL, null);
     }
 
     private static Heroe elegirObjetivo(List<Heroe> heroes, RandomGenerator azar) {

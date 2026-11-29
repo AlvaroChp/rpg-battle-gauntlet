@@ -301,10 +301,15 @@ public final class Partida {
         oro += monedas;
         supervivientes.forEach(heroe -> heroe.ganarExperiencia(experiencia));
         for (Combatiente enemigo : combate.getEnemigos()) {
-            var tipo = ((Enemigo) enemigo).getTipo();
+            var enemigoReal = (Enemigo) enemigo;
+            var tipo = enemigoReal.getTipo();
             tienda.desbloquearArmas(tipo);
             GeneradorBotin.alVencer(tipo, combate.objetosRobados(enemigo.getId()), azar)
                     .forEach(objeto -> botin.put(objeto.id(), objeto));
+            if (tipo == TipoEnemigo.CABALLERO_OSCURO && enemigoReal.tienePocionRevitalizacion()) {
+                var pocion = enemigoReal.retirarPocionRevitalizacion();
+                botin.put(pocion.id(), pocion);
+            }
         }
     }
 

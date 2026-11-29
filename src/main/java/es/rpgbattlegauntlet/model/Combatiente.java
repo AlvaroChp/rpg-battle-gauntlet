@@ -67,7 +67,9 @@ public class Combatiente {
     }
 
     public int getVelocidadEfectiva() {
-        int cambio = estados.keySet().stream().mapToInt(EstadoTemporal::cambioVelocidad).sum();
+        int cambio = estados.keySet().stream()
+                .filter(estado -> estado != EstadoTemporal.QUEMADO || !tieneEstado(EstadoTemporal.RALENTIZACION))
+                .mapToInt(EstadoTemporal::cambioVelocidad).sum();
         return Math.max(1, estadisticasBase.velocidad() + getBonificaciones().velocidad() + cambio);
     }
 

@@ -592,7 +592,9 @@ class ProgresionTest {
             for (var ataque : List.of(portador.ataqueBasico(), arma.habilidad())) {
                 int normal = CalculoCombate.danio(portador, enemigo, ataque, false);
                 // El multiplicador se aplica antes de redondear el daño.
-                assertEquals(normal * multiplicador, CalculoCombate.danio(portador, dragon, ataque, false), 1.0);
+                double resistenciaHielo = ataque.estado() == EstadoTemporal.ESCARCHA ? 0.8 : 1.0;
+                assertEquals(normal * multiplicador * resistenciaHielo,
+                        CalculoCombate.danio(portador, dragon, ataque, false), 1.0);
             }
             int danioPergamino = CalculoCombate.danioPergamino(portador, enemigo, 100, false);
             assertEquals(Math.round(danioPergamino * multiplicador),

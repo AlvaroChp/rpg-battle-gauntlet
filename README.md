@@ -62,7 +62,7 @@ Cada ciclo ordena a los participantes vivos por velocidad efectiva descendente. 
 - Los ataques mágicos aciertan siempre, no hacen crítico y se reducen por la resistencia y la protección del objetivo. En los ataques físicos, la esquiva efectiva incorpora los estados y el equipo, y se reduce según la precisión adicional del ataque. Cada punto de destreza aporta un punto porcentual de crítico base para los héroes. Los enemigos usan su probabilidad base propia. A la base se suman los aportes de equipo y habilidad. Se tira primero la esquiva y, si el ataque acierta, se tira el crítico. Los ataques físicos de área realizan esas tiradas por separado para cada objetivo.
 - La curación equivale a `potencia de la habilidad + 2 × (INT base + INT de equipo) + potencia mágica de equipo`, con un límite de 89 y sin superar los PV máximos del aliado vivo. La curación puede apuntar al propio sanador.
 - Los estados temporales duran hasta que el objetivo completa el número indicado de acciones posteriores a su aplicación. Volver a aplicar un estado conserva la mayor duración restante. Las reducciones de daño simultáneas usan el porcentaje mayor.
-- Flecha envenenada y los ataques de fuego aplican su estado con un 50 % de probabilidad, o un 25 % si el objetivo tiene Defenderse o Bendición. Incendio de ceniza usa un 100 % o un 50 %, respectivamente. El veneno inflige 4 de daño y la quemadura inflige 5 al final de cada uno de los dos próximos turnos del objetivo. Volver a aplicar el mismo estado renueva su duración sin acumular daño.
+- Flecha envenenada y los ataques de fuego aplican su estado con un 50 % de probabilidad, o un 25 % si el objetivo tiene Defenderse o Bendición. Incendio de ceniza usa un 100 % o un 50 %, respectivamente. Durante dos turnos, la Quemadura quita un 2 % de los PV máximos al final de cada turno y resta 4 VEL. La penalización de velocidad no se acumula con Ralentización. El Veneno quita un 4 % de los PV máximos al final de cada turno, o un 2 % si el afectado usa Defenderse, una poción o un pergamino. Escarcha dura dos turnos y añade 4 PC a las habilidades de pago. Un golpe de fuego elimina Escarcha e impide aplicar Quemadura al objetivo durante ese turno. Volver a aplicar el mismo estado renueva su duración.
 
 ### Habilidades disponibles
 
@@ -270,7 +270,7 @@ Las siguientes piezas se consiguen como botín o mediante Robar. Los consumibles
 
 ## Fase 8 · Tienda y economía
 
-La tienda abre en el campamento inicial y entre combates. Tiene cuatro apartados de compra y una pestaña **Vender** que muestra todo el inventario. El equipo inicial se puede vender y queda fuera del catálogo y de la recompra. Las armas de los jefes se desbloquean al ganar su encuentro. La tienda dracónica tiene su propio catálogo. En Experto, el Pergamino de Dragón cuesta 1.000 MO y se ofrece antes de Azrath.
+La tienda abre en el campamento inicial y entre combates. Tiene cuatro apartados de compra y una pestaña **Vender** que muestra todo el inventario. El equipo inicial se puede vender y queda fuera del catálogo y de la recompra. Las armas de los jefes se desbloquean al ganar su encuentro. La tienda dracónica tiene su propio catálogo. El Pergamino de Dragón se ofrece por 800 MO después del combate 14 en las dificultades que habilitan esa oferta.
 
 Las armas, armaduras y pociones del catálogo habitual tienen existencias ilimitadas. Fuera de Pruebas, cada pergamino de catálogo se puede comprar una vez por partida. Los artículos de segunda mano se recompran por unidad y conservan su UUID, variante, estadísticas y precio de recompra.
 
@@ -295,7 +295,7 @@ Los pergaminos se usan en combate, requieren la INT base indicada y gastan una a
 | Cura | 90 PV a un aliado | 6 | 75 MO |
 | Cura mayor | 120 PV a un aliado | 8 | 100 MO |
 | Llamarada | 100 de daño individual | 10 | 110 MO |
-| Ventisca | 65 de daño mágico de hielo de área y Escarcha durante un turno. Las habilidades de pago cuestan 4 PC adicionales | 12 | 140 MO |
+| Ventisca | 65 de daño mágico de hielo de área y Escarcha durante dos turnos. Las habilidades de pago cuestan 4 PC adicionales | 12 | 140 MO |
 | Cura grupal | 70 PV por aliado vivo | 14 | 150 MO |
 | Tormenta eléctrica | 80 de daño de área | 15 | 170 MO |
 | Protección divina | 50 % de reducción de daño para el equipo durante dos turnos | 16 | 160 MO |

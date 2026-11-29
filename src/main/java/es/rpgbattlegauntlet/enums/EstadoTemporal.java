@@ -7,7 +7,7 @@ public enum EstadoTemporal {
     EVASION(0, 50, 0),
     RALENTIZACION(0, 0, -4),
     ENVENENADO(0, 0, 0, 0, "veneno"),
-    QUEMADO(0, 0, 0, 5, "quemadura"),
+    QUEMADO(0, 0, -4, 0, "quemadura"),
     ESCARCHA(0, 0, 0),
     CARGA_NUBE_PONZONOSA(0, 0, 0),
     CARGA_ALIENTO_GLACIAL(0, 0, 0),

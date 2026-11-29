@@ -4,6 +4,7 @@ import es.rpgbattlegauntlet.config.CatalogoHeroes;
 import es.rpgbattlegauntlet.config.CatalogoEnemigos;
 import es.rpgbattlegauntlet.config.CatalogoEncuentros;
 import es.rpgbattlegauntlet.config.CatalogoObjetos;
+import es.rpgbattlegauntlet.config.Equilibrio;
 import es.rpgbattlegauntlet.algorithm.GeneradorBotin;
 import es.rpgbattlegauntlet.algorithm.InteligenciaEnemiga;
 import es.rpgbattlegauntlet.dto.PeticionPartida;
@@ -13,6 +14,7 @@ import es.rpgbattlegauntlet.enums.Dificultad;
 import es.rpgbattlegauntlet.enums.TipoEnemigo;
 import es.rpgbattlegauntlet.model.EstadisticasBase;
 import es.rpgbattlegauntlet.model.EventoCombate;
+import es.rpgbattlegauntlet.model.Enemigo;
 import es.rpgbattlegauntlet.model.Habilidad;
 import es.rpgbattlegauntlet.model.Objeto;
 import es.rpgbattlegauntlet.service.GestorPartidas;
@@ -37,8 +39,9 @@ public class ControladorPartidas {
     }
 
     public record Perfil(ClaseHeroe clase, EstadisticasBase base, List<Objeto> equipoInicial, Objeto regaloInicial) {}
+    public record PasivaEnemigo(String nombre, String descripcion) {}
     public record FichaEnemigo(TipoEnemigo tipo, EstadisticasBase base, Map<Dificultad, Integer> pvPorDificultad, List<Habilidad> habilidades,
-                               GeneradorBotin.BotinPosible botin, int penetracionFiloFantasma) {}
+                               GeneradorBotin.BotinPosible botin, int penetracionFiloFantasma, List<PasivaEnemigo> pasivas) {}
 
     @GetMapping("/bestiario")
     public List<FichaEnemigo> bestiario() {
@@ -52,8 +55,33 @@ public class ControladorPartidas {
                 }
             }
             return new FichaEnemigo(tipo, base, pv, InteligenciaEnemiga.habilidadesBestiario(enemigo),
-                    GeneradorBotin.consultar(tipo), enemigo.getPenetracionFiloFantasma());
+                    GeneradorBotin.consultar(tipo), enemigo.getPenetracionFiloFantasma(), pasivas(enemigo));
         }).toList();
+    }
+
+    private static List<PasivaEnemigo> pasivas(Enemigo enemigo) {
+        return switch (enemigo.getTipo()) {
+            case CABALLERO_OSCURO -> List.of(new PasivaEnemigo("Furia maldita",
+                    "Aumenta gradualmente el daño físico según los PV perdidos, hasta un "
+                            + enemigo.getBonoMaximoFuriaMaldita() + " %."));
+            case ESQUELETO -> List.of(new PasivaEnemigo("Huesos inertes",
+                    "Es inmune al veneno y al daño periódico que provoca."));
+            case OGRO -> List.of(new PasivaEnemigo("Piel curtida",
+                    "El primer golpe directo que recibe entre turnos inflige un "
+                            + Equilibrio.REDUCCION_PRIMER_GOLPE_OGRO + " % menos de daño; la protección se renueva tras su turno."));
+            case GOLEM_RUNICO -> List.of(new PasivaEnemigo("Antimagia rúnica",
+                    "Reduce un " + Equilibrio.REDUCCION_MAGIA_GOLEM_RUNICO + " % el daño mágico recibido."));
+            case VERDUGO_ESPECTRAL -> List.of(new PasivaEnemigo("Filo fantasma",
+                    "Sus ataques directos ignoran el " + enemigo.getPenetracionFiloFantasma()
+                            + " % de la DEF o la RES del objetivo."));
+            case GUIVERNO -> List.of(new PasivaEnemigo("Cazador ponzoñoso",
+                    "Inflige un " + Equilibrio.BONO_DANIO_GUIVERNO_HEROE_ENVENENADO
+                            + " % más de daño directo a héroes envenenados."));
+            case DRAGON_ESCARCHA -> List.of(new PasivaEnemigo("Corazón glacial",
+                    "Reduce un " + Equilibrio.REDUCCION_HIELO_DRAGON_ESCARCHA
+                            + " % el daño de hielo y es inmune a Escarcha."));
+            default -> List.of();
+        };
     }
 
     @GetMapping("/clases")

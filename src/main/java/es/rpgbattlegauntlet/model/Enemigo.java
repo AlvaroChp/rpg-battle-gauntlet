@@ -2,10 +2,14 @@ package es.rpgbattlegauntlet.model;
 
 import es.rpgbattlegauntlet.config.CatalogoObjetos;
 import es.rpgbattlegauntlet.config.Equilibrio;
+import es.rpgbattlegauntlet.enums.EstadoTemporal;
 import es.rpgbattlegauntlet.enums.TipoEnemigo;
 
 import java.util.Objects;
 import java.util.UUID;
+
+import static es.rpgbattlegauntlet.enums.EstadoTemporal.ENVENENADO;
+import static es.rpgbattlegauntlet.enums.EstadoTemporal.ESCARCHA;
 
 public final class Enemigo extends Combatiente {
 
@@ -15,6 +19,7 @@ public final class Enemigo extends Combatiente {
     private int accionesRealizadas;
     private boolean ataqueUnicoIniciado;
     private boolean reanimacionUsada;
+    private boolean primerGolpeReducido;
     private UUID objetivoMarcado;
 
     public Enemigo(TipoEnemigo tipo, EstadisticasBase estadisticasBase) {
@@ -40,6 +45,24 @@ public final class Enemigo extends Combatiente {
     @Override
     public int getPenetracionFiloFantasma() {
         return tipo == TipoEnemigo.VERDUGO_ESPECTRAL ? 50 : 0;
+    }
+
+    @Override
+    void aplicarEstado(EstadoTemporal estado, int turnos) {
+        if (tipo == TipoEnemigo.DRAGON_ESCARCHA && estado == ESCARCHA) return;
+        if (tipo == TipoEnemigo.ESQUELETO && estado == ENVENENADO) return;
+        super.aplicarEstado(estado, turnos);
+    }
+
+    int reducirPrimerGolpeDirecto(int danio) {
+        if (tipo != TipoEnemigo.OGRO || primerGolpeReducido || danio <= 0) return danio;
+        primerGolpeReducido = true;
+        return Math.max(1, (int) Math.round(danio
+                * (100 - Equilibrio.REDUCCION_PRIMER_GOLPE_OGRO) / 100.0));
+    }
+
+    void reiniciarReduccionPrimerGolpe() {
+        if (tipo == TipoEnemigo.OGRO) primerGolpeReducido = false;
     }
 
     public double getMultiplicadorDanio() {

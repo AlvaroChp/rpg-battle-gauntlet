@@ -43,6 +43,31 @@ class ApiPartidasTest {
         var verdugo = fichas.valueStream().filter(ficha -> ficha.path("tipo").asText().equals("VERDUGO_ESPECTRAL"))
                 .findFirst().orElseThrow();
         assertEquals(50, verdugo.path("penetracionFiloFantasma").asInt());
+        assertEquals("Filo fantasma", verdugo.path("pasivas").get(0).path("nombre").asText());
+        var caballero = fichas.valueStream().filter(ficha -> ficha.path("tipo").asText().equals("CABALLERO_OSCURO"))
+                .findFirst().orElseThrow();
+        assertEquals("Furia maldita", caballero.path("pasivas").get(0).path("nombre").asText());
+        assertTrue(caballero.path("botin").path("objetos").valueStream()
+                .anyMatch(objeto -> objeto.path("codigo").asText().equals("pocion_revitalizacion")));
+        assertEquals(List.of("pocion_revitalizacion"), caballero.path("botin").path("objetosCondicionales")
+                .valueStream().map(objeto -> objeto.path("codigo").asText()).toList());
+        var golemFicha = fichas.valueStream().filter(ficha -> ficha.path("tipo").asText().equals("GOLEM_RUNICO"))
+                .findFirst().orElseThrow();
+        assertEquals("Antimagia rúnica", golemFicha.path("pasivas").get(0).path("nombre").asText());
+        var esqueleto = fichas.valueStream().filter(ficha -> ficha.path("tipo").asText().equals("ESQUELETO"))
+                .findFirst().orElseThrow();
+        assertEquals("Huesos inertes", esqueleto.path("pasivas").get(0).path("nombre").asText());
+        assertTrue(esqueleto.path("pasivas").get(0).path("descripcion").asText().contains("inmune al veneno"));
+        var ogro = fichas.valueStream().filter(ficha -> ficha.path("tipo").asText().equals("OGRO"))
+                .findFirst().orElseThrow();
+        assertEquals("Piel curtida", ogro.path("pasivas").get(0).path("nombre").asText());
+        var guiverno = fichas.valueStream().filter(ficha -> ficha.path("tipo").asText().equals("GUIVERNO"))
+                .findFirst().orElseThrow();
+        assertEquals(350, guiverno.path("base").path("pvMaximos").asInt());
+        assertEquals(455, guiverno.path("pvPorDificultad").path("EXPERTO").asInt());
+        assertEquals("Cazador ponzoñoso", guiverno.path("pasivas").get(0).path("nombre").asText());
+        assertEquals("Corazón glacial", fichas.get(13).path("pasivas").get(0).path("nombre").asText());
+        assertTrue(fichas.get(0).path("pasivas").isEmpty());
         for (int indice : List.of(10, 11)) {
             assertTrue(fichas.get(indice).path("botin").path("garantizado").asBoolean());
             assertEquals(List.of(indice == 10 ? "cimitarra_draconica" : "ballesta"), fichas.get(indice).path("botin").path("objetos")
