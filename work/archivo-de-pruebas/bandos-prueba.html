@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../../src/main/resources/static/estilos.css">
+  <main class="marco"><div class="bandos escenario"><div class="ultima-accion"></div>
+    <section class="rejilla bando-enemigos"><article class="luchador" data-tipo="GOBLIN"><img class="sprite-combate sprite-vencido" src="../../src/main/resources/static/imagenes/enemigos/goblin_vencido.png"></article></section>
+    <section class="rejilla bando-heroes"><article class="luchador" data-tipo="PICARO"><img class="sprite-combate" src="../../src/main/resources/static/imagenes/heroes/picaro_unadaga.png"></article></section>
+  </div><section class="panel"><div class="controles-combate"><p class="orden">Turno del p?caro</p><div class="menu-acciones"><button>Pu?alada</button></div></div></section></main>
+  <script>window.onload=()=>{
+    const enemigos=document.querySelector('.bando-enemigos'), heroes=document.querySelector('.bando-heroes'), orden=document.querySelector('.orden'), menu=document.querySelector('.menu-acciones');
+    const [goblin,picaro]=document.images;
+    document.body.dataset.valido=String(enemigos.offsetLeft<heroes.offsetLeft&&orden.offsetLeft<menu.offsetLeft&&goblin.naturalWidth>0&&picaro.naturalWidth>0&&parseFloat(getComputedStyle(goblin).scale)===-1.45&&parseFloat(getComputedStyle(picaro).scale)===-1);
+  };</script>

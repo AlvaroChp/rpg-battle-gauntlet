@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../../src/main/resources/static/estilos.css"><div style="width:230px"><article class="tarjeta articulo articulo-desplegable">
+            <details class="detalles-equipo">
+                <summary><span class="cabecera-objeto"><span class="icono-objeto"></span><span class="titulo-objeto">Espadon de acero</span></span></summary>
+                <div class="informacion-equipo">
+        <small>Todos</small>
+
+        <small>Arma - Espadón · Dos manos</small>
+        <small>+9 FUE</small><small>Requisitos · FUE base 16</small>
+
+        <div class="habilidad-arma"><strong>Tajo certero</strong> · 4 PC<small>Detalle del ataque</small></div>
+        </div>
+            </details>
+            <div class="fila"><button>Equipar</button></div>
+        </article></div><script>window.onload=()=>{const d=document.querySelector('details'),s=d.querySelector('summary'),i=d.querySelector('.informacion-equipo'),b=document.querySelector('button');const cerrado=!d.open&&i.offsetHeight===0&&b.offsetHeight>0&&getComputedStyle(s).display==='list-item';s.click();document.body.dataset.valido=String(cerrado&&d.open&&i.offsetHeight>0&&i.innerText.includes('Tajo certero')&&b.offsetHeight>0);};</script>

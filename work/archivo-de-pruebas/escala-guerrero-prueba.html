@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../../src/main/resources/static/estilos.css">
+<div style="display:flex;gap:24px"><div class="figura-combate" style="width:180px"><div class="retrato-combate"><img class="sprite-combate" src="../../src/main/resources/static/imagenes/heroes/guerrero.png"></div></div><div class="figura-combate" style="width:180px"><div class="retrato-combate"><img class="sprite-combate" src="../../src/main/resources/static/imagenes/heroes/guerrero_espadon.png"></div></div><div class="figura-combate" style="width:180px"><div class="retrato-combate"><img class="sprite-combate" src="../../src/main/resources/static/imagenes/heroes/guerrero_espadon_vencido.png"></div></div></div>
+<script>
+window.addEventListener('load',()=>{
+ const [normal,espadon,vencido]=document.images;
+ const a=normal.getBoundingClientRect(), b=espadon.getBoundingClientRect();
+ const altoNormal=a.height*336/338, altoEspadon=b.height*1140/1245;
+ const piesNormal=a.bottom-a.height/338, piesEspadon=b.bottom-b.height*70/1245;
+ document.body.dataset.valido=String([normal,espadon,vencido].every(x=>x.naturalWidth) &&
+  Math.abs(altoNormal-altoEspadon)<5 && Math.abs(piesNormal-piesEspadon)<4 &&
+  getComputedStyle(vencido).scale==='none');
+});
+</script>

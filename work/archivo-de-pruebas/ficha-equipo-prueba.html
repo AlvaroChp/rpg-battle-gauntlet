@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../../src/main/resources/static/estilos.css"><details class="tarjeta articulo articulo-desplegable">
+            <summary class="cabecera-objeto"><span aria-hidden="true">?</span><span class="titulo-objeto">Espada de acero</span></summary>
+            <div class="informacion-equipo">
+        <small>Todos</small>
+
+        <small>Arma - Espada · Dos manos</small>
+        <small>+9 FUE</small><small>Requisitos · FUE base 16</small>
+        <small>Pasiva</small>
+        <div class="habilidad-arma"><strong>Estocada precisa</strong> · 4 PC<small>Detalle completo del ataque</small></div>
+        <div class="fila"><button>Equipar</button></div></div>
+        </details><script>window.onload=()=>{const d=document.querySelector('details'), contenido=d.querySelector('.informacion-equipo');const cerrado=!d.open&&contenido.getClientRects().length===0;d.querySelector('summary').click();document.body.dataset.valido=String(cerrado&&d.open&&contenido.getClientRects().length>0&&contenido.innerText.includes('Detalle completo del ataque')&&contenido.innerText.includes('Equipar'));};</script>
