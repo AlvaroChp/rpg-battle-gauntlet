@@ -307,8 +307,15 @@ public final class Combate {
                         : hayMagoEnElGrupo ? "La magia de Azrath ya no funciona conmigo. Buena suerte Vaelthar, lamento lo que le ocurrió a los tuyos"
                         : "Mis runas se debilitan, la magia que me mueve ya no funciona";
             }
-            case DRAGON -> inicio ? "No sabéis ante quién estáis, ¿verdad? ¡os calcinaré hasta que no queden más que cenizas!"
-                    : "¡No! Es imposible... ¡Soy el más poderoso de todo Aetherion! ¡Soy el más pode... ARGH!";
+            case DRAGON -> {
+                if (!inicio) {
+                    yield "¡No! Es imposible... ¡Soy el más poderoso de todo Aetherion! ¡Soy el más pode... ARGH!";
+                }
+                boolean hayMagoEnElGrupo = heroes.stream().anyMatch(heroe -> heroe.getClase() == ClaseHeroe.MAGO);
+                yield hayMagoEnElGrupo
+                        ? "Sé quién eres, Vaelthar. Tu olor se parece al del hechicero que me invocó hace más de un siglo. Era tu hermano, ¿verdad? Lo último que dijo antes de que lo devorase fue que, tarde o temprano, vendrías y acabarías conmigo. Llevo desde entonces esperándote."
+                        : "No sabéis ante quién estáis, ¿verdad? ¡os calcinaré hasta que no queden más que cenizas!";
+            }
             default -> null;
         };
         if (frase != null) registrarDialogo(enemigo, inicio ? "dialogo_inicio" : "dialogo_muerte", frase);

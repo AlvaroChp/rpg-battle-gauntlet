@@ -42,6 +42,10 @@ public class Combatiente {
         return 0;
     }
 
+    public int penetracionFiloFantasma(Habilidad habilidad) {
+        return getPenetracionFiloFantasma();
+    }
+
     void cambiarEstadisticas(EstadisticasBase nuevas) {
         estadisticasBase = nuevas;
     }

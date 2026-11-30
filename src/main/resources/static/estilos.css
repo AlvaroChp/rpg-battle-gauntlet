@@ -171,6 +171,12 @@ p { line-height: 1.5; }
     font-size: .9rem;
 }
 .ultima-accion:empty { visibility: hidden; }
+.ultima-accion.dialogo-combate {
+    width: min(42rem, calc(100% - 1.5rem));
+    max-height: none;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
 .luchador { min-width: 0; }
 .luchador.caido { opacity: .65; }
 .escenario .luchador.caido { opacity: 1; }

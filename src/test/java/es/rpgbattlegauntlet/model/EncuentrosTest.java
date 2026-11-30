@@ -114,6 +114,18 @@ class EncuentrosTest {
         assertEquals(1.5, goblin.getMultiplicadorDanio());
     }
 
+    @Test
+    void pruebasPermiteComprarElPergaminoAlEmpezarDirectamenteContraAzrath() {
+        var partida = new Partida(new Random(0));
+        partida.seleccionarHeroes(List.of(PICARO, MAGO, GUERRERO));
+        partida.prepararCampamento(Dificultad.PRUEBAS, CatalogoEncuentros.RONDA_AZRATH);
+
+        int oro = partida.getOro();
+        partida.comprar("pergamino_requiem_dragon", null);
+        assertEquals(oro, partida.getOro());
+        assertTrue(partida.getInventario().stream().anyMatch(o -> o.codigo().equals("pergamino_requiem_dragon")));
+    }
+
     @ParameterizedTest
     @CsvSource({"EXPERTO,true", "EXPERTO,false", "PRUEBAS,true", "PRUEBAS,false"})
     void pergaminoCompradoORobadoAbreLaRutaSecreta(Dificultad dificultad, boolean comprar) {

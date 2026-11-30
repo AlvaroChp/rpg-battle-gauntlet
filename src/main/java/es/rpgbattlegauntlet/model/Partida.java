@@ -168,8 +168,11 @@ public final class Partida {
     }
 
     public synchronized List<Oferta> getOfertas() {
-        return tienda.ofertas(tieneOroIlimitado(), reinoDraconico,
-                dificultad.permiteRutaDraconica() && ronda == CatalogoEncuentros.RONDA_AZRATH - 1);
+        boolean pruebasDirectasContraAzrath = dificultad == Dificultad.PRUEBAS
+                && ronda == CatalogoEncuentros.RONDA_AZRATH && getEstado() == EstadoPartida.CAMPAMENTO_INICIAL;
+        boolean ofrecerPergamino = pruebasDirectasContraAzrath
+                || (dificultad.permiteRutaDraconica() && ronda == CatalogoEncuentros.RONDA_AZRATH - 1);
+        return tienda.ofertas(tieneOroIlimitado(), reinoDraconico, ofrecerPergamino);
     }
 
     public synchronized Recompensa getRecompensa() {

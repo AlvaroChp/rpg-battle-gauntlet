@@ -426,6 +426,17 @@ class ProgresionTest {
     }
 
     @Test
+    void azrathSoloMencionaAlInvocadorComoHermanoSiVaeltharEstaEnElGrupo() {
+        for (var clase : List.of(MAGO, PICARO)) {
+            var combate = new Combate(List.of(CatalogoHeroes.crearHeroe(clase)),
+                    List.of(CatalogoEnemigos.crear(DRAGON)), azar());
+            var dialogo = combate.getHistorial().getFirst();
+            assertEquals("dialogo_inicio", dialogo.habilidad());
+            assertEquals(clase == MAGO, dialogo.nombreHabilidad().contains("Era tu hermano, ¿verdad?"));
+        }
+    }
+
+    @Test
     void requiemSeRobaAlDragonYLoDerrotaAunqueEsteIleso() {
         var dragon = CatalogoEnemigos.crear(DRAGON);
         var picaro = CatalogoHeroes.crearHeroe(PICARO);

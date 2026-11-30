@@ -41,7 +41,7 @@ public final class CalculoCombate {
         if (PULSO_DE_VARA.equals(habilidad)) {
             potencia = inteligencia * (Equilibrio.POTENCIA_PULSO_DE_VARA / 100.0);
         }
-        double defensa = defensaContra(atacante, objetivo, magico);
+        double defensa = defensaContra(objetivo, magico, atacante.penetracionFiloFantasma(habilidad));
         double mitigacion = defensa * (100 - habilidad.penetracion()) / 100.0;
         double bruto = potencia + habilidad.potencia();
         if (magico && atacante instanceof Heroe) {
@@ -76,7 +76,7 @@ public final class CalculoCombate {
         double multiplicador = multiplicadorContraDragones(atacante, objetivo)
                 * vulnerabilidad(objetivo) * (incendiario ? multiplicadorFuego(objetivo) : 1)
                 * multiplicadorPasivas(atacante, objetivo, true, escarcha);
-        return aplicarMitigacion(potencia, defensaContra(atacante, objetivo, true), false, multiplicador, objetivo.reduccionDanio(true));
+        return aplicarMitigacion(potencia, objetivo.getResistenciaEfectiva(), false, multiplicador, objetivo.reduccionDanio(true));
     }
 
     private static double multiplicadorPasivas(Combatiente atacante, Combatiente objetivo,
@@ -97,9 +97,8 @@ public final class CalculoCombate {
         return multiplicador;
     }
 
-    private static double defensaContra(Combatiente atacante, Combatiente objetivo, boolean magico) {
+    private static double defensaContra(Combatiente objetivo, boolean magico, int penetracion) {
         int defensa = magico ? objetivo.getResistenciaEfectiva() : objetivo.getDefensaEfectiva();
-        int penetracion = atacante == null ? 0 : atacante.getPenetracionFiloFantasma();
         return defensa * (100 - penetracion) / 100.0;
     }
 

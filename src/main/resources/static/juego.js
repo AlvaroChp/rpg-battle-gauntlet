@@ -80,36 +80,51 @@ const biografias = {
     GUERRERO: {
         titulo: 'Therakon - Guerrero',
         parrafos: [
-            'Antiguo capitán de los Caballeros de la Luna Quebrada, Therakon renegó del culto tras descubrir las verdaderas intenciones del Padre Fundador. Acusado de herejía, se vio obligado a acabar con la vida de su mejor amigo en defensa propia.',
-            'Desde entonces vive como mercenario, ocultando bajo su armadura los tatuajes que delatan su pasado como miembro de la orden. Ofrece su espada a cualquiera que pueda pagar por sus servicios, pero se niega a servir a tirano alguno.'
+            'Antiguo capitán de los Caballeros de la Luna Quebrada, Therakon renegó del culto tras descubrir las verdaderas intenciones del Padre Fundador: precipitar el fin del mundo. Acusado de herejía, se vio obligado a acabar con la vida de su mejor amigo en defensa propia.',
+
+            'Desde entonces vive como mercenario, ocultando bajo su armadura los tatuajes que delatan su pasado como miembro de la orden. Ofrece su espada a cualquiera que pueda pagar por sus servicios, pero se niega a servir a tirano alguno.',
+
+            'Los rumores acerca de antiguos caballeros de la Luna Quebrada que han jurado lealtad a Azrath lo han conducido hasta las fronteras de Uralia. Therakon pretende averiguar qué relación existe entre el dragón y las profecías del Padre Fundador, temiendo que sus antiguos hermanos hayan encontrado una forma de consumar aquello que él trató de impedir.'
         ]
     },
     MAGO: {
         titulo: 'Vaelthar - Mago',
         parrafos: [
             'Misterioso erudito cuyo dominio de la magia supera al de los más prestigiosos estudiosos. Posee un conocimiento extraordinario de la desaparecida civilización Kryptoi, sus costumbres y sus artes arcanas.',
-            'Lo que nadie sabe es que Vaelthar es un Kryptoi inmortal que ha sobrevivido al Cataclismo. Ocultando su verdadera naturaleza, lleva siglos recorriendo el mundo bajo distintas identidades, custodiando secretos de una civilización que todos creen extinta.'
+
+            'Lo que nadie sabe es que Vaelthar es un Kryptoi inmortal que sobrevivió a un antiguo Cataclismo que ya casi nadie recuerda. Ocultando su verdadera naturaleza, lleva siglos recorriendo el mundo bajo distintas identidades, custodiando secretos de una civilización que todos creen extinta.',
+
+            'Su llegada a Uralia obedece a la búsqueda del antiguo pergamino con el que Azrath fue invocado hace más de un siglo. Afirma que pretende estudiar sus propiedades, aunque su conocimiento de los acontecimientos que precedieron a la caída del reino resulta inquietantemente preciso. Quizá su interés por aquella tragedia sea mucho más personal de lo que está dispuesto a admitir.'
         ]
     },
     ARQUERO: {
         titulo: 'Lyra - Arquera',
         parrafos: [
-            'Criada en una pequeña comunidad de cazadores, Lyra aprendió desde temprana edad a orientarse en los bosques, rastrear animales y manejar el arco. Su extraordinaria puntería le valió un puesto entre los exploradores encargados de proteger las fronteras de su territorio.',
-            'Tras años al servicio de su pueblo, decidió abandonar su hogar y recorrer el mundo, ganándose la vida como exploradora y mercenaria. Su conocimiento del terreno y su capacidad para anticiparse al peligro la convierten en una valiosa compañera de viaje.'
+            'Descendiente de una familia que huyó de Uralia durante su caída, Lyra creció en una pequeña comunidad de cazadores. Desde temprana edad aprendió a orientarse en los bosques, rastrear animales y manejar el arco. Su extraordinaria puntería le valió un puesto entre los exploradores encargados de proteger las fronteras de su territorio.',
+
+            'Tras años al servicio de su pueblo, decidió abandonar su hogar y recorrer el mundo, ganándose la vida como exploradora y mercenaria. Su conocimiento del terreno y su capacidad para anticiparse al peligro la convierten en una valiosa compañera de viaje.',
+
+            'La reciente desaparición de uno de sus antiguos compañeros, cuyo rastro se pierde en las tierras de Uralia, la ha llevado hasta las fronteras del reino que sus antepasados se vieron obligados a abandonar. Aunque conoce las leyendas sobre Azrath, no está dispuesta a dar por muerto a su compañero sin antes descubrir qué le ocurrió.'
         ]
     },
     SANADOR: {
         titulo: 'Dabria - Sanadora',
         parrafos: [
             'Originaria de Kael-Seriv, Dabria es una eminente estudiosa de la magia, especializada en las artes de la restauración y la creación de barreras energéticas. Su profundo conocimiento de la antigua civilización Kryptoi la llevó a investigar los acontecimientos que desencadenaron el Cataclismo.',
-            'Tras descubrir una verdad inquietante en unos documentos prohibidos, decidió abandonar la capital. Desde entonces recorre el mundo en busca de respuestas, empleando su dominio del Eco para proteger y sanar a sus compañeros.'
+
+            'Tras descubrir una verdad inquietante en unos documentos prohibidos, decidió abandonar la capital. Desde entonces recorre el mundo en busca de respuestas, empleando su dominio del Eco para proteger y sanar a quienes lo necesitan.',
+
+            'Una misteriosa aflicción ha comenzado a extenderse entre los habitantes de las poblaciones próximas a Uralia. Dabria ha reconocido en sus síntomas ciertas anomalías descritas en los antiguos documentos Kryptoi. Convencida de que el origen de este mal guarda relación con sus investigaciones, ha decidido adentrarse en las ruinas del reino para encontrar una cura y esclarecer los secretos que la obligaron a abandonar Kael-Seriv.'
         ]
     },
     PICARO: {
         titulo: 'Lykos - Pícaro',
         parrafos: [
             'Huérfano desde temprana edad, Lykos creció entre los callejones de Vhaldris, una próspera ciudad comercial donde la opulencia de la nobleza contrasta con la miseria de los barrios bajos. Fue acogido por el gremio de ladrones, cuyos miembros le dieron el nombre por el que se le conoce. Ni él mismo conoce su verdadera identidad ni sus orígenes.',
-            'Tras abandonar el gremio, comenzó a recorrer el mundo como mercenario. Aunque desconfía de las grandes promesas y los ideales heroicos, posee su propio código de honor y jamás traiciona a quienes considera sus compañeros.'
+
+            'Tras abandonar el gremio, comenzó a recorrer el mundo como mercenario. Aunque desconfía de las grandes promesas y los ideales heroicos, posee su propio código de honor y jamás traiciona a quienes considera sus compañeros.',
+
+            'Las leyendas acerca de las riquezas de la antigua corona de Uralia despertaron su interés. Según los rumores, buena parte del tesoro real permanece intacto entre las ruinas del reino. Atraído por la posibilidad de amasar una fortuna que le permita vivir sin depender de nadie, Lykos ha emprendido el viaje hacia aquellas tierras. Enfrentarse a un dragón, desde luego, no formaba parte de sus planes.'
         ]
     }
 };
@@ -235,6 +250,11 @@ function actualizar(nueva) {
     }
     if (nueva.id !== partida?.id || nueva.estado !== partida?.estado) {
         panel = nueva.estado === 'CAMPAMENTO_INICIAL' ? 'estado' : 'recompensas';
+        if (nueva.estado === 'CAMPAMENTO_INICIAL' && nueva.dificultad === 'PRUEBAS' && nueva.ronda === 15
+            && nueva.tienda.some(({objeto}) => objeto.codigo === 'pergamino_requiem_dragon')) {
+            panel = 'tienda';
+            categoria = 'PERGAMINOS';
+        }
         accionElegida = null;
         objetosAbiertos = false;
     }
@@ -384,6 +404,7 @@ async function reproducirAcciones(eventos, nueva) {
     const turnoActual = juego.querySelector('.turno-actual');
     const siguientes = juego.querySelector('.turnos-siguientes');
     const heroes = new Set(nueva.heroes.map(heroe => heroe.id));
+    const introduccion = dialogoDeApertura(nueva, heroes);
     const turnos = new Map();
     for (const evento of eventos) {
         if (!turnos.has(evento.turno) && evento.habilidad !== 'golpe_interceptado' && !esDialogo(evento)) {
@@ -464,20 +485,36 @@ async function reproducirAcciones(eventos, nueva) {
     }
     let anterior;
     let actorDelTurno;
+    const despedidasMostradas = new Set();
     for (const accion of agruparAcciones(eventos)) {
         const eventoPrincipal = accion[0];
         if (esDialogo(eventoPrincipal)) {
-            if (eventoPrincipal.habilidad === 'dialogo_inicio') marcarTurnoEnEscenario();
-            aviso.textContent = textoEvento(eventoPrincipal);
-            aviso.scrollTop = 0;
-            await new Promise(resolve => setTimeout(resolve, 5000));
+            const esDespedida = eventoPrincipal.habilidad === 'dialogo_muerte';
+            const repetirDespedida = esDespedida && despedidasMostradas.has(eventoPrincipal.actor);
+            const esApertura = eventoPrincipal === introduccion?.dialogo;
+            const mostrarCincoSegundos = !esApertura || introduccion.enemigoPrimero;
+            if (esApertura) marcarTurnoEnEscenario();
+            const aperturaVisible = aviso.classList.contains('dialogo-combate') && !esApertura;
+            if (!repetirDespedida) {
+                aviso.classList.add('dialogo-combate');
+                aviso.textContent = textoEvento(eventoPrincipal);
+                aviso.scrollTop = 0;
+                if (mostrarCincoSegundos) await new Promise(resolve => setTimeout(resolve, 5000));
+                if (!esApertura) {
+                    aviso.textContent = aperturaVisible && introduccion ? textoEvento(introduccion.dialogo) : '';
+                    aviso.classList.toggle('dialogo-combate', aperturaVisible);
+                }
+            }
             for (const ajuste of eventoPrincipal.ajustesPosteriores ?? []) aplicarAjuste(ajuste, 1);
-            if (eventoPrincipal.habilidad === 'dialogo_muerte') {
+            if (esDespedida && !repetirDespedida) {
+                despedidasMostradas.add(eventoPrincipal.actor);
                 const derrotado = combatientes.get(eventoPrincipal.actor);
                 if (derrotado) await mostrarPosesTrasImpacto([derrotado]);
             }
             continue;
         }
+        if (accion.includes(introduccion?.cierre)) aviso.classList.remove('dialogo-combate');
+        const mostrarResultado = !aviso.classList.contains('dialogo-combate');
         const lleganGuardias = accion[0].habilidad === 'llegan_draconianos';
         if (anterior?.[0].turno !== accion[0].turno) {
             const actor = actores.shift();
@@ -490,7 +527,7 @@ async function reproducirAcciones(eventos, nueva) {
             }
         }
         const textoResultado = textoAccion(accion, anterior);
-        aviso.textContent = textoAccion(accion, anterior, false);
+        if (mostrarResultado) aviso.textContent = textoAccion(accion, anterior, false);
         aviso.scrollTop = 0;
         anterior = accion;
         if (lleganGuardias) {
@@ -512,7 +549,7 @@ async function reproducirAcciones(eventos, nueva) {
         if (!['veneno', 'quemadura'].includes(accion[0].habilidad)) {
             await animarFiguras([figuras.get(accion[0].actor)], 'accion-en-curso');
         }
-        aviso.textContent = textoResultado;
+        if (mostrarResultado) aviso.textContent = textoResultado;
 
         const resultados = new Map();
         const sumarResultado = (id, danio, curacion, esquivado = false, pc = 0) => {
@@ -1153,6 +1190,17 @@ function menuAcciones(actor) {
         </div>`;
 }
 
+function dialogoDeApertura(estado, heroes = new Set(estado.heroes.map(heroe => heroe.id))) {
+    const indice = estado.historial.findLastIndex(evento =>
+        evento.turno >= estado.primerTurnoCombate && evento.habilidad === 'dialogo_inicio');
+    if (indice < 0) return null;
+    const cierre = estado.historial.slice(indice + 1).find(evento =>
+        !esDialogo(evento) && !['veneno', 'quemadura', 'llegan_draconianos', 'golpe_interceptado',
+            'furia_interrumpida'].includes(evento.habilidad));
+    const enemigoPrimero = !!cierre && !heroes.has(cierre.actor);
+    return { dialogo: estado.historial[indice], cierre, enemigoPrimero };
+}
+
 function mostrarCombate() {
     observarNombresCombate.disconnect();
     observarTextosAtaque.disconnect();
@@ -1163,10 +1211,13 @@ function mostrarCombate() {
         ? partida.historial.filter(evento => evento.turno === ultimoTurno && !esDialogo(evento))
         : [];
     const acciones = agruparAcciones(eventosUltimoTurno);
+    const introduccion = dialogoDeApertura(partida);
+    const aperturaVisible = introduccion && !introduccion.cierre;
+    const textoAviso = aperturaVisible ? textoEvento(introduccion.dialogo) : textoAccion(acciones.at(-1), acciones.at(-2));
     const escenario = Math.ceil(partida.ronda / 5);
     const historialAbierto = juego.querySelector('.historial-combate')?.open;
     juego.innerHTML = `<div class="bandos escenario" data-escenario="${escenario}">
-            <div class="ultima-accion" role="status" aria-label="Última acción">${escapar(textoAccion(acciones.at(-1), acciones.at(-2)))}</div>
+            <div class="ultima-accion${aperturaVisible ? ' dialogo-combate' : ''}" role="status" aria-label="Mensaje de combate">${escapar(textoAviso)}</div>
             <section class="rejilla bando-enemigos" aria-label="Enemigos">${partida.enemigos.map(enemigo => luchador(enemigo)).join('')}</section>
             <section class="rejilla bando-heroes" aria-label="Héroes">${partida.heroes.map(heroe => luchador(heroe)).join('')}</section>
         </div>
@@ -1230,7 +1281,7 @@ function describir(objeto) {
 function describirEfectosDeEquipo(objeto) {
     return [
         objeto.bonoMaximoFuriaMaldita && 'Furia maldita · Cada 1 % de PV perdidos da al portador un 1 % más de daño físico.',
-        objeto.filoFantasma && 'Filo fantasma · El daño directo del portador ignora la DEF y la RES del objetivo, incluidos los pergaminos ofensivos.',
+        objeto.filoFantasma && 'Filo fantasma (pasiva) · Los ataques de esta hacha ignoran la DEF y la RES del objetivo.',
         objeto.bonoDanioContraDragones > 0 && `Azote de dragones (pasiva) · +${objeto.bonoDanioContraDragones} % de daño directo contra dragones mientras el arma esté equipada, incluidos los pergaminos ofensivos.`,
         objeto.bonoRobo && `+${objeto.bonoRobo} puntos porcentuales de probabilidad de robo.`,
         objeto.resistenciaFuego && `−${objeto.resistenciaFuego} % de daño de fuego recibido.`,

@@ -80,6 +80,13 @@ public final class Heroe extends Combatiente {
         return arma != null && arma.isFiloFantasma() ? 100 : 0;
     }
 
+    @Override
+    public int penetracionFiloFantasma(Habilidad habilidad) {
+        int penetracion = getPenetracionFiloFantasma();
+        return penetracion > 0 && (habilidad.id().equals(CatalogoHabilidades.ATAQUE_BASICO.id())
+                || habilidad.id().equals(habilidadArma().id())) ? penetracion : 0;
+    }
+
     public int getBonoDanioContraDragones() {
         Objeto arma = equipo.get(RanuraEquipo.ARMAS);
         Objeto secundaria = equipo.get(RanuraEquipo.DAGA_SECUNDARIA);

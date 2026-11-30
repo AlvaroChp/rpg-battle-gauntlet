@@ -156,7 +156,7 @@ class CombateTest {
     }
 
     @Test
-    void filoFantasmaIgnoraDefensaYResistenciaMientrasElHachaEstaEquipada() {
+    void filoFantasmaSoloSeAplicaALosAtaquesDelHacha() {
         var guerrero = new Heroe(GUERRERO, new EstadisticasBase(100, 30, 20, 0, 10, 0, 20, 0, 0));
         var objetivo = rival(200, 1, 50, 50, 1, 0);
         guerrero.equipar(CatalogoObjetos.equipo("hacha_espectral", Calidad.NORMAL, false));
@@ -168,7 +168,7 @@ class CombateTest {
         var combate = new Combate(List.of(guerrero), List.of(objetivo), azar());
         var pergamino = CatalogoObjetos.pergamino("pergamino_proyectil");
         combate.usarConsumible(combate.getTurno(), guerrero.getId(), pergamino, objetivo.getId());
-        assertEquals(33, combate.getHistorial().getFirst().danio());
+        assertEquals(CalculoCombate.danioPergamino(objetivo, 65), combate.getHistorial().getFirst().danio());
 
         guerrero.equipar(CatalogoObjetos.equipo("espada_basica", Calidad.NORMAL, false));
         assertEquals(0, guerrero.getPenetracionFiloFantasma());
