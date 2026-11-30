@@ -3,6 +3,7 @@ package es.rpgbattlegauntlet.config;
 public final class Equilibrio {
     public static final int REDUCCION_ESCUDO = 65;
     public static final int POTENCIA_PULSO_DE_VARA = 100;
+    public static final int DANIO_POR_DAGA_DOBLE = 75;
     public static final int BONO_MAXIMO_FURIA_MALDITA = 100;
     public static final int BONO_MAXIMO_FURIA_CABALLERO_OSCURO = 30;
     public static final int REDUCCION_MAGIA_GOLEM_RUNICO = 20;

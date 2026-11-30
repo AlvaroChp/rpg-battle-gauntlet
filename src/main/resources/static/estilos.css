@@ -37,6 +37,10 @@ p { line-height: 1.5; }
 .marco { max-width: 76rem; padding: 2rem 1rem 4rem; margin: auto; }
 .inicio { display: grid; justify-items: center; align-content: center; min-height: min(68vh, 39rem); text-align: center; border: 1px solid var(--borde); padding: 2rem 1rem; background: repeating-linear-gradient(0deg, transparent 0 5px, #edba7207 6px 7px), radial-gradient(ellipse, #493323, #211916 70%); box-shadow: inset 0 0 0 5px #271d17; }
 .inicio p { color: var(--tenue); max-width: 32rem; }
+.inicio .subtitulo-portada { margin: 0 0 .5rem; color: var(--oro); font-size: clamp(1.25rem, 4vw, 1.85rem); }
+.historia-portada { max-inline-size: 65ch; text-align: start; }
+.historia-portada summary { margin-inline: auto; }
+.historia-portada p { max-width: none; line-height: 1.65; }
 .insignia { font-size: 3.5rem; color: var(--oro); text-shadow: 3px 4px var(--sombra); margin-bottom: 1.3rem; }
 .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .85rem; }
 .tarjeta, .panel { background: var(--panel); border: 1px solid var(--borde); box-shadow: 0 3px 0 var(--sombra); padding: .9rem; }
@@ -46,16 +50,15 @@ p { line-height: 1.5; }
 .ficha-seleccion { display: flex; flex-direction: column; }
 .ficha-seleccion:has([aria-pressed="true"]) { border-color: var(--oro); }
 .retrato-seleccion { display: grid; place-items: end center; height: 11rem; margin-bottom: .8rem; }
-.retrato-seleccion img { max-width: 100%; max-height: 11rem; }
+.retrato-seleccion img { max-width: 100%; max-height: 11rem; scale: -1 1; }
 .ficha-seleccion h2 { margin-bottom: .35rem; }
-.ficha-seleccion > small + h3 { margin-top: .75rem; }
 .equipo-seleccion {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
     gap: .45rem .75rem;
     list-style: none;
     padding: 0;
-    margin: 0 0 .75rem;
+    margin: .65rem 0 0;
 }
 .equipo-seleccion small { overflow-wrap: anywhere; }
 .detalle-seleccion { margin: .8rem 0 1rem; font-size: .92rem; }
@@ -85,6 +88,8 @@ p { line-height: 1.5; }
     align-content: start;
     gap: var(--separacion);
 }
+.escenario > .rejilla { direction: rtl; }
+.escenario > .rejilla > .luchador { direction: ltr; }
 .escenario {
     --elevacion-central: -2.4rem;
     position: relative;
@@ -113,35 +118,35 @@ p { line-height: 1.5; }
     --escala-fondo: .8;
     --escala-frente: 1.35;
 }
-.escenario:has(> section:last-of-type > [data-tipo="DIOS_DRAGON"]) {
+.escenario:has(> .bando-enemigos > [data-tipo="DIOS_DRAGON"]) {
     --fondo-escenario: url('imagenes/escenarios/escenariofinal.png');
 }
-.escenario[data-escenario="4"] > section:last-of-type:has(> [data-tipo="DRACONIANO_CIMITARRA"])
+.escenario[data-escenario="4"] > .bando-enemigos:has(> [data-tipo="DRACONIANO_CIMITARRA"])
     > [data-tipo="DRAGON"] .sprite-combate {
     position: relative;
-    left: 60px;
+    right: 60px;
 }
 
 @container (min-width: 22.3rem) {
-    :where(.escenario > section:last-of-type) > .luchador:first-child:nth-last-child(-n+2) {
+    :where(.escenario > .bando-enemigos) > .luchador:first-child:nth-last-child(-n+2) {
         grid-column: 2;
     }
-    .escenario > section:first-of-type > .luchador:first-child:not(:only-child),
-    .escenario > section:last-of-type > .luchador:last-child:not(:only-child) {
+    .escenario > .bando-heroes > .luchador:first-child:not(:only-child),
+    .escenario > .bando-enemigos > .luchador:last-child:not(:only-child) {
         --escala-sprite: var(--escala-frente, 1.3);
         --capa-sprite: 3;
     }
     .escenario .luchador:nth-child(2):not(:last-child),
-    .escenario > section:last-of-type > .luchador:first-child:nth-last-child(-n+2) {
+    .escenario > .bando-enemigos > .luchador:first-child:nth-last-child(-n+2) {
         --elevacion-sprite: var(--elevacion-central);
     }
-    .escenario > section:last-of-type > .luchador:only-child:is(
+    .escenario > .bando-enemigos > .luchador:only-child:is(
         [data-tipo="GUIVERNO"], [data-tipo="DRAGON_ESCARCHA"], [data-tipo="DRAGON_OBSIDIANA"], [data-tipo="DIOS_DRAGON"]
     ) {
         --elevacion-sprite: 0rem;
     }
-    .escenario > section:first-of-type > .luchador:last-child:not(:only-child),
-    .escenario > section:last-of-type > .luchador:first-child:nth-last-child(n+3) {
+    .escenario > .bando-heroes > .luchador:last-child:not(:only-child),
+    .escenario > .bando-enemigos > .luchador:first-child:nth-last-child(n+3) {
         --elevacion-sprite: -4.8rem;
         --escala-sprite: var(--escala-fondo, .9);
         --capa-sprite: 1;
@@ -172,6 +177,16 @@ p { line-height: 1.5; }
 .escenario .luchador.caido .tarjeta { opacity: .65; }
 .escenario .sprite-vencido { translate: 0 calc(1.6rem + 10px); }
 .escenario [data-tipo="CABALLERO_OSCURO"] .sprite-vencido { translate: none; }
+.escenario :is([data-tipo="GOBLIN"], [data-tipo="GOBLIN_ARQUERO"]) .sprite-vencido {
+    --escala-visual-sprite: var(--escala-goblin-vencido);
+    transform-origin: center bottom;
+    filter: saturate(.86) brightness(.92);
+}
+.escenario [data-tipo="GOBLIN"] .sprite-vencido {
+    --escala-goblin-vencido: 1.45;
+    translate: 0 calc(1.6rem + 10px + 10%);
+}
+.escenario [data-tipo="GOBLIN_ARQUERO"] .sprite-vencido { --escala-goblin-vencido: 1.18; }
 .luchador .tarjeta { background: #241b19e8; padding-inline: .6rem; }
 .escenario .luchador .tarjeta { padding-block: .55rem; }
 .escenario .luchador.caido h3 { text-decoration: line-through; }
@@ -226,11 +241,17 @@ p { line-height: 1.5; }
     max-width: min(100%, var(--ancho-sprite, 11rem));
     max-height: var(--alto-sprite, 9.25rem);
     zoom: calc(var(--escala-sprite, 1) * var(--escala-bando, 1));
+    scale: calc(-1 * var(--escala-visual-sprite, 1)) var(--escala-visual-sprite, 1);
 }
-.escenario[data-escenario="4"] > section:first-of-type {
+.sprite-combate[src$="/guerrero_espadon.png"] {
+    --escala-visual-sprite: 1.11;
+    translate: 0 5%;
+    transform-origin: center bottom;
+}
+.escenario[data-escenario="4"] > .bando-heroes {
     --escala-bando: .8;
 }
-.escenario[data-escenario="4"]:has(> section:last-of-type > [data-tipo="DIOS_DRAGON"]) > section:first-of-type {
+.escenario[data-escenario="4"]:has(> .bando-enemigos > [data-tipo="DIOS_DRAGON"]) > .bando-heroes {
     --escala-bando: .65;
 }
 .retrato-combate {
@@ -378,23 +399,23 @@ p { line-height: 1.5; }
 }
 @container (min-width: 22.3rem) {
     .luchador:is([data-tipo="DRAGON"], :only-child:is([data-tipo="OGRO"], [data-tipo="GUIVERNO"], [data-tipo="GOLEM_RUNICO"], [data-tipo="VERDUGO_ESPECTRAL"], [data-tipo^="DRAGON"], [data-tipo="DIOS_DRAGON"])) .tarjeta { grid-column: 2; }
-    .escenario > section:last-of-type:has(> [data-tipo="DRAGON"]) > .luchador:is([data-tipo="DRAGON"], [data-tipo^="DRACONIANO_"]) {
+    .escenario > .bando-enemigos:has(> [data-tipo="DRAGON"]) > .luchador:is([data-tipo="DRAGON"], [data-tipo^="DRACONIANO_"]) {
         grid-row: 1;
         --escala-sprite: 1;
         --capa-sprite: 3;
         --elevacion-sprite: 0;
     }
-    .escenario > section:last-of-type:has(> [data-tipo="DRAGON"]) > .luchador[data-tipo="DRAGON"] {
+    .escenario > .bando-enemigos:has(> [data-tipo="DRAGON"]) > .luchador[data-tipo="DRAGON"] {
         --capa-sprite: 2;
         --elevacion-sprite: var(--elevacion-central);
     }
-    .escenario > section:last-of-type:has(> [data-tipo="DRAGON"]) > .luchador[data-tipo="DRACONIANO_CIMITARRA"] {
+    .escenario > .bando-enemigos:has(> [data-tipo="DRAGON"]) > .luchador[data-tipo="DRACONIANO_CIMITARRA"] {
         grid-column: 1;
         --escala-sprite: .65;
         --elevacion-sprite: -4.8rem;
         --capa-sprite: 1;
     }
-    .escenario > section:last-of-type:has(> [data-tipo="DRAGON"]) > .luchador[data-tipo="DRACONIANO_BALLESTA"] {
+    .escenario > .bando-enemigos:has(> [data-tipo="DRAGON"]) > .luchador[data-tipo="DRACONIANO_BALLESTA"] {
         grid-column: 3;
         --escala-sprite: 1.4;
     }
@@ -408,14 +429,19 @@ p { line-height: 1.5; }
 small { display: block; line-height: 1.5; }
 .barra { display: grid; grid-template-columns: 4.7rem 1fr; gap: .35rem; align-items: center; font-size: .8rem; margin: .25rem 0; }
 progress { width: 100%; height: .65rem; accent-color: #db765e; }
-progress.magia { accent-color: #77a9e2; }
+progress.magia { accent-color: #69c77b; }
 .orden { overflow-wrap: anywhere; }
 .registro { max-height: 14rem; overflow: auto; margin: .65rem 0 0; padding-left: 1.35rem; }
 .registro li { margin: .3rem 0; }
+.marco:has(> .escenario) {
+    --separacion-escenario: .75rem;
+    padding-top: var(--separacion-escenario);
+}
+.marco > .escenario { margin-bottom: var(--separacion-escenario); }
 .acciones { margin-bottom: 1rem; }
 .controles-combate {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(18rem, 38%, 28rem);
+    grid-template-columns: clamp(18rem, 38%, 28rem) minmax(0, 1fr);
     align-items: start;
     gap: .55rem 1rem;
     margin-bottom: .65rem;
@@ -427,9 +453,15 @@ progress.magia { accent-color: #77a9e2; }
 }
 .columna-acciones { display: grid; gap: .4rem; align-content: start; min-width: 0; }
 .opcion-combate { position: relative; }
-.opcion-combate > button { width: 100%; }
-.menu-acciones button { overflow-wrap: anywhere; }
-.menu-acciones button:has(> .accion-con-icono) { padding-block: 0; }
+.menu-acciones button {
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: 3.5rem;
+    padding-block: 0;
+    line-height: 1.15;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
 .accion-con-icono {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr);
@@ -479,6 +511,19 @@ progress.magia { accent-color: #77a9e2; }
 }
 .controles-combate .turno-actual { font-size: 1.15rem; }
 .controles-combate .turnos-siguientes { min-block-size: 3em; }
+.turnos-combate { min-inline-size: 0; }
+.historial-combate { position: relative; }
+.historial-combate summary { color: var(--oro); cursor: pointer; }
+.historial-combate .registro {
+    position: absolute;
+    z-index: 4;
+    inset-inline: 0;
+    background: var(--panel);
+    border: 1px solid var(--borde);
+    box-shadow: 0 4px 14px var(--sombra);
+    padding: .55rem .55rem .55rem 1.8rem;
+    overflow-wrap: anywhere;
+}
 @media (max-width: 44rem) {
     .controles-combate { grid-template-columns: minmax(0, 1fr); }
     .controles-combate .turnos-siguientes { min-block-size: 4.5em; }
@@ -500,15 +545,23 @@ progress.magia { accent-color: #77a9e2; }
     gap: .55rem;
     width: 100%;
 }
-.cabecera-objeto h3 {
+.cabecera-objeto :is(h3, .titulo-objeto) {
     margin: 0;
     line-height: 1.2;
     overflow-wrap: anywhere;
     text-wrap: balance;
 }
+.articulo-desplegable { align-self: start; }
+.detalles-equipo { width: 100%; }
+.detalles-equipo > summary { cursor: pointer; color: var(--oro); }
+.detalles-equipo > summary:focus-visible { outline: 2px solid #ffd598; outline-offset: 3px; }
+.detalles-equipo .cabecera-objeto { display: inline-grid; width: calc(100% - 1.4em); vertical-align: middle; color: var(--texto); }
+.titulo-objeto { font-weight: 700; }
+.informacion-equipo { display: grid; gap: .4rem; margin-top: .6rem; }
+.detalles-equipo:not([open]) > .informacion-equipo { display: none; }
 @container (max-width: 11.5rem) {
     .cabecera-objeto { gap: .35rem; }
-    .cabecera-objeto h3 { font-size: .875rem; }
+    .cabecera-objeto :is(h3, .titulo-objeto) { font-size: .875rem; }
 }
 button.accion-confirmada, button:has(> .confirmacion-campamento) {
     position: relative;

@@ -47,7 +47,7 @@ public final class CatalogoObjetos {
             "Inflige daño físico con +8 de potencia. Recupera el 50 % del daño infligido como PV.",
             5, ENEMIGO, TipoEfecto.DANIO_FISICO, 8, 0, 0, 0, null, 0, 1, 100, 50);
     private static final Habilidad CORTE_AMPLIO = habilidad("corte", "Corte amplio", 4, false, 10, 10, 0, 0);
-    private static final Habilidad ESTOCADA_PRECISA = habilidad("estocada_precisa", "Estocada precisa", 4, false, 12, 30, 0, 0);
+    private static final Habilidad TAJO_CERTERO = habilidad("estocada_precisa", "Tajo certero", 4, false, 12, 30, 0, 0);
     private static final Habilidad TAJO_DEMOLEDOR = habilidad("tajo_demoledor", "Tajo demoledor", 6, false, 16, 0, 0, 30);
     private static final Habilidad CORTE_ULTRATUMBA = new Habilidad("corte_ultratumba", "Corte de ultratumba",
             "Inflige daño físico con +11 de potencia y ralentiza al objetivo durante un turno.",
@@ -104,6 +104,8 @@ public final class CatalogoObjetos {
             perg("pergamino_cura_grupal", "Cura grupal", TipoConsumible.CURACION, ALIADOS, 70, 14, 150),
             perg("pergamino_tormenta", "Tormenta eléctrica", TipoConsumible.DANIO, ENEMIGOS, 80, 15, 170),
             perg("pergamino_proteccion", "Protección divina", TipoConsumible.PROTECCION, ALIADOS, 50, 16, 160),
+            perg("pergamino_purificacion", "Pergamino de Purificación", TipoConsumible.PURIFICACION, ALIADO, 2, 12, 130),
+            perg("pergamino_regresion", "Regresión", TipoConsumible.REGRESION, TODOS, 0, 18, 200),
             perg("pergamino_cura_total", "Cura total", TipoConsumible.CURA_TOTAL, ALIADO, 100, 18, 180),
             new Pergamino("pergamino_meteorito", "Meteorito", TipoConsumible.DANIO, ENEMIGOS, 140, 22, 250, true)
     );
@@ -205,10 +207,10 @@ public final class CatalogoObjetos {
     private static List<String> codigosIniciales(ClaseHeroe clase) {
         return switch (clase) {
             case GUERRERO -> List.of("espada_basica", "pesada_basica", "escudo", "botas_pesadas");
-            case MAGO -> List.of("vara_kryptoi", "tunica_mago", "sombrero_mago");
-            case SANADOR -> List.of("baculo_clerigo", "tunica_clerigo", "capucha_clerigo");
+            case MAGO -> List.of("vara_kryptoi", "tunica_mago", "sombrero_mago", "botas");
+            case SANADOR -> List.of("baculo_clerigo", "tunica_clerigo", "capucha_clerigo", "botas");
             case ARQUERO -> List.of("arco_corto", "tunica_cazador", "capucha", "calzado_ligero");
-            case PICARO -> List.of("daga", "tunica_ladron", "capucha_ladron", "calzado_ligero");
+            case PICARO -> List.of("daga", "daga", "tunica_ladron", "capucha_ladron", "calzado_ligero");
         };
     }
 
@@ -231,7 +233,7 @@ public final class CatalogoObjetos {
                     17, 0, 0, 20, 0, 560, FamiliaArma.BALLESTA, ROMPEESCAMAS, false),
             arma("cimitarra_draconica", "Cimitarra dracónica mellada", "Cimitarra dracónica", "Cimitarra dracónica bruñida",
                     14, 0, 0, 18, 0, 360, FamiliaArma.ESPADA, CORTE_ESCAMAS, false),
-            arma("espada_obsidiana", "Espada de obsidiana mellada", "Espada de obsidiana", "Espada de obsidiana bruñida",
+            arma("espada_obsidiana", "Espadón de obsidiana mellado", "Espadón de obsidiana", "Espadón de obsidiana bruñido",
                     21, 0, 0, 20, 0, 540, FamiliaArma.ESPADA, FILO_MATADRAGONES, false),
             armadura("armadura_obsidiana", "Armadura de obsidiana agrietada", "Armadura de obsidiana", "Armadura de obsidiana templada",
                     20, 4, -4, 0, 0, 20, 0, 560, false),
@@ -251,10 +253,10 @@ public final class CatalogoObjetos {
                     10, 4, 1, 5, 0, 12, 0, 400, false),
             armadura("tunica_escarcha", "Túnica de escarcha raída", "Túnica de escarcha", "Túnica de escarcha",
                     7, 10, 0, 0, 11, 0, 21, 445, false),
-            arma("espada_acero", "Espada de acero mellada", "Espada de acero", "Espada de acero bruñida", 9, 0, 0, 16, 0, 150, FamiliaArma.ESPADA, ESTOCADA_PRECISA, true),
+            arma("espada_acero", "Espadón de acero mellado", "Espadón de acero", "Espadón de acero bruñido", 9, 0, 0, 16, 0, 150, FamiliaArma.ESPADA, TAJO_CERTERO, true),
             arma("vara_mago", "Vara de mago agrietada", "Vara de mago", "Vara de mago reforzada", 0, 8, 0, 0, 14, 150, FamiliaArma.VARA, DESCARGA_ARCANA, true),
             arma("baston_chaman", "Bastón de chamán agrietado", "Bastón de chamán", "Bastón de chamán ritual", 0, 9, 0, 0, 16, 170, FamiliaArma.VARA, ECO_DE_LA_TORMENTA, false),
-            arma("espada_pesada", "Espada pesada mellada", "Espada pesada", "Espada pesada forjada", 12, 0, 0, 18, 0, 200, FamiliaArma.ESPADA, TAJO_DEMOLEDOR, true),
+            arma("espada_pesada", "Espadón pesado mellado", "Espadón pesado", "Espadón pesado forjado", 12, 0, 0, 18, 0, 200, FamiliaArma.ESPADA, TAJO_DEMOLEDOR, true),
             arma("vara_avanzada", "Vara avanzada agrietada", "Vara avanzada", "Vara avanzada engastada", 0, 13, 0, 0, 22, 240, FamiliaArma.VARA, DESCARGA_ASTRAL, true),
             armadura("tunica_cazador", "Túnica de cazador rasgada", "Túnica de cazador", "Túnica de cazador remachada",
                     4, 0, 0, 0, 0, 8, 0, 65, true),
@@ -279,7 +281,8 @@ public final class CatalogoObjetos {
                     4, 1, 0, 0, 8, 0, 16, 155, true),
             armadura("tunica_chaman", "Túnica de chamán raída", "Túnica de chamán", "Túnica de chamán ritual", 4, 2, 0, 0, 7, 0, 16, 145, false),
             armadura("media", "Armadura media abollada", "Armadura media", "Armadura media ensamblada", 7, 0, -1, 0, 0, 12, 0, 120, true),
-            armadura("botas", "Botas reforzadas gastadas", "Botas reforzadas", "Botas reforzadas templadas", 4, 0, 0, 0, 0, 10, 0, 130, true),
+            armadura("botas", "Botas gastadas", "Botas", "Botas de buena factura", 2, 0, 0, 0, 0, 0, 0, 35, false),
+            armadura("botas_reforzadas", "Botas reforzadas gastadas", "Botas reforzadas", "Botas reforzadas templadas", 4, 0, 0, 0, 0, 10, 0, 130, true),
             armadura("botas_aladas", "Botas Aladas desgastadas", "Botas Aladas", "Botas Aladas de buena factura",
                     2, 0, 5, 12, 0, 0, 0, 280, true),
             armadura("botas_pesadas", "Botas pesadas abolladas", "Botas pesadas básicas", "Botas pesadas templadas", 6, 0, 0, 0, 0, 15, 0, 160, false),
@@ -319,7 +322,7 @@ public final class CatalogoObjetos {
                 minFuerza, minInteligencia, precio, habilidad, familia, enTienda, RanuraEquipo.ARMAS,
                 switch (familia) {
                     case ARCO, BALLESTA, VARA, GARROTE, HACHA -> true;
-                    case ESPADA -> codigo.equals("espada_pesada") || codigo.equals("espada_maldita")
+                    case ESPADA -> codigo.equals("espada_acero") || codigo.equals("espada_pesada")
                             || codigo.equals("espada_obsidiana");
                     case DAGA -> false;
                 });
@@ -340,7 +343,7 @@ public final class CatalogoObjetos {
                 fuerza, inteligencia, precio, null, null, enTienda,
                 switch (codigo) {
                     case "guantes", "guantes_reforzados" -> RanuraEquipo.GUANTES;
-                    case "botas", "botas_aladas", "botas_pesadas", "calzado_ligero" -> RanuraEquipo.BOTAS;
+                    case "botas", "botas_reforzadas", "botas_aladas", "botas_pesadas", "calzado_ligero" -> RanuraEquipo.BOTAS;
                     case "capucha", "casco", "casco_oscuro", "capucha_funeraria", "yelmo_espectral",
                             "sombrero_mago", "sombrero_archimago", "capucha_clerigo", "capucha_ladron" -> RanuraEquipo.CABEZA;
                     case "escudo", "escudo_antiguo", "escudo_magico" -> RanuraEquipo.ESCUDO;

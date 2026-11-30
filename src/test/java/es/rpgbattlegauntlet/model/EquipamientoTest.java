@@ -26,7 +26,7 @@ class EquipamientoTest {
         var guantes = equipar(guerrero, "guantes_reforzados");
         equipar(guerrero, "espada_basica");
         equipar(guerrero, "casco");
-        equipar(guerrero, "botas");
+        equipar(guerrero, "botas_reforzadas");
         equipar(guerrero, "escudo");
 
         assertEquals(6, guerrero.getEquipo().size());
@@ -87,7 +87,7 @@ class EquipamientoTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"GUERRERO,espada_basica,true", "PICARO,daga,true", "MAGO,vara_mago,false",
+    @CsvSource({"GUERRERO,espada_basica,true", "GUERRERO,espada_maldita,true", "PICARO,daga,true", "MAGO,vara_mago,false",
             "SANADOR,baculo_clerigo,false", "ARQUERO,arco_largo,false"})
     void escudoRespetaClaseYArma(ClaseHeroe clase, String arma, boolean permitido) {
         var heroe = heroe(clase);
@@ -105,11 +105,56 @@ class EquipamientoTest {
 
     @ParameterizedTest
     @CsvSource({"arco_corto", "arco_goblin", "arco_largo", "ballesta", "vara_kryptoi", "vara_mago",
-            "vara_avanzada", "baston_chaman", "garrote", "espada_pesada", "espada_maldita"})
+            "vara_avanzada", "baston_chaman", "garrote", "espada_pesada", "espada_acero"})
     void armasDeDosManosConservanLaRestriccionEnTodasLasCalidades(String codigo) {
         for (Calidad calidad : Calidad.values()) {
             assertTrue(CatalogoObjetos.equipo(codigo, calidad, false).dosManos());
         }
+    }
+
+    @Test
+    void elPicaroPuedeEquiparEspadasDeUnaManoPeroNoEspadones() {
+        var picaro = heroe(PICARO);
+        var guerrero = heroe(GUERRERO);
+        equipar(picaro, "espada_basica");
+        for (String codigo : List.of("espada_acero", "espada_pesada", "espada_obsidiana")) {
+            var espadon = CatalogoObjetos.equipo(codigo, NORMAL, false);
+            assertEquals(List.of(GUERRERO), espadon.getClasesCompatibles());
+            assertThrows(IllegalArgumentException.class, () -> picaro.equipar(espadon, true));
+            guerrero.equipar(espadon);
+        }
+        assertEquals("espada_basica", picaro.getEquipo().get(ARMAS).codigo());
+    }
+
+    @Test
+    void laDagaSecundariaDelPicaroComparteManoConElEscudo() {
+        var partida = new Partida(new Random(0));
+        partida.seleccionarHeroes(List.of(PICARO, GUERRERO, ARQUERO));
+        partida.prepararCampamento(es.rpgbattlegauntlet.enums.Dificultad.PRUEBAS, 1);
+        var picaro = partida.getEquipo().getFirst();
+        var guerrero = partida.getEquipo().get(1);
+        var principal = picaro.getEquipo().get(ARMAS);
+        var secundariaInicial = picaro.getEquipo().get(DAGA_SECUNDARIA);
+        assertEquals("daga", principal.codigo());
+        assertEquals("daga", secundariaInicial.codigo());
+        assertNotEquals(principal.id(), secundariaInicial.id());
+        partida.comprar("escudo_magico", null);
+        var escudo = partida.getInventario().getLast();
+        partida.equipar(picaro.getId(), escudo.id());
+        assertTrue(partida.getInventario().contains(secundariaInicial));
+        partida.comprar("daga_curva", null);
+        var daga = partida.getInventario().getLast();
+
+        assertThrows(IllegalArgumentException.class, () -> partida.equipar(guerrero.getId(), daga.id(), DAGA_SECUNDARIA));
+        partida.equipar(picaro.getId(), daga.id(), DAGA_SECUNDARIA);
+        assertSame(daga, picaro.getEquipo().get(DAGA_SECUNDARIA));
+        assertTrue(partida.getInventario().contains(escudo));
+        assertFalse(picaro.getEquipo().containsKey(ESCUDO));
+
+        partida.equipar(picaro.getId(), escudo.id());
+        assertSame(escudo, picaro.getEquipo().get(ESCUDO));
+        assertTrue(partida.getInventario().contains(daga));
+        assertFalse(picaro.getEquipo().containsKey(DAGA_SECUNDARIA));
     }
 
     @Test

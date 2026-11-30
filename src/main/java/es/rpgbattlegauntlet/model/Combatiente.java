@@ -147,6 +147,7 @@ public class Combatiente {
     }
 
     void aplicarEstado(EstadoTemporal estado, int turnos) {
+        if (estado.sePuedePurificar() && tieneEstado(EstadoTemporal.PURIFICADO)) return;
         estados.merge(estado, turnos, Math::max);
     }
 

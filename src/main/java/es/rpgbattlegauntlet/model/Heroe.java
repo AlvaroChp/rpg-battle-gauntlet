@@ -5,7 +5,10 @@ import es.rpgbattlegauntlet.config.Equilibrio;
 import es.rpgbattlegauntlet.enums.Atributo;
 import es.rpgbattlegauntlet.enums.ClaseHeroe;
 import es.rpgbattlegauntlet.enums.EstadoTemporal;
+import es.rpgbattlegauntlet.enums.FamiliaArma;
 import es.rpgbattlegauntlet.enums.RanuraEquipo;
+import es.rpgbattlegauntlet.enums.TipoEfecto;
+import es.rpgbattlegauntlet.enums.TipoObjetivo;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -14,6 +17,7 @@ import java.util.Map;
 import java.util.Objects;
 
 public final class Heroe extends Combatiente {
+    public static final String ESPECIAL_DAGAS_DOBLES = "especial_dagas_dobles";
 
     private final ClaseHeroe clase;
     private final Map<RanuraEquipo, Objeto> equipo = new EnumMap<>(RanuraEquipo.class);
@@ -78,12 +82,21 @@ public final class Heroe extends Combatiente {
 
     public int getBonoDanioContraDragones() {
         Objeto arma = equipo.get(RanuraEquipo.ARMAS);
-        return arma == null ? 0 : arma.getBonoDanioContraDragones();
+        Objeto secundaria = equipo.get(RanuraEquipo.DAGA_SECUNDARIA);
+        return Math.max(arma == null ? 0 : arma.getBonoDanioContraDragones(),
+                secundaria == null ? 0 : secundaria.getBonoDanioContraDragones());
     }
 
     @Override
     public Bonificaciones getBonificaciones() {
-        return equipo.values().stream().map(Objeto::bonificaciones)
+        return bonificacionesParaArma(equipo.get(RanuraEquipo.ARMAS));
+    }
+
+    Bonificaciones bonificacionesParaArma(Objeto arma) {
+        return equipo.entrySet().stream()
+                .filter(pieza -> pieza.getKey() != RanuraEquipo.ARMAS && pieza.getKey() != RanuraEquipo.DAGA_SECUNDARIA
+                        || pieza.getValue() == arma)
+                .map(pieza -> pieza.getValue().bonificaciones())
                 .reduce(Bonificaciones.NINGUNA, Bonificaciones::sumar);
     }
 
@@ -108,9 +121,23 @@ public final class Heroe extends Combatiente {
     }
 
     List<Objeto> equipar(Objeto objeto, boolean ignorarAtributos) {
+        return equipar(objeto, ignorarAtributos, null);
+    }
+
+    List<Objeto> equipar(Objeto objeto, boolean ignorarAtributos, RanuraEquipo destino) {
         RanuraEquipo ranura = objeto.ranura();
         if (ranura == null || !objeto.cumpleRequisitos(this, ignorarAtributos)) {
             throw new IllegalArgumentException("El héroe no cumple los requisitos del equipo");
+        }
+        if (destino == RanuraEquipo.DAGA_SECUNDARIA) {
+            Objeto principal = equipo.get(RanuraEquipo.ARMAS);
+            if (clase != ClaseHeroe.PICARO || objeto.familiaArma() != FamiliaArma.DAGA
+                    || principal == null || principal.familiaArma() != FamiliaArma.DAGA) {
+                throw new IllegalArgumentException("Solo el pícaro con una daga principal puede equipar una daga secundaria");
+            }
+            ranura = destino;
+        } else if (destino != null && destino != ranura) {
+            throw new IllegalArgumentException("El objeto no se puede equipar en esa ranura");
         }
         if (ranura == RanuraEquipo.ESCUDO) {
             Objeto arma = equipo.get(RanuraEquipo.ARMAS);
@@ -124,11 +151,15 @@ public final class Heroe extends Combatiente {
         if (anterior != null) {
             retirados.add(anterior);
         }
-        if (objeto.dosManos()) {
+        if (objeto.dosManos() || ranura == RanuraEquipo.DAGA_SECUNDARIA) {
             Objeto escudo = equipo.remove(RanuraEquipo.ESCUDO);
             if (escudo != null) {
                 retirados.add(escudo);
             }
+        }
+        if (ranura == RanuraEquipo.ESCUDO || ranura == RanuraEquipo.ARMAS && objeto.familiaArma() != FamiliaArma.DAGA) {
+            Objeto secundaria = equipo.remove(RanuraEquipo.DAGA_SECUNDARIA);
+            if (secundaria != null) retirados.add(secundaria);
         }
         return retirados;
     }
@@ -146,6 +177,17 @@ public final class Heroe extends Combatiente {
 
     Habilidad habilidadArma() {
         Objeto arma = equipo.get(RanuraEquipo.ARMAS);
+        Objeto secundaria = equipo.get(RanuraEquipo.DAGA_SECUNDARIA);
+        if (secundaria != null) {
+            Habilidad principal = arma.habilidad();
+            Habilidad otra = secundaria.habilidad();
+            return new Habilidad(ESPECIAL_DAGAS_DOBLES, "Especial doble",
+                    principal.nombre() + " y " + otra.nombre() + " al " + Equilibrio.DANIO_POR_DAGA_DOBLE
+                            + " % de daño por golpe. " + principal.descripcion()
+                            + (principal.equals(otra) ? "" : " " + otra.descripcion()),
+                    principal.costePm() + otra.costePm(), TipoObjetivo.ENEMIGO, TipoEfecto.DANIO_FISICO,
+                    0, 0, 0, 0, null, 0, 2);
+        }
         return arma == null ? null : arma.habilidad();
     }
 
@@ -156,7 +198,11 @@ public final class Heroe extends Combatiente {
         return switch (familia) {
             case null -> basico.conNombre("Golpe");
             case VARA -> CatalogoHabilidades.PULSO_DE_VARA;
-            case DAGA -> basico.conNombre("Puñalada");
+            case DAGA -> equipo.containsKey(RanuraEquipo.DAGA_SECUNDARIA)
+                    ? new Habilidad(basico.id(), "Puñalada doble", "Golpea una vez con cada daga al "
+                            + Equilibrio.DANIO_POR_DAGA_DOBLE + " % de su daño físico.",
+                            0, TipoObjetivo.ENEMIGO, TipoEfecto.DANIO_FISICO, 0, 0, 0, 0, null, 0, 2)
+                    : basico.conNombre("Puñalada");
             case ESPADA -> basico.conNombre(arma.dosManos() ? "Mandoble" : "Espadazo");
             case ARCO, BALLESTA -> basico.conNombre("Disparo");
             case GARROTE -> basico.conNombre("Garrotazo");

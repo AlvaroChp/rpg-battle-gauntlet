@@ -193,9 +193,13 @@ public final class Partida {
     }
 
     public synchronized void equipar(UUID idHeroe, UUID idObjeto) {
+        equipar(idHeroe, idObjeto, null);
+    }
+
+    public synchronized void equipar(UUID idHeroe, UUID idObjeto, RanuraEquipo ranura) {
         exigirCampamento();
         Objeto objeto = objetoEnInventario(idObjeto);
-        List<Objeto> retirados = heroe(idHeroe).equipar(objeto, dificultad == Dificultad.PRUEBAS);
+        List<Objeto> retirados = heroe(idHeroe).equipar(objeto, dificultad == Dificultad.PRUEBAS, ranura);
         inventario.remove(idObjeto);
         retirados.forEach(pieza -> inventario.put(pieza.id(), pieza));
     }
@@ -298,6 +302,7 @@ public final class Partida {
         int experiencia = Equilibrio.experienciaRonda(ronda);
         int monedas = tieneOroIlimitado() ? 0 : Equilibrio.oroRonda(ronda, turnos, supervivientes.size(), consumibles);
         recompensa = new Recompensa(ronda, monedas, experiencia, turnos, supervivientes.size(), consumibles);
+        tienda.registrarVictoria();
         oro += monedas;
         supervivientes.forEach(heroe -> heroe.ganarExperiencia(experiencia));
         for (Combatiente enemigo : combate.getEnemigos()) {
@@ -358,6 +363,15 @@ public final class Partida {
         }
 
         equipo = clases.stream().map(CatalogoHeroes::crearHeroe).toList();
-        equipo.forEach(heroe -> CatalogoObjetos.inicial(heroe.getClase()).forEach(heroe::equipar));
+        for (Heroe heroe : equipo) {
+            for (Objeto objeto : CatalogoObjetos.inicial(heroe.getClase())) {
+                if (heroe.getClase() == ClaseHeroe.PICARO && objeto.ranura() == RanuraEquipo.ARMAS
+                        && heroe.getEquipo().containsKey(RanuraEquipo.ARMAS)) {
+                    heroe.equipar(objeto, false, RanuraEquipo.DAGA_SECUNDARIA);
+                } else {
+                    heroe.equipar(objeto);
+                }
+            }
+        }
     }
 }

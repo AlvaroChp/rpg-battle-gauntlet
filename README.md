@@ -177,7 +177,7 @@ El escudo es exclusivo de guerrero y pícaro y exige tener equipada un arma de u
 | Mago | Vara Kryptoi | Túnica de mago | Sombrero de mago | Proyectil mágico |
 | Arquera | Arco corto | Túnica de cazador | Capucha de cazador y calzado ligero | Poción azul |
 | Sanadora | Báculo de clérigo | Túnica de clérigo | Capucha de clérigo | Cura grupal |
-| Pícaro | Daga | Túnica de ladrón | Capucha de ladrón y calzado ligero | Poción verde |
+| Pícaro | Dos dagas | Túnica de ladrón | Capucha de ladrón y calzado ligero | Poción verde |
 
 Cada tipo de arma concede su propio ataque. Sus tres calidades comparten el ataque y modifican las bonificaciones del arma.
 
@@ -188,8 +188,8 @@ Cada tipo de arma concede su propio ataque. Sus tres calidades comparten el ataq
 | Daga curva | Corte al tendón | 4 PC, potencia física +7 y −4 VEL durante un turno si acierta |
 | Daga ritual | Sangría ritual | 5 PC, potencia física +8 y recupera como PV la mitad del daño efectivamente infligido, redondeada hacia abajo |
 | Espada básica | Corte amplio | 4 PC, potencia física +10 y precisión +10 puntos porcentuales |
-| Espada de acero | Estocada precisa | 4 PC, potencia física +12 y precisión +30 puntos porcentuales |
-| Espada pesada | Tajo demoledor | 6 PC, potencia física +16 y 30 % de penetración |
+| Espadón de acero | Tajo certero | 4 PC, potencia física +12 y precisión +30 puntos porcentuales |
+| Espadón pesado | Tajo demoledor | 6 PC, potencia física +16 y 30 % de penetración |
 | Espada del esqueleto | Corte de ultratumba | 4 PC, potencia física +11 y ralentización durante un turno |
 | Espada maldita | Filo de la maldición | 6 PC, potencia física +14 y −5 DEF durante dos turnos |
 | Arco corto | Disparo tenso | 5 PC, potencia física +10, precisión +15 puntos porcentuales y 25 % de penetración |
@@ -204,6 +204,8 @@ Cada tipo de arma concede su propio ataque. Sus tres calidades comparten el ataq
 | Garrote | Impacto contundente | 5 PC, potencia física +14 y 15 % de penetración |
 
 La daga ritual tiene +5 FUE y +3 puntos porcentuales de crítico en calidad normal. Requiere 12 FUE base y la pueden equipar guerrero y pícaro. Se obtiene de los chamanes y los nigromantes. Ambos pueden llevarla como botín o perderla con Robar. Sangría ritual cuenta los PV que pierde el objetivo tras sus defensas, incluidos los críticos, y la curación se limita a los PV máximos del portador.
+
+El Pícaro puede equipar una segunda daga cuando ya lleva una como arma principal. La mano secundaria admite una daga o un escudo. Puñalada doble golpea una vez con cada daga al 75 % de su daño. Especial doble usa las dos habilidades contra el mismo objetivo, con el mismo multiplicador de daño y un coste igual a la suma de sus PC. Cada golpe conserva sus tiradas de esquiva y crítico y sus propios efectos. Si ambas dagas tienen Azote de dragones, se aplica el porcentaje mayor.
 
 La Espada maldita concede **Furia maldita** al guerrero o pícaro que la equipe. Cada 1 % de PV perdidos aumenta su daño físico un 1 % antes del redondeo. A media vida, el bono es del 50 %. La pasiva afecta a golpes básicos, habilidades físicas y contraataques de estos héroes.
 
@@ -236,7 +238,7 @@ Estos enemigos del reino dracónico entregan todos los objetos de su fila al ven
 | Draconiano con ballesta | Ballesta dracónica |
 | Guiverno | Aguijón de los Riscos |
 | Vorgath | Ventisca, Cetro del Invierno y Armadura de escarcha |
-| Vitrion | Espada de obsidiana y Armadura de obsidiana |
+| Vitrion | Espadón de obsidiana y Armadura de obsidiana |
 
 Si Robar tiene éxito, cualquiera de los dos draconianos puede perder las Botas Aladas (40 %), la cimitarra (30 %) o la ballesta (30 %). Vorgath puede perder Ventisca (35 %), el cetro (35 %) o la armadura (30 %). Vitrion puede perder la espada o la armadura (50 % cada una).
 
@@ -272,7 +274,7 @@ Las siguientes piezas se consiguen como botín o mediante Robar. Los consumibles
 
 La tienda abre en el campamento inicial y entre combates. Tiene cuatro apartados de compra y una pestaña **Vender** que muestra todo el inventario. El equipo inicial se puede vender y queda fuera del catálogo y de la recompra. Las armas de los jefes se desbloquean al ganar su encuentro. La tienda dracónica tiene su propio catálogo. El Pergamino de Dragón se ofrece por 800 MO después del combate 14 en las dificultades que habilitan esa oferta.
 
-Las armas, armaduras y pociones del catálogo habitual tienen existencias ilimitadas. Fuera de Pruebas, cada pergamino de catálogo se puede comprar una vez por partida. Los artículos de segunda mano se recompran por unidad y conservan su UUID, variante, estadísticas y precio de recompra.
+Las armas, armaduras, pociones y Proyectil mágico tienen existencias ilimitadas. Fuera de Pruebas, la tienda ofrece una unidad de cada otro pergamino. Cura, Cura mayor, Llamarada, Ventisca y Purificación se reponen tras dos victorias desde la compra. Cura grupal, Protección divina, Tormenta eléctrica y Regresión se reponen tras tres. Cura total, Meteorito y Pergamino de Dragón se ofrecen una vez por partida. Los artículos de segunda mano se recompran por unidad y conservan su UUID, variante, estadísticas y precio de recompra.
 
 La partida empieza con 100 MO y un aporte de cada héroe seleccionado. Una poción se vende por la mitad del precio habitual redondeada al alza y se recompra al precio habitual. Las reglas de venta y recompra de equipo están en `Calidad`. Cada pergamino común se vende por la mitad de su precio de catálogo redondeada al alza y se recompra por el doble de su precio de venta.
 
@@ -299,6 +301,8 @@ Los pergaminos se usan en combate, requieren la INT base indicada y gastan una a
 | Cura grupal | 70 PV por aliado vivo | 14 | 150 MO |
 | Tormenta eléctrica | 80 de daño de área | 15 | 170 MO |
 | Protección divina | 50 % de reducción de daño para el equipo durante dos turnos | 16 | 160 MO |
+| Pergamino de Purificación | Elimina Veneno, Quemadura y Escarcha de un aliado vivo y le da inmunidad a los tres durante dos turnos | 12 | 130 MO |
+| Regresión | Elimina los estados temporales de ambos bandos, incluidas las protecciones, las marcas y las preparaciones | 18 | 200 MO |
 | Cura total | 100 % de los PV máximos a un aliado vivo | 18 | 180 MO |
 | Meteorito | 140 de daño de área | 22 | 250 MO |
 

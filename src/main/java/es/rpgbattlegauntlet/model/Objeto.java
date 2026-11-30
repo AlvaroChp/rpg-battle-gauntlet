@@ -57,6 +57,9 @@ public record Objeto(UUID id, String codigo, String nombre, Categoria categoria,
         if (ranura == RanuraEquipo.ESCUDO) {
             return List.of(ClaseHeroe.GUERRERO, ClaseHeroe.PICARO);
         }
+        if (familiaArma == FamiliaArma.ESPADA && dosManos) {
+            return List.of(ClaseHeroe.GUERRERO);
+        }
         return familiaArma == null ? List.of() : familiaArma.clasesCompatibles();
     }
 

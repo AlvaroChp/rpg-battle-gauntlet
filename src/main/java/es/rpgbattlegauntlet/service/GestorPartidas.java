@@ -67,7 +67,7 @@ public class GestorPartidas {
                 case "accion" -> partida.actuar(new AccionCombate(peticion.turno(), peticion.actor(),
                         peticion.habilidad(), peticion.objetivo()));
                 case "recoger" -> partida.recoger(peticion.objeto());
-                case "equipar" -> partida.equipar(peticion.actor(), peticion.objeto());
+                case "equipar" -> partida.equipar(peticion.actor(), peticion.objeto(), peticion.ranura());
                 case "desequipar" -> partida.desequipar(peticion.actor(), ranuraDesequipar(peticion));
                 case "comprar" -> partida.comprar(peticion.codigo(), peticion.objeto());
                 case "vender" -> partida.vender(peticion.objeto());

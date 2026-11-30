@@ -16,7 +16,7 @@ class HeroeTest {
             "MAGO, 75, 100, 4, 5, 18, 14, 9, 5, 5, 3",
             "ARQUERO, 100, 30, 13, 7, 5, 8, 14, 15, 10, 15",
             "SANADOR, 90, 90, 5, 8, 15, 13, 8, 5, 5, 3",
-            "PICARO, 85, 25, 12, 6, 4, 7, 17, 20, 15, 25"
+            "PICARO, 85, 25, 12, 6, 4, 7, 17, 20, 15, 20"
     })
     void heroeEmpiezaConLosAtributosDeSuClase(
             ClaseHeroe clase, int pv, int pm, int fuerza, int defensa,

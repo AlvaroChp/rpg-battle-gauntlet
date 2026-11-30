@@ -101,17 +101,17 @@ class ApiPartidasTest {
     void sirveLaPortadaYCreaUnaPartidaQueSePuedeReiniciar() {
         var portada = cliente.getForEntity("/", String.class);
         assertEquals(HttpStatus.OK, portada.getStatusCode());
-        assertTrue(portada.getBody().contains("<title>RPG Battle Gauntlet</title>"));
+        assertTrue(portada.getBody().contains("<title>AETHERION — Las cenizas de Uralia</title>"));
         var perfiles = cliente.getForObject("/api/partidas/clases", JsonNode.class);
         assertEquals(5, perfiles.size());
-        var calzadoPorClase = Map.of("GUERRERO", List.of("botas_pesadas"),
+        var calzadoPorClase = Map.of("GUERRERO", List.of("botas_pesadas"), "MAGO", List.of("botas"), "SANADOR", List.of("botas"),
                 "ARQUERO", List.of("calzado_ligero"), "PICARO", List.of("calzado_ligero"));
         perfiles.valueStream().forEach(perfil -> assertEquals(
                 calzadoPorClase.getOrDefault(perfil.path("clase").asText(), List.of()),
                 perfil.path("equipoInicial").valueStream().filter(objeto -> objeto.path("ranura").asText().equals("BOTAS"))
                         .map(objeto -> objeto.path("codigo").asText()).toList()));
         var picaro = perfiles.valueStream().filter(perfil -> perfil.path("clase").asText().equals("PICARO")).findFirst().orElseThrow();
-        assertEquals(List.of("daga", "tunica_ladron", "capucha_ladron", "calzado_ligero"),
+        assertEquals(List.of("daga", "daga", "tunica_ladron", "capucha_ladron", "calzado_ligero"),
                 picaro.path("equipoInicial").valueStream().map(objeto -> objeto.path("codigo").asText()).toList());
         assertEquals("pocion_verde", picaro.path("regaloInicial").path("codigo").asText());
 

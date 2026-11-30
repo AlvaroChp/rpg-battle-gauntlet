@@ -25,7 +25,8 @@ class CombateTest {
     @ParameterizedTest
     @CsvSource({"MAGO,vara_kryptoi,Pulso de vara", "SANADOR,baculo_clerigo,Pulso de vara", "PICARO,daga,Puñalada",
             "GUERRERO,daga,Puñalada", "PICARO,espada_basica,Espadazo", "GUERRERO,espada_basica,Espadazo",
-            "GUERRERO,espada_pesada,Mandoble", "GUERRERO,espada_obsidiana,Mandoble",
+            "GUERRERO,espada_acero,Mandoble", "GUERRERO,espada_pesada,Mandoble", "GUERRERO,espada_obsidiana,Mandoble",
+            "GUERRERO,espada_maldita,Espadazo",
             "ARQUERO,arco_corto,Disparo", "ARQUERO,ballesta,Disparo"})
     void ataqueBasicoUsaElNombreDelArmaEnElMenuYElHistorial(ClaseHeroe clase, String codigo, String nombre) {
         var heroe = new Heroe(clase, new EstadisticasBase(150, 90, 25, 15, 25, 13, 20, 0, 0));
@@ -51,6 +52,30 @@ class CombateTest {
 
         assertEquals(29, combate.getHistorial().getFirst().danio());
         assertEquals(0, mago.getPmActuales());
+    }
+
+    @Test
+    void dosDagasResuelvenPorSeparadoAmbosGolpesBasicosYEspecialesAlSetentaYCincoPorCiento() {
+        var picaro = new Heroe(PICARO, new EstadisticasBase(150, 25, 20, 0, 5, 0, 20, 0, 0));
+        picaro.equipar(CatalogoObjetos.equipo("daga", Calidad.NORMAL, false));
+        picaro.equipar(CatalogoObjetos.equipo("daga_curva", Calidad.NORMAL, false), false,
+                es.rpgbattlegauntlet.enums.RanuraEquipo.DAGA_SECUNDARIA);
+        var objetivo = rival(300, 1, 0, 0, 1, 0);
+        var combate = new Combate(List.of(picaro), List.of(objetivo), azarFijo(99));
+        assertEquals("Puñalada doble", combate.getHabilidadesDelTurno().getFirst().nombre());
+
+        actuar(combate, picaro, "ataque_basico", objetivo);
+        assertEquals(List.of(35, 39), combate.getHistorial().stream().map(EventoCombate::danio).toList());
+        assertEquals(25, picaro.getPmActuales());
+        actuar(combate, objetivo, "defender", null);
+        objetivo.retirarEstado(EstadoTemporal.DEFENSA);
+
+        actuar(combate, picaro, Heroe.ESPECIAL_DAGAS_DOBLES, objetivo);
+        var golpes = combate.getHistorial().subList(3, 5);
+        assertEquals(List.of("estocada_rapida", "corte_al_tendon"), golpes.stream().map(EventoCombate::habilidad).toList());
+        assertEquals(List.of(38, 44), golpes.stream().map(EventoCombate::danio).toList());
+        assertEquals(18, picaro.getPmActuales());
+        assertTrue(objetivo.tieneEstado(EstadoTemporal.RALENTIZACION));
     }
 
     @Test
@@ -455,6 +480,48 @@ class CombateTest {
         actuar(combate, guerrero, "defender", null);
         assertEquals("garra_ancestral", combate.getHistorial().getLast().habilidad());
         assertEquals(30, dios.getPmActuales());
+    }
+
+    @Test
+    void purificacionEvitaElDanioPendienteYProtegeContraLosTresEstados() {
+        var mago = new Heroe(MAGO, new EstadisticasBase(300, 40, 15, 10, 20, 5, 20, 0, 0));
+        var objetivo = rival(300, 1, 0, 0, 1, 0);
+        for (var estado : List.of(EstadoTemporal.ENVENENADO, EstadoTemporal.QUEMADO, EstadoTemporal.ESCARCHA)) {
+            mago.aplicarEstado(estado, 2);
+        }
+        mago.aplicarEstado(EstadoTemporal.BENDICION, 2);
+        var combate = new Combate(List.of(mago), List.of(objetivo), azarFijo(99));
+        combate.usarConsumible(combate.getTurno(), mago.getId(),
+                CatalogoObjetos.pergamino("pergamino_purificacion"), mago.getId());
+
+        assertEquals(300, mago.getPvActuales());
+        assertEquals(2, mago.getEstados().get(EstadoTemporal.PURIFICADO));
+        assertTrue(mago.tieneEstado(EstadoTemporal.BENDICION));
+        for (var estado : List.of(EstadoTemporal.ENVENENADO, EstadoTemporal.QUEMADO, EstadoTemporal.ESCARCHA)) {
+            assertFalse(mago.tieneEstado(estado));
+            mago.aplicarEstado(estado, 2);
+            assertFalse(mago.tieneEstado(estado));
+        }
+    }
+
+    @Test
+    void regresionLimpiaAmbosBandosYQuitaLaMarcaDelVerdugo() {
+        var mago = new Heroe(MAGO, new EstadisticasBase(300, 40, 15, 10, 20, 5, 24, 0, 0));
+        var guerrero = new Heroe(GUERRERO, new EstadisticasBase(300, 40, 15, 10, 20, 5, 20, 0, 0));
+        var verdugo = CatalogoEnemigos.crear(TipoEnemigo.VERDUGO_ESPECTRAL);
+        mago.aplicarEstado(EstadoTemporal.ENVENENADO, 2);
+        guerrero.aplicarEstado(EstadoTemporal.BENDICION, 2);
+        verdugo.aplicarEstado(EstadoTemporal.PROTECCION_50, 2);
+        verdugo.aplicarEstado(EstadoTemporal.CARGA_ONDA_RUNICA, 1);
+        verdugo.marcarObjetivo(guerrero.getId());
+        var combate = new Combate(List.of(mago, guerrero), List.of(verdugo), azarFijo(99));
+        combate.usarConsumible(combate.getTurno(), mago.getId(), CatalogoObjetos.pergamino("pergamino_regresion"), null);
+
+        assertEquals(300, mago.getPvActuales());
+        assertTrue(mago.getEstados().isEmpty());
+        assertTrue(guerrero.getEstados().isEmpty());
+        assertTrue(verdugo.getEstados().isEmpty());
+        assertNull(verdugo.getObjetivoMarcado());
     }
 
     @Test

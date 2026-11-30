@@ -1,5 +1,6 @@
 package es.rpgbattlegauntlet.algorithm;
 
+import es.rpgbattlegauntlet.model.Bonificaciones;
 import es.rpgbattlegauntlet.model.Combatiente;
 import es.rpgbattlegauntlet.model.Enemigo;
 import es.rpgbattlegauntlet.model.Habilidad;
@@ -27,8 +28,12 @@ public final class CalculoCombate {
     }
 
     public static int danio(Combatiente atacante, Combatiente objetivo, Habilidad habilidad, boolean critico, int reduccionMinima) {
+        return danio(atacante, objetivo, habilidad, critico, reduccionMinima, atacante.getBonificaciones(), 1.0);
+    }
+
+    public static int danio(Combatiente atacante, Combatiente objetivo, Habilidad habilidad, boolean critico,
+                           int reduccionMinima, Bonificaciones bonos, double escala) {
         var origen = atacante.getEstadisticasBase();
-        var bonos = atacante.getBonificaciones();
         boolean magico = habilidad.efecto() == DANIO_MAGICO;
         int inteligencia = origen.inteligencia() + bonos.inteligencia();
         double potencia = magico ? inteligencia + bonos.potenciaMagica()
@@ -51,7 +56,7 @@ public final class CalculoCombate {
         multiplicador *= multiplicadorContraDragones(atacante, objetivo);
         multiplicador *= multiplicadorPasivas(atacante, objetivo, magico, habilidad.estado() == ESCARCHA);
         if (habilidad.estado() == QUEMADO) multiplicador *= multiplicadorFuego(objetivo);
-        return aplicarMitigacion(bruto, mitigacion, critico, multiplicador * vulnerabilidad(objetivo), reduccion);
+        return aplicarMitigacion(bruto, mitigacion, critico, escala * multiplicador * vulnerabilidad(objetivo), reduccion);
     }
 
     public static int danioPergamino(Combatiente objetivo, int potencia) {

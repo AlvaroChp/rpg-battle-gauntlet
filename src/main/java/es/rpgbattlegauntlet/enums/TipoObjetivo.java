@@ -6,5 +6,6 @@ public enum TipoObjetivo {
     ALIADO_CAIDO,
     ALIADOS,
     ENEMIGO,
-    ENEMIGOS
+    ENEMIGOS,
+    TODOS
 }

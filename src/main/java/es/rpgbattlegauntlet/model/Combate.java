@@ -19,8 +19,10 @@ import es.rpgbattlegauntlet.algorithm.GeneradorBotin;
 import es.rpgbattlegauntlet.algorithm.InteligenciaEnemiga;
 import es.rpgbattlegauntlet.config.CatalogoEnemigos;
 import es.rpgbattlegauntlet.config.CatalogoHabilidades;
+import es.rpgbattlegauntlet.config.Equilibrio;
 import es.rpgbattlegauntlet.enums.ClaseHeroe;
 import es.rpgbattlegauntlet.enums.EstadoTemporal;
+import es.rpgbattlegauntlet.enums.RanuraEquipo;
 import static es.rpgbattlegauntlet.enums.EstadoTemporal.BENDICION;
 import static es.rpgbattlegauntlet.enums.EstadoTemporal.CARGA_FURIA_ANIMAL;
 import static es.rpgbattlegauntlet.enums.EstadoTemporal.CARGA_INCENDIO_CENIZA;
@@ -37,6 +39,8 @@ import static es.rpgbattlegauntlet.enums.ResultadoCombate.EN_CURSO;
 import static es.rpgbattlegauntlet.enums.ResultadoCombate.GANADO;
 import static es.rpgbattlegauntlet.enums.ResultadoCombate.PERDIDO;
 import static es.rpgbattlegauntlet.enums.TipoConsumible.ANIQUILAR_DRAGON;
+import static es.rpgbattlegauntlet.enums.TipoConsumible.PURIFICACION;
+import static es.rpgbattlegauntlet.enums.TipoConsumible.REGRESION;
 import es.rpgbattlegauntlet.enums.TipoEfecto;
 import static es.rpgbattlegauntlet.enums.TipoEfecto.DANIO_FISICO;
 import static es.rpgbattlegauntlet.enums.TipoEfecto.DANIO_MAGICO;
@@ -228,6 +232,9 @@ public final class Combate {
         }
         if (actor instanceof Heroe) consumiblesUsados++;
         registrarAjustes(primerEvento, List.of(ajuste), true);
+        if (objeto.efecto().tipo() == REGRESION || (objeto.efecto().tipo() == PURIFICACION && objetivos.contains(actor))) {
+            daniosPendientes = daniosPendientes.stream().filter(estado -> !estado.sePuedePurificar()).toList();
+        }
         avanzarTurno(daniosPendientes, false);
     }
 
@@ -253,6 +260,16 @@ public final class Combate {
             case CURA_TOTAL -> curacion = objetivo.recibirCuracion(
                     objetivo.getEstadisticasBase().pvMaximos() * efecto.cantidad() / 100);
             case PROTECCION -> objetivo.aplicarEstado(EstadoTemporal.PROTECCION_50, 2);
+            case PURIFICACION -> {
+                for (var estado : objetivo.getEstados().keySet()) {
+                    if (estado.sePuedePurificar()) objetivo.retirarEstado(estado);
+                }
+                objetivo.aplicarEstado(EstadoTemporal.PURIFICADO, efecto.cantidad());
+            }
+            case REGRESION -> {
+                objetivo.limpiarEstados();
+                if (objetivo instanceof Enemigo enemigo) enemigo.marcarObjetivo(null);
+            }
             case REVITALIZACION -> curacion = objetivo.revivir(efecto.cantidad());
             case ANIQUILAR_DRAGON -> {
                 danio = infligirDanio(objetivo, objetivo.getPvActuales());
@@ -352,7 +369,7 @@ public final class Combate {
             for (int golpe = 0; golpe < habilidad.golpes() && actor.estaVivo()
                     && (objetivo.estaVivo() || habilidad.efecto() == TipoEfecto.REVIVIR); golpe++) {
                 Combatiente receptor = interceptarSiProcede(actor, objetivo, habilidad);
-                registrarConReaccion(actor, receptor, resolver(actor, receptor, habilidad));
+                registrarConReaccion(actor, receptor, resolverGolpe(actor, receptor, habilidad, golpe));
             }
         }
         registrarAjustes(primerEvento, List.of(ajuste), true);
@@ -451,10 +468,11 @@ public final class Combate {
             case ALIADO -> List.of(buscarObjetivo(esHeroe ? heroes : enemigos, objetivo, true));
             case ALIADO_CAIDO -> List.of(buscarObjetivo(esHeroe ? heroes : enemigos, objetivo, false));
             case ENEMIGO -> List.of(buscarObjetivo(esHeroe ? enemigos : heroes, objetivo, true));
-            case ENEMIGOS, ALIADOS -> {
+            case ENEMIGOS, ALIADOS, TODOS -> {
                 if (objetivo != null) {
                     throw new IllegalArgumentException("Las habilidades de área no requieren un objetivo individual");
                 }
+                if (tipo == TipoObjetivo.TODOS) yield List.copyOf(participantes);
                 boolean objetivoHeroe = tipo == TipoObjetivo.ALIADOS ? esHeroe : !esHeroe;
                 List<? extends Combatiente> bando = objetivoHeroe ? heroes : enemigos;
                 yield bando.stream().filter(Combatiente::estaVivo).map(Combatiente.class::cast).toList();
@@ -468,7 +486,24 @@ public final class Combate {
                         vivo ? "Objetivo inválido o derrotado" : "El objetivo debe ser un aliado caído"));
     }
 
+    private EventoCombate resolverGolpe(Combatiente actor, Combatiente objetivo, Habilidad habilidad, int golpe) {
+        if (actor instanceof Heroe heroe && heroe.getEquipo().containsKey(RanuraEquipo.DAGA_SECUNDARIA)
+                && (habilidad.id().equals(Heroe.ESPECIAL_DAGAS_DOBLES)
+                || habilidad.id().equals(CatalogoHabilidades.ATAQUE_BASICO.id()))) {
+            var daga = heroe.getEquipo().get(golpe == 0 ? RanuraEquipo.ARMAS : RanuraEquipo.DAGA_SECUNDARIA);
+            var ataque = habilidad.id().equals(Heroe.ESPECIAL_DAGAS_DOBLES) ? daga.habilidad() : habilidad;
+            return resolver(actor, objetivo, ataque, heroe.bonificacionesParaArma(daga),
+                    Equilibrio.DANIO_POR_DAGA_DOBLE / 100.0);
+        }
+        return resolver(actor, objetivo, habilidad);
+    }
+
     private EventoCombate resolver(Combatiente actor, Combatiente objetivo, Habilidad habilidad) {
+        return resolver(actor, objetivo, habilidad, actor.getBonificaciones(), 1.0);
+    }
+
+    private EventoCombate resolver(Combatiente actor, Combatiente objetivo, Habilidad habilidad,
+                                   Bonificaciones bonos, double escalaDanio) {
         var estadosAntes = objetivo.getEstados();
         int danio = 0;
         int curacion = 0;
@@ -484,8 +519,8 @@ public final class Combate {
                 if (!esquivado) {
                     var base = actor.getEstadisticasBase();
                     int criticoBase = actor instanceof Heroe ? base.destreza() : base.critico();
-                    critico = azar.nextInt(100) < criticoBase + actor.getBonificaciones().critico() + habilidad.criticoAdicional();
-                    int calculado = CalculoCombate.danio(actor, objetivo, habilidad, critico, reduccionMinima);
+                    critico = azar.nextInt(100) < criticoBase + bonos.critico() + habilidad.criticoAdicional();
+                    int calculado = CalculoCombate.danio(actor, objetivo, habilidad, critico, reduccionMinima, bonos, escalaDanio);
                     danio = infligirDanio(objetivo, reducirPrimerGolpeDirecto(objetivo, calculado));
                 }
             }

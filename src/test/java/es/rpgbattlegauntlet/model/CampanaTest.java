@@ -127,7 +127,7 @@ class CampanaTest {
         reponer(partida, "pocion_verde", ronda >= 8 ? 2 : 1, sanador);
         if (ronda >= 6 && partida.getOro() >= 180) {
             comprar(partida, "guantes_reforzados", guerrero);
-            comprar(partida, "botas", arquero);
+            comprar(partida, "botas_reforzadas", arquero);
         }
     }
 

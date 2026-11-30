@@ -44,7 +44,7 @@ public final class GeneradorBotin {
             Map.entry(CHAMAN, new Tabla(50, List.of(new Entrada("baston_chaman", 30),
                     new Entrada("tunica_chaman", 30), new Entrada("pergamino_proyectil", 40)))),
             Map.entry(OGRO, new Tabla(65, List.of(new Entrada("garrote", 50), new Entrada("pesada", 30),
-                    new Entrada("botas", 10, false), new Entrada("botas_pesadas", 10, false)))),
+                    new Entrada("botas_reforzadas", 10, false), new Entrada("botas_pesadas", 10, false)))),
             Map.entry(CABALLERO_OSCURO, new Tabla(75, List.of(new Entrada("espada_maldita", 40), new Entrada("oscura", 35), new Entrada("casco_oscuro", 25)))),
             Map.entry(NIGROMANTE, new Tabla(60, List.of(new Entrada("vara_osario", 35, false),
                     new Entrada("capucha_funeraria", 25), new Entrada("daga_ritual", 10, false), new Entrada("pocion_revitalizacion", 30)))),

@@ -23,7 +23,8 @@ public enum EstadoTemporal {
     GUARDIA_OSCURA_ACTIVA(55, 0, 0),
     CONTRAATAQUE_LISTO(0, 0, 0),
     DEFENSA_DEBILITADA(0, 0, 0),
-    PROTECCION_50(50, 0, 0);
+    PROTECCION_50(50, 0, 0),
+    PURIFICADO(0, 0, 0);
 
     private final int reduccionDanio;
     private final int esquivaAdicional;
@@ -65,5 +66,9 @@ public enum EstadoTemporal {
 
     public String eventoDanio() {
         return eventoDanio;
+    }
+
+    public boolean sePuedePurificar() {
+        return this == ENVENENADO || this == QUEMADO || this == ESCARCHA;
     }
 }

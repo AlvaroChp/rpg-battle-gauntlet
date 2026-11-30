@@ -6,7 +6,6 @@ import es.rpgbattlegauntlet.enums.Calidad;
 import es.rpgbattlegauntlet.enums.Categoria;
 import es.rpgbattlegauntlet.enums.TipoEnemigo;
 
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +27,8 @@ final class Tienda {
     private static final Set<String> ARMAS_DRACONICAS = JEFES_DRACONICOS.stream().flatMap(Tienda::armasDeBotin)
             .map(Tienda::claveArma).collect(Collectors.toUnmodifiableSet());
 
-    private final Set<String> pergaminosAgotados = new HashSet<>();
+    private final Map<String, Integer> comprasDePergaminos = new LinkedHashMap<>();
+    private int victorias;
     private final Map<UUID, Objeto> segundaMano = new LinkedHashMap<>();
     private final Map<String, Objeto> armasDesbloqueadas = new LinkedHashMap<>();
 
@@ -40,15 +40,36 @@ final class Tienda {
                 .filter(objeto -> !CatalogoObjetos.esEquipoInicial(objeto.codigo()));
         if (pergaminoDragon) catalogo = Stream.concat(catalogo, Stream.of(CatalogoObjetos.pergaminoDragon(true)));
         return Stream.concat(
-                catalogo.map(objeto -> new Oferta(objeto, objeto.precioCatalogo(),
-                        !modoPruebas && objeto.categoria() == Categoria.PERGAMINOS
-                                ? (pergaminosAgotados.contains(objeto.codigo()) ? 0 : 1) : null)),
+                catalogo.map(objeto -> ofertaDeCatalogo(objeto, modoPruebas)),
                 segundaMano.values().stream()
                         .filter(objeto -> !ARMAS_DE_JEFE.contains(claveArma(objeto)) || armasDesbloqueadas.containsKey(claveArma(objeto)))
                         .filter(objeto -> !reinoDraconico || objeto.efecto() != null
                                 || CatalogoObjetos.esEquipoDraconico(objeto) || esBotinDraconico(objeto))
-                        .map(objeto -> new Oferta(objeto, objeto.precioRecompra(), 1))
+                        .map(objeto -> new Oferta(objeto, objeto.precioRecompra(), 1, null))
         ).toList();
+    }
+
+    private Oferta ofertaDeCatalogo(Objeto objeto, boolean modoPruebas) {
+        String codigo = objeto.codigo();
+        int precio = objeto.precioCatalogo();
+        if (modoPruebas || objeto.categoria() != Categoria.PERGAMINOS || codigo.equals("pergamino_proyectil")) {
+            return new Oferta(objeto, precio, null, null);
+        }
+        Integer compra = comprasDePergaminos.get(codigo);
+        if (compra == null) return new Oferta(objeto, precio, 1, null);
+        int espera = switch (codigo) {
+            case "pergamino_cura", "pergamino_cura_mayor", "pergamino_llamarada", "pergamino_ventisca",
+                    "pergamino_purificacion" -> 2;
+            case "pergamino_cura_grupal", "pergamino_proteccion", "pergamino_tormenta", "pergamino_regresion" -> 3;
+            default -> 0;
+        };
+        if (espera == 0) return new Oferta(objeto, precio, 0, null);
+        int restantes = espera - (victorias - compra);
+        return new Oferta(objeto, precio, restantes > 0 ? 0 : 1, restantes > 0 ? restantes : null);
+    }
+
+    void registrarVictoria() {
+        victorias++;
     }
 
     void desbloquearArmas(TipoEnemigo tipo) {
@@ -89,7 +110,7 @@ final class Tienda {
             return segundaMano.remove(id);
         }
         if (oferta.existencias() != null) {
-            pergaminosAgotados.add(codigo);
+            comprasDePergaminos.put(codigo, victorias);
         }
         return oferta.objeto().nuevaUnidad(false);
     }

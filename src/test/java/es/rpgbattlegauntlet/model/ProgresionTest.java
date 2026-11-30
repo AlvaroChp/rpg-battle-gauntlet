@@ -92,7 +92,7 @@ class ProgresionTest {
         var stats = new EstadisticasBase(100, 100, 30, 15, 30, 15, 10, 5, 5);
         for (var clase : ClaseHeroe.values()) {
             var heroe = new Heroe(clase, stats);
-            for (String codigo : List.of("espada_pesada", "daga", "garrote")) {
+            for (String codigo : List.of("espada_basica", "daga", "garrote")) {
                 assertEquals(clase == GUERRERO || clase == PICARO,
                         CatalogoObjetos.equipo(codigo, NORMAL, false).cumpleRequisitos(heroe));
             }
@@ -185,7 +185,7 @@ class ProgresionTest {
     void robarFallaEnElLimiteYPermiteReintentarSinDuplicarElObjeto() {
         var picaro = CatalogoHeroes.crearHeroe(PICARO);
         var goblin = CatalogoEnemigos.crear(GOBLIN);
-        var combate = new Combate(List.of(picaro), List.of(goblin), azar(70, 99, 99, 69, 0, 35));
+        var combate = new Combate(List.of(picaro), List.of(goblin), azar(60, 99, 99, 59, 0, 35));
         assertNull(combate.ejecutar(new AccionCombate(combate.getTurno(), picaro.getId(), "robar", goblin.getId())));
         assertTrue(combate.puedeSerRobado(goblin));
         var robado = combate.ejecutar(new AccionCombate(combate.getTurno(), picaro.getId(), "robar", goblin.getId()));
@@ -217,7 +217,7 @@ class ProgresionTest {
 
     @Test
     void armaRobadaEntraEnInventarioYLaDestrezaSubeLaProbabilidadDeRobo() {
-        var partida = new Partida(azar(69, 0, 70, 99, 99));
+        var partida = new Partida(azar(64, 0, 70, 99, 99));
         partida.seleccionarHeroes(List.of(PICARO, ARQUERO, GUERRERO));
         var combate = partida.iniciarCombate(PRUEBAS);
         var goblin = combate.getEnemigos().getFirst();
@@ -228,8 +228,21 @@ class ProgresionTest {
         partida.actuar(new AccionCombate(combate.getTurno(), partida.getEquipo().get(1).getId(), "ataque_basico", goblin.getId()));
         assertTrue(partida.getBotin().isEmpty());
         partida.invertir(picaro.getId(), DES, 3);
-        assertEquals(28, picaro.getEstadisticasBase().destreza());
-        assertEquals(81, picaro.probabilidadRobo());
+        assertEquals(23, picaro.getEstadisticasBase().destreza());
+        assertEquals(71, picaro.probabilidadRobo());
+    }
+
+    @Test
+    void modoPruebasTieneOroIlimitadoDesdeElCampamentoInicial() {
+        var partida = new Partida(azar());
+        partida.seleccionarHeroes(List.of(GUERRERO, MAGO, ARQUERO));
+        partida.prepararCampamento(PRUEBAS, 1);
+        assertTrue(partida.tieneOroIlimitado());
+
+        int oroInicial = partida.getOro();
+        partida.comprar("espada_pesada", null);
+        assertEquals("espada_pesada", partida.getInventario().getLast().codigo());
+        assertEquals(oroInicial, partida.getOro());
     }
 
     @Test
@@ -263,11 +276,12 @@ class ProgresionTest {
     }
 
     @Test
-    void recompraConservaIdentidadYElCatalogoFijoNoSeRepone() {
+    void recompraConservaIdentidadYElProyectilPuedeComprarseSinLimite() {
         var partida = trasPrimerEncuentro();
         partida.comprar("pergamino_proyectil", null);
         var pergamino = partida.getInventario().getLast();
-        assertThrows(IllegalArgumentException.class, () -> partida.comprar("pergamino_proyectil", null));
+        partida.comprar("pergamino_proyectil", null);
+        assertNotEquals(pergamino.id(), partida.getInventario().getLast().id());
 
         partida.vender(pergamino.id());
         assertEquals(2, partida.getOfertas().stream().filter(oferta -> oferta.objeto().codigo().equals("pergamino_proyectil")).count());
@@ -277,7 +291,31 @@ class ProgresionTest {
         partida.comprar(null, pergamino.id());
         assertSame(pergamino, partida.getInventario().getLast());
         assertThrows(IllegalArgumentException.class, () -> partida.comprar(null, pergamino.id()));
-        assertThrows(IllegalArgumentException.class, () -> partida.comprar("pergamino_proyectil", null));
+        partida.comprar("pergamino_proyectil", null);
+    }
+
+    @Test
+    void laTiendaReponeUnaUnidadTrasLasVictoriasAcordadas() {
+        var tienda = new Tienda();
+        var reposicion = java.util.Map.of("pergamino_purificacion", 2, "pergamino_regresion", 3);
+        reposicion.keySet().forEach(codigo -> tienda.comprar(codigo, null, 1000, false,
+                tienda.ofertas(false, false, false)));
+        tienda.comprar("pergamino_meteorito", null, 1000, false, tienda.ofertas(false, false, false));
+
+        for (int victorias = 0; victorias <= 4; victorias++) {
+            int acumuladas = victorias;
+            var ofertas = tienda.ofertas(false, victorias > 0, false);
+            reposicion.forEach((codigo, plazo) -> {
+                var oferta = ofertas.stream().filter(o -> o.objeto().codigo().equals(codigo)).findFirst().orElseThrow();
+                assertEquals(acumuladas < plazo ? 0 : 1, oferta.existencias());
+                assertEquals(acumuladas < plazo ? plazo - acumuladas : null, oferta.victoriasParaReponer());
+            });
+            var meteorito = ofertas.stream().filter(o -> o.objeto().codigo().equals("pergamino_meteorito"))
+                    .findFirst().orElseThrow();
+            assertEquals(0, meteorito.existencias());
+            assertNull(meteorito.victoriasParaReponer());
+            tienda.registrarVictoria();
+        }
     }
 
     @Test
@@ -346,11 +384,12 @@ class ProgresionTest {
         assertEquals(5, botasAladas.objeto().bonificaciones().velocidad());
         assertEquals(12, botasAladas.objeto().bonificaciones().esquiva());
         var botasReforzadas = ofertas.stream().map(oferta -> oferta.objeto())
-                .filter(objeto -> objeto.codigo().equals("botas")).findFirst().orElseThrow();
+                .filter(objeto -> objeto.codigo().equals("botas_reforzadas")).findFirst().orElseThrow();
         assertEquals(4, botasReforzadas.bonificaciones().defensa());
         assertEquals(4, ofertas.stream().filter(oferta -> oferta.objeto().categoria() == POCIONES).count());
-        assertEquals(10, ofertas.stream().filter(oferta -> oferta.objeto().categoria() == PERGAMINOS).count());
+        assertEquals(12, ofertas.stream().filter(oferta -> oferta.objeto().categoria() == PERGAMINOS).count());
         assertTrue(ofertas.stream().filter(oferta -> oferta.objeto().categoria() == PERGAMINOS)
+                .filter(oferta -> !oferta.objeto().codigo().equals("pergamino_proyectil"))
                 .allMatch(oferta -> Integer.valueOf(1).equals(oferta.existencias())));
     }
 
@@ -391,7 +430,7 @@ class ProgresionTest {
         var dragon = CatalogoEnemigos.crear(DRAGON);
         var picaro = CatalogoHeroes.crearHeroe(PICARO);
         var mago = new Heroe(MAGO, new EstadisticasBase(75, 100, 4, 5, 22, 14, 16, 5, 5));
-        var combate = new Combate(List.of(picaro, mago), List.of(dragon), azar(69));
+        var combate = new Combate(List.of(picaro, mago), List.of(dragon), azar(59));
         var requiem = combate.ejecutar(new AccionCombate(combate.getTurno(), picaro.getId(), "robar", dragon.getId()));
         assertEquals("pergamino_requiem_dragon", requiem.codigo());
         assertEquals(22, requiem.inteligenciaMinima());
