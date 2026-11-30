@@ -6,7 +6,7 @@ const aviso = document.querySelector('#aviso');
 const ruta = '/api/partidas';
 const clave = 'gauntlet-partida';
 const nombres = {
-    GUERRERO: 'Guerrero', MAGO: 'Mago', ARQUERO: 'Arquera', SANADOR: 'Sanadora', PICARO: 'Pícaro',
+    GUERRERO: 'Guerrero', MAGO: 'Mago', ARQUERO: 'Arquera', SANADOR: 'Sanadora', PICARO: 'Pícaro', FORASTERO: 'Forastero',
     GOBLIN: 'Goblin', GOBLIN_ARQUERO: 'Goblin arquero', ESQUELETO: 'Esqueleto', CHAMAN: 'Chamán', OGRO: 'Ogro',
     CABALLERO_OSCURO: 'Caballero oscuro', DRAGON: 'Azrath',
     NIGROMANTE: 'Nigromante', GOLEM_RUNICO: 'Gólem rúnico', VERDUGO_ESPECTRAL: 'Verdugo espectral',
@@ -31,7 +31,7 @@ const iconos = { GUERRERO: '⚔', MAGO: '✦', ARQUERO: '➶', SANADOR: '✚', P
     DRACONIANO_BALLESTA: '➶' };
 const spritesCombate = {
     GUERRERO: 'heroes/guerrero.png', MAGO: 'heroes/mago.png', ARQUERO: 'heroes/arquero.png', SANADOR: 'heroes/sanador.png?v=dabria',
-    PICARO: 'heroes/picaro.png',
+    PICARO: 'heroes/picaro.png', FORASTERO: 'heroes/forastero_rifle.png',
     GOBLIN: 'enemigos/goblin.png?v=sprite-goblin', GOBLIN_ARQUERO: 'enemigos/goblin_arquero.png', ESQUELETO: 'enemigos/esqueleto.png', CHAMAN: 'enemigos/chaman.png', OGRO: 'enemigos/ogro.png',
     CABALLERO_OSCURO: 'enemigos/caballero_oscuro.png?v=sprite-caballero-oscuro', DRAGON: 'enemigos/dragon_rojo.png',
     NIGROMANTE: 'enemigos/nigromante.png', GOLEM_RUNICO: 'enemigos/golem_runico.png',
@@ -47,6 +47,9 @@ const jefesConPausaDeDerrota = new Set([
 
 function spriteCombatiente(combatiente) {
     const arma = combatiente.equipo?.ARMAS;
+    if (combatiente.tipo === 'FORASTERO' && arma?.familiaArma === 'SABLE') {
+        return 'heroes/forastero_sable.png';
+    }
     if (combatiente.tipo === 'GUERRERO' && arma?.familiaArma === 'ESPADA' && arma.dosManos) {
         return 'heroes/guerrero_espadon.png';
     }
@@ -126,6 +129,16 @@ const biografias = {
 
             'Las leyendas acerca de las riquezas de la antigua corona de Uralia despertaron su interés. Según los rumores, buena parte del tesoro real permanece intacto entre las ruinas del reino. Atraído por la posibilidad de amasar una fortuna que le permita vivir sin depender de nadie, Lykos ha emprendido el viaje hacia aquellas tierras. Enfrentarse a un dragón, desde luego, no formaba parte de sus planes.'
         ]
+    },
+    FORASTERO: {
+        titulo: 'Gabriel - Forastero',
+        parrafos: [
+            'Gabriel pertenece a las fuerzas especiales de Sylen y es uno de los pocos agentes de Mirandaris que han atravesado el portal hacia Aetherion. Tras perder a los integrantes de su expedición, se ha visto obligado a sobrevivir en un mundo cuyas leyes apenas comprende.',
+
+            'Incapaz de canalizar la magia de manera natural, recurre a la avanzada tecnología de su tierra natal para enfrentarse a los peligros de este mundo desconocido. Equipado con su uniforme de combate Sylen, el sable energético Stryx y el rifle Nova LX, su entrenamiento militar y su capacidad de adaptación le han permitido sobrevivir allí donde otros habrían perecido.',
+
+            'Los informes de Mirandaris apenas mencionaban las ruinas de Uralia. Sin embargo, al conocer la existencia de Azrath, una criatura procedente de otro mundo, Gabriel decidió emprender un viaje hacia el reino devastado. Quizá el secreto de su invocación encierre la clave para regresar a casa.'
+        ]
     }
 };
 const atributosBase = { fuerza: 'FUE', defensa: 'DEF', inteligencia: 'INT', resistencia: 'RES',
@@ -134,7 +147,7 @@ const atributos = { ...atributosBase, critico: 'Crítico', esquiva: 'Esquiva', p
 const ranurasEquipo = { ARMAS: 'Arma', DAGA_SECUNDARIA: 'Daga secundaria', ESCUDO: 'Escudo', CABEZA: 'Cabeza',
     ARMADURAS: 'Torso', GUANTES: 'Guantes', BOTAS: 'Botas' };
 const familiasArma = { ESPADA: 'Espada', DAGA: 'Daga', GARROTE: 'Garrote', HACHA: 'Hacha',
-    VARA: 'Vara', ARCO: 'Arco', BALLESTA: 'Ballesta' };
+    VARA: 'Vara', ARCO: 'Arco', BALLESTA: 'Ballesta', RIFLE: 'Rifle', SABLE: 'Sable' };
 const clasesConEscudo = ['GUERRERO', 'PICARO'];
 const categorias = ['ARMAS', 'ARMADURAS', 'POCIONES', 'PERGAMINOS'];
 const paneles = { recompensas: 'Recompensas', estado: 'Grupo', inventario: 'Inventario', equipo: 'Equipamiento', tienda: 'Tienda', nivel: 'Nivel' };
@@ -199,9 +212,11 @@ const armasNaturales = {
 let seleccion = [];
 let dificultadElegida = 'FACIL';
 let rondaInicial = 1;
+let eligiendoDificultad = false;
 let panel = 'recompensas';
 let categoria = 'ARMAS';
-let categoriaInventario = 'ARMAS';
+const categoriasInventario = { inventario: 'TODOS', equipo: 'TODOS' };
+let todosLosHeroes = true;
 let heroeElegido;
 let accionElegida;
 let objetosAbiertos = false;
@@ -241,6 +256,11 @@ async function api(url, datos) {
 }
 
 function actualizar(nueva) {
+    if (nueva.id !== partida?.id) {
+        todosLosHeroes = true;
+        categoriasInventario.inventario = 'TODOS';
+        categoriasInventario.equipo = 'TODOS';
+    }
     if (nueva.id !== partida?.id || nueva.ronda !== partida?.ronda || nueva.estado !== partida?.estado) {
         heroesQueSubieron = [];
     }
@@ -275,11 +295,13 @@ async function operar(operacion, datos = {}, control) {
             actualizarMenuAcciones(control.dataset.objeto ? 'objetos-combate' : 'elegir-accion',
                 control.dataset.objeto ? '' : control.dataset.habilidad);
         }
-        const nueva = operacion === 'crear'
-            ? await api(ruta, {})
+        const nueva = operacion === 'crear' || operacion === 'devorador-de-reyes'
+            ? await api(operacion === 'crear' ? ruta : `${ruta}/devorador-de-reyes`, {})
             : await api(`${ruta}/${partida.id}/${operacion}`, { version: partida.version, ...datos });
-        let eventos = nueva.id === partida?.id ? nueva.historial.slice(partida.historial.length) : [];
-        if (eventos.length && (partida.ronda !== nueva.ronda || partida.estado === 'CAMPAMENTO_INICIAL')) {
+        const mismaPartida = nueva.id === partida?.id;
+        let eventos = mismaPartida ? nueva.historial.slice(partida.historial.length)
+            : nueva.devoradorDeReyes ? nueva.historial : [];
+        if (eventos.length && (!mismaPartida || partida.ronda !== nueva.ronda || partida.estado === 'CAMPAMENTO_INICIAL')) {
             const anteriores = eventos.filter(evento => evento.turno < nueva.primerTurnoCombate);
             if (anteriores.length) await reproducirAcciones(anteriores, nueva);
             eventos = eventos.filter(evento => evento.turno >= nueva.primerTurnoCombate);
@@ -404,7 +426,7 @@ async function reproducirAcciones(eventos, nueva) {
     const turnoActual = juego.querySelector('.turno-actual');
     const siguientes = juego.querySelector('.turnos-siguientes');
     const heroes = new Set(nueva.heroes.map(heroe => heroe.id));
-    const introduccion = dialogoDeApertura(nueva, heroes);
+    const introduccion = dialogoDeApertura(nueva);
     const turnos = new Map();
     for (const evento of eventos) {
         if (!turnos.has(evento.turno) && evento.habilidad !== 'golpe_interceptado' && !esDialogo(evento)) {
@@ -445,7 +467,7 @@ async function reproducirAcciones(eventos, nueva) {
         const combatiente = combatientes.get(id);
         if (!combatiente || !estados) return;
         combatiente.estados = estados;
-        mostrarEstados(figuras.get(id), estados);
+        mostrarEstados(figuras.get(id), combatiente.pv > 0 ? estados : {});
     };
     const aplicarAjuste = (ajuste, sentido) => {
         aplicarPc(ajuste.combatiente, ajuste.cambioPc * sentido);
@@ -459,7 +481,10 @@ async function reproducirAcciones(eventos, nueva) {
             const estabaVivo = combatiente.pv > 0;
             combatiente.pv += diferencia * sentido;
             actualizarBarraRecurso(combatiente, figuras.get(id), 'PV');
-            if (estabaVivo !== (combatiente.pv > 0)) afectados.add(combatiente);
+            if (estabaVivo !== (combatiente.pv > 0)) {
+                afectados.add(combatiente);
+                mostrarEstados(figuras.get(id), combatiente.pv > 0 ? combatiente.estados : {});
+            }
         }
         aplicarPc(evento.objetivo, (evento.magiaRecuperada ?? 0) * sentido);
         aplicarEstados(evento.objetivo, sentido > 0 ? evento.cambioEstados?.despues : evento.cambioEstados?.antes);
@@ -662,6 +687,7 @@ async function animarFiguras(figuras, clase) {
 function volverAlInicio() {
     partida = null;
     seleccion = [];
+    eligiendoDificultad = false;
     localStorage.removeItem(clave);
     mostrar();
 }
@@ -675,19 +701,28 @@ function mostrar() {
     observarNombresCombate.disconnect();
     observarTextosAtaque.disconnect();
     resumen.innerHTML = partida ? `
-        ${partida.ronda ? `<span>${dificultades[partida.dificultad] ?? dificultades.FACIL}</span><span>Ronda ${partida.ronda} de ${partida.totalRondas}</span><span>${partida.oroIlimitado ? '∞' : partida.oro} MO</span>` : ''}
-        ${boton('Reiniciar', 'reiniciar')}` : '';
+        ${partida.devoradorDeReyes ? `<span>Devorador de Reyes</span><span>Asedio ${partida.ronda}</span>`
+            : partida.ronda ? `<span>${dificultades[partida.dificultad] ?? dificultades.FACIL}</span><span>Ronda ${partida.ronda} de ${partida.totalRondas}</span><span>${partida.oroIlimitado ? '∞' : partida.oro} MO</span>` : ''}
+        ${boton('Reiniciar', 'reiniciar')}
+        ${partida.devoradorDeReyes || partida.estado === 'SELECCION_PERSONAJES' ? boton('Portada', 'portada') : ''}` : '';
     if (paginaMiscelanea === 'conceptos') {
         mostrarConceptos();
     } else if (paginaMiscelanea === 'bestiario') {
         mostrarBestiario();
     } else if (!partida) {
         juego.innerHTML = `<section class="inicio">
-            <div class="insignia" aria-hidden="true">⚔</div>
-            <h1>AETHERION</h1>
+            <h1 class="titulo-portada">AETHERION</h1>
             <p class="subtitulo-portada">Las cenizas de Uralia</p>
             <p><em>Donde un reino cayó, cinco héroes desafiarán al destino.</em></p>
-            ${boton('Nueva partida', 'crear', '', 'class="principal"')}
+            <div class="fila">
+                ${boton('Nueva partida', 'elegir-dificultad', '', `class="principal" aria-expanded="${eligiendoDificultad}"`)}
+                ${boton('Devorador de Reyes', 'devorador-de-reyes')}
+            </div>
+            ${eligiendoDificultad ? `<div class="fila">
+                <label>Dificultad <select id="dificultad">${Object.entries(dificultades).map(([codigo, etiqueta]) =>
+                    `<option value="${codigo}" ${codigo === dificultadElegida ? 'selected' : ''}>${etiqueta}</option>`).join('')}</select></label>
+                ${boton('Elegir héroes', 'crear')}
+            </div>` : ''}
             <details class="detalle-seleccion historia-portada">
                 <summary><span>Leer la historia</span><span>Ocultar la historia</span></summary>
                 <p>Hace más de un siglo, el rey de Uralia, cegado por su ambición, consagró incontables riquezas y esfuerzos a la búsqueda de un antiguo pergamino. Según rezaba la leyenda, sus arcanas inscripciones permitían invocar a una criatura de poder inconmensurable. Quien lograra someterla a su voluntad tendría el mundo entero a sus pies.</p>
@@ -704,6 +739,8 @@ function mostrar() {
         mostrarSeleccion();
     } else if (partida.estado === 'COMBATE') {
         mostrarCombate();
+    } else if (partida.devoradorDeReyes) {
+        mostrarFinAsedio();
     } else if (partida.estado === 'ENTRE_COMBATES' || partida.estado === 'CAMPAMENTO_INICIAL') {
         mostrarCampamento();
     } else {
@@ -720,6 +757,20 @@ function mostrar() {
     }
 }
 
+function mostrarFinAsedio() {
+    const azrathVive = partida.estado === 'ENTRE_COMBATES';
+    const superados = partida.ronda - (azrathVive ? 0 : 1);
+    const recompensa = partida.recompensa;
+    juego.innerHTML = `<section class="inicio">
+        <h1>${azrathVive ? 'Azrath resiste' : 'Azrath ha caído'}</h1>
+        <p>Asedios superados: <strong>${superados}</strong></p>
+        ${azrathVive ? `<p>El grupo gana ${recompensa.experiencia} EXP por héroe y ${recompensa.oro} MO. Volverá con los mismos héroes, recuperados y con las mejoras que pueda pagar.</p>
+        <p>${partida.heroes.map(heroe => `${escapar(nombre(heroe.tipo))} · nivel ${heroe.nivel}`).join(' / ')}</p>
+        ${boton('Siguiente asedio', 'avanzar', '', 'class="principal"')}`
+        : boton('Volver a jugar', 'reiniciar', '', 'class="principal"')}
+    </section>${historial()}`;
+}
+
 function nombresDelEncuentro(tipos) {
     const cantidades = new Map();
     for (const tipo of tipos) cantidades.set(tipo, (cantidades.get(tipo) ?? 0) + 1);
@@ -728,12 +779,21 @@ function nombresDelEncuentro(tipos) {
 
 function mostrarSeleccion() {
     const detallesAbiertos = new Set([...juego.querySelectorAll('.detalle-seleccion[open]')].map(detalle => detalle.dataset.detalle));
-    const disponibles = partida.dificultadesDisponibles ?? (partida.dificultad ? ['FACIL', 'DIFICIL', 'EXPERTO'] : ['FACIL']);
-    const modos = Object.keys(dificultades).filter(codigo => disponibles.includes(codigo));
     const combates = partida.combatesDePruebas ?? Array.from({length: 20}, (_, i) =>
         ({ ronda: i + 1, enemigos: [], refuerzos: [] }));
-    juego.innerHTML = `<h1>Elige a tus héroes</h1><p class="ayuda">${seleccion.length} de 3 clases seleccionadas</p>
-        <div class="rejilla seleccion-heroes">${perfiles.map(({clase, base, equipoInicial, regaloInicial}) => {
+    juego.innerHTML = `<h1>Elige a tus héroes</h1>
+        <div class="fila">
+            ${boton('Iniciar la aventura', 'iniciar', '', `class="principal" ${seleccion.length === 3 ? '' : 'disabled'}`)}
+            ${dificultadElegida === 'PRUEBAS' ? `<label class="selector-combate-pruebas">Combate inicial <select id="ronda-inicial">${combates
+                .map(({ ronda, enemigos, refuerzos }) => {
+                    const rivales = nombresDelEncuentro(enemigos);
+                    const llegada = refuerzos.length ? ` + ${nombresDelEncuentro(refuerzos)}` : '';
+                    return `<option value="${ronda}" ${ronda === rondaInicial ? 'selected' : ''}>Combate ${ronda}${rivales ? ` · ${escapar(rivales + llegada)}` : ''}</option>`;
+                }).join('')}</select></label>` : ''}
+        </div>
+        <p class="ayuda">${seleccion.length} de 3 clases seleccionadas</p>
+        <div class="rejilla seleccion-heroes">${perfiles.filter(perfil => !perfil.soloPruebas || dificultadElegida === 'PRUEBAS')
+            .map(({clase, base, equipoInicial, regaloInicial}) => {
             const { titulo, parrafos } = biografias[clase];
             const equipoAgrupado = new Map();
             for (const objeto of equipoInicial ?? []) {
@@ -741,7 +801,7 @@ function mostrarSeleccion() {
                 equipoAgrupado.set(objeto.codigo, {objeto, cantidad: (entrada?.cantidad ?? 0) + 1});
             }
             const detalleEquipo = `equipo-${clase}`;
-            return `<article class="tarjeta ficha-seleccion">
+            return `<article class="tarjeta ficha-seleccion" data-tipo="${clase}">
                 <div class="retrato-seleccion"><img src="imagenes/${spritesCombate[clase]}" alt=""></div>
                 <h2>${escapar(titulo)}</h2>
                 <small>${base.pvMaximos} PV · ${base.pmMaximos} PC · Esquiva ${base.esquiva} · Crítico ${base.destreza ?? base.critico}</small>
@@ -754,7 +814,7 @@ function mostrarSeleccion() {
                     </li>`).join('')}
                         ${regaloInicial ? `<li class="cabecera-objeto">
                             ${iconoObjeto(regaloInicial)}
-                            <small>Aporta · ${regaloInicial.categoria === 'PERGAMINOS' ? 'Pergamino de ' : ''}${escapar(nombreObjeto(regaloInicial))}</small>
+                            <small>${regaloInicial.ranura ? 'Arma de reserva' : 'Aporta'} · ${regaloInicial.categoria === 'PERGAMINOS' ? 'Pergamino de ' : ''}${escapar(nombreObjeto(regaloInicial))}</small>
                         </li>` : ''}
                     </ul>
                 </details>` : ''}
@@ -772,16 +832,7 @@ function mostrarSeleccion() {
                     ${boton('Bestiario', 'bestiario')}
                 </div>
             </article>
-        </div>
-        <div class="fila"><label>Dificultad <select id="dificultad">${modos.map(codigo =>
-            `<option value="${codigo}" ${codigo === dificultadElegida ? 'selected' : ''}>${dificultades[codigo]}</option>`).join('')}</select></label>
-            ${dificultadElegida === 'PRUEBAS' ? `<label class="selector-combate-pruebas">Combate inicial <select id="ronda-inicial">${combates
-                .map(({ ronda, enemigos, refuerzos }) => {
-                    const rivales = nombresDelEncuentro(enemigos);
-                    const llegada = refuerzos.length ? ` + ${nombresDelEncuentro(refuerzos)} (refuerzos)` : '';
-                    return `<option value="${ronda}" ${ronda === rondaInicial ? 'selected' : ''}>Combate ${ronda}${rivales ? ` · ${escapar(rivales + llegada)}` : ''}</option>`;
-                }).join('')}</select></label>` : ''}
-            ${boton('Ir al campamento', 'iniciar', '', `class="principal" ${seleccion.length === 3 ? '' : 'disabled'}`)}</div>`;
+        </div>`;
 }
 
 function listaHabilidadesEnemigo(habilidades) {
@@ -872,7 +923,7 @@ function luchador(datos, enCampamento = false) {
     const imagen = sprite
         ? `<img class="sprite-combate" src="imagenes/${sprite}" alt="">`
         : `<span class="icono" aria-hidden="true">${iconos[datos.tipo]}</span>`;
-    const estados = etiquetasEstados(datos.estados);
+    const estados = datos.pv > 0 ? etiquetasEstados(datos.estados) : '';
     const indicador = indicarTurno ? '<span class="indicador-turno" aria-hidden="true"></span>' : '';
     return `<article class="luchador ${enCampamento ? 'tarjeta ficha-grupo' : ''} ${datos.pv === 0 ? 'caido' : ''}" data-tipo="${datos.tipo}" data-combatiente="${datos.id}">
         <div class="figura-combate">
@@ -898,6 +949,9 @@ function luchador(datos, enCampamento = false) {
 }
 
 const iconosPorObjeto = {
+    rifle_luz: 'armas/rifle_luz.png',
+    sable_luz: 'armas/sable_luz.png',
+    mono_combate: 'armaduras/mono_combate.png',
     aguijon_riscos: 'armas/daga_veneno.png',
     cetro_invierno: 'armas/cetro_invierno.png',
     cimitarra_draconica: 'armas/cimitarra.png',
@@ -967,7 +1021,9 @@ const iconosPorFamilia = {
     ARCO: 'armas/arco.png',
     BALLESTA: 'armas/ballesta.png',
     GARROTE: 'armas/garrote.png',
-    VARA: 'armas/vara_mago.png'
+    VARA: 'armas/vara_mago.png',
+    RIFLE: iconosPorObjeto.rifle_luz,
+    SABLE: iconosPorObjeto.sable_luz
 };
 
 const iconosPorCategoria = {
@@ -1127,6 +1183,8 @@ function puedeRecibirPocion(heroe, efecto) {
 }
 
 function menuAcciones(actor) {
+    const aliados = partida.devoradorDeReyes ? partida.enemigos : partida.heroes;
+    const rivales = partida.devoradorDeReyes ? partida.heroes : partida.enemigos;
     const armaEquipada = actor.equipo?.ARMAS;
     const escudoEquipado = actor.equipo?.ESCUDO;
     const especial = actor.equipo?.DAGA_SECUNDARIA ? 'especial_dagas_dobles' : armaEquipada?.habilidad?.id;
@@ -1151,8 +1209,8 @@ function menuAcciones(actor) {
         : accion.objeto?.efecto.tipo === 'ANIQUILAR_DRAGON' ? dragonesVivos
         : accion.objeto?.efecto.tipo === 'POCION' ? partida.heroes.filter(heroe => puedeRecibirPocion(heroe, accion.objeto.efecto))
         : accion.objetivo === 'ALIADO_CAIDO' ? aliadosCaidos
-        : accion.objetivo === 'ENEMIGO' ? partida.enemigos.filter(enemigo => enemigo.pv > 0)
-        : accion.objetivo === 'ALIADO' ? partida.heroes.filter(heroe => heroe.pv > 0) : [];
+        : accion.objetivo === 'ENEMIGO' ? rivales.filter(enemigo => enemigo.pv > 0)
+        : accion.objetivo === 'ALIADO' ? aliados.filter(heroe => heroe.pv > 0) : [];
     const botonAccion = accion => {
         const basico = accion.id === 'ataque_basico';
         const icono = basico || accion.id === especial ? iconoAtaque(armaEquipada, basico)
@@ -1184,29 +1242,31 @@ function menuAcciones(actor) {
     return `<div class="columna-acciones">${basicas.map(botonAccion).join('')}</div>
         <div class="columna-acciones">${propias.map(botonAccion).join('')}</div>
         <div class="columna-acciones">${arma.map(botonAccion).join('')}
-            <div class="opcion-combate">
+            ${partida.devoradorDeReyes ? '' : `<div class="opcion-combate">
                 ${boton('Objetos', 'objetos-combate', '', `aria-expanded="${objetosAbiertos}"`)}
                 ${objetosAbiertos ? `<div class="columna-acciones objetos-combate" role="group" aria-label="Objetos disponibles">
                     ${objetos.map(botonAccion).join('') || '<small>No tienes objetos utilizables.</small>'}</div>` : ''}
-            </div>
+            </div>`}
         </div>`;
 }
 
-function dialogoDeApertura(estado, heroes = new Set(estado.heroes.map(heroe => heroe.id))) {
+function dialogoDeApertura(estado) {
     const indice = estado.historial.findLastIndex(evento =>
         evento.turno >= estado.primerTurnoCombate && evento.habilidad === 'dialogo_inicio');
     if (indice < 0) return null;
     const cierre = estado.historial.slice(indice + 1).find(evento =>
         !esDialogo(evento) && !['veneno', 'quemadura', 'llegan_draconianos', 'golpe_interceptado',
             'furia_interrumpida'].includes(evento.habilidad));
-    const enemigoPrimero = !!cierre && !heroes.has(cierre.actor);
+    const controlados = estado.devoradorDeReyes ? estado.enemigos : estado.heroes;
+    const enemigoPrimero = !!cierre && !controlados.some(combatiente => combatiente.id === cierre.actor);
     return { dialogo: estado.historial[indice], cierre, enemigoPrimero };
 }
 
 function mostrarCombate() {
     observarNombresCombate.disconnect();
     observarTextosAtaque.disconnect();
-    const actor = partida.heroes.find(heroe => heroe.id === partida.orden[0]);
+    const actor = (partida.devoradorDeReyes ? partida.enemigos : partida.heroes)
+        .find(combatiente => combatiente.id === partida.orden[0]);
     if (!actor) return;
     const ultimoTurno = partida.historial.findLast(evento => !esDialogo(evento))?.turno;
     const eventosUltimoTurno = ultimoTurno >= partida.primerTurnoCombate
@@ -1216,7 +1276,7 @@ function mostrarCombate() {
     const introduccion = dialogoDeApertura(partida);
     const aperturaVisible = introduccion && !introduccion.cierre;
     const textoAviso = aperturaVisible ? textoEvento(introduccion.dialogo) : textoAccion(acciones.at(-1), acciones.at(-2));
-    const escenario = Math.ceil(partida.ronda / 5);
+    const escenario = partida.devoradorDeReyes ? 3 : Math.ceil(partida.ronda / 5);
     const historialAbierto = juego.querySelector('.historial-combate')?.open;
     juego.innerHTML = `<div class="bandos escenario" data-escenario="${escenario}">
             <div class="ultima-accion${aperturaVisible ? ' dialogo-combate' : ''}" role="status" aria-label="Mensaje de combate">${escapar(textoAviso)}</div>
@@ -1227,7 +1287,7 @@ function mostrarCombate() {
             <div class="controles-combate">
                 <div class="turnos-combate">
                     <p class="orden">
-                        <span class="turno-actual" data-bando="heroe">Turno de <strong>${nombre(actor.tipo)}</strong></span>
+                        <span class="turno-actual" data-bando="${partida.devoradorDeReyes ? 'enemigo' : 'heroe'}">Turno de <strong>${nombre(actor.tipo)}</strong></span>
                         <span class="turnos-siguientes">${textoSiguientesTurnos(siguientesTurnos())}</span>
                     </p>
                     ${historial(true, historialAbierto)}
@@ -1248,7 +1308,8 @@ function mostrarCombate() {
 }
 
 function actualizarMenuAcciones(accion, valor) {
-    const actor = partida.heroes.find(heroe => heroe.id === partida.orden[0]);
+    const actor = (partida.devoradorDeReyes ? partida.enemigos : partida.heroes)
+        .find(combatiente => combatiente.id === partida.orden[0]);
     const menu = juego.querySelector('.menu-acciones');
     const desplazamientoObjetos = menu.querySelector('.objetos-combate')?.scrollTop ?? 0;
     observarTextosAtaque.disconnect();
@@ -1287,6 +1348,7 @@ function describirEfectosDeEquipo(objeto) {
         objeto.bonoDanioContraDragones > 0 && `Azote de dragones (pasiva) · +${objeto.bonoDanioContraDragones} % de daño directo contra dragones mientras el arma esté equipada, incluidos los pergaminos ofensivos.`,
         objeto.bonoRobo && `+${objeto.bonoRobo} puntos porcentuales de probabilidad de robo.`,
         objeto.resistenciaFuego && `−${objeto.resistenciaFuego} % de daño de fuego recibido.`,
+        objeto.resistenciaEstados && `−${objeto.resistenciaEstados} % de probabilidad de sufrir estados alterados causados por enemigos.`,
         objeto.inmuneEscarcha && 'Inmunidad a Escarcha.',
         objeto.ranura === 'ESCUDO' && 'Requiere un arma de una mano. Con escudo, Defenderse reduce el daño físico un 65 % e Interceptar reduce el daño del golpe un 65 %.',
         objeto.codigo === 'escudo_magico' && 'Defenderse reduce también el daño mágico un 40 %.'
@@ -1312,6 +1374,7 @@ function articulo(objeto, controles, detalle = '', cantidad = 1, { desplegable =
         ${objeto.ranura ? `<small>${escapar(clases)}</small>` : ''}
         ${calidad ? `<small>Calidad: ${escapar(nombre(calidad))}</small>` : ''}
         ${tipoEquipo ? `<small>${tipoEquipo}${objeto.dosManos && objeto.familiaArma !== 'VARA' ? ' · Dos manos' : ''}</small>` : ''}
+        ${objeto.fijo ? '<small>Equipamiento fijo</small>' : ''}
         ${descripcion ? `<small>${descripcion}</small>` : ''}
         ${requisitos ? `<small>Requisitos · ${requisitos}</small>` : ''}
         ${describirEfectosDeEquipo(objeto).map(efecto => `<small>${escapar(efecto)}</small>`).join('')}
@@ -1342,12 +1405,17 @@ function comparacion(objeto, heroe) {
 
 function mostrarCampamento() {
     const inicial = partida.estado === 'CAMPAMENTO_INICIAL';
+    const permiteTodos = panel === 'inventario' || panel === 'equipo';
+    const vistaDeGrupo = permiteTodos && todosLosHeroes;
     const heroe = partida.heroes.find(jugador => jugador.id === heroeElegido) ?? partida.heroes[0];
     heroeElegido = heroe.id;
-    const selector = `<div class="fila"><label>Héroe <select id="heroe">${partida.heroes.map(jugador =>
-        `<option value="${jugador.id}" ${jugador.id === heroe.id ? 'selected' : ''}>${nombre(jugador.tipo)}${panel === 'nivel' && jugador.puntos ? ` · ${etiquetaPuntos(jugador.puntos)}` : ''}</option>`).join('')}</select></label></div>`;
+    const selector = `<div class="fila"><label>Héroe <select id="heroe">
+        ${permiteTodos ? `<option value="TODOS"${vistaDeGrupo ? ' selected' : ''}>Todos</option>` : ''}
+        ${partida.heroes.map(jugador =>
+        `<option value="${jugador.id}" ${!vistaDeGrupo && jugador.id === heroe.id ? 'selected' : ''}>${nombre(jugador.tipo)}${panel === 'nivel' && jugador.puntos ? ` · ${etiquetaPuntos(jugador.puntos)}` : ''}</option>`).join('')}</select></label></div>`;
     const puntosPendientes = partida.heroes.reduce((total, jugador) => total + jugador.puntos, 0);
     const equipoCompatible = objeto => {
+        if (heroe.tipo === 'FORASTERO' && !objeto.clasesCompatibles?.includes('FORASTERO')) return false;
         if (objeto.clasesCompatibles?.length && !objeto.clasesCompatibles.includes(heroe.tipo)) return false;
         const arma = heroe.equipo.ARMAS;
         if (objeto.ranura === 'ESCUDO' && (!arma || arma.dosManos)) return false;
@@ -1355,8 +1423,8 @@ function mostrarCampamento() {
             || heroe.base.fuerza >= objeto.fuerzaMinima && heroe.base.inteligencia >= objeto.inteligenciaMinima;
     };
     const mostrarObjeto = objeto => !objeto.ranura || equipoCompatible(objeto);
-    const pestanasCategorias = (activa, enTienda = false) => `<div class="pestanas">${categorias.map(apartado =>
-        boton(nombre(apartado), 'categoria', apartado, `aria-pressed="${activa === apartado}"`)).join('')}
+    const pestanasCategorias = (activa, enTienda = false) => `<div class="pestanas">${(enTienda ? categorias : ['TODOS', ...categorias]).map(apartado =>
+        boton(apartado === 'TODOS' ? 'Todos' : nombre(apartado), 'categoria', apartado, `aria-pressed="${activa === apartado}"`)).join('')}
         ${enTienda ? boton('Vender', 'categoria', 'VENDER', `aria-pressed="${activa === 'VENDER'}"`) : ''}</div>`;
     const controlesEquipar = objeto => {
         const puedeSerSecundaria = heroe.tipo === 'PICARO' && objeto.familiaArma === 'DAGA'
@@ -1368,6 +1436,29 @@ function mostrarCampamento() {
             + (heroe.equipo.DAGA_SECUNDARIA && (objeto.ranura === 'ESCUDO' || objeto.ranura === 'ARMAS' && objeto.familiaArma !== 'DAGA')
                 ? '<small>La daga secundaria volverá al inventario.</small>' : '');
         return { botones, avisos };
+    };
+    const listadoInventario = activa => {
+        const objetos = partida.inventario.filter(objeto => activa === 'TODOS' || objeto.categoria === activa);
+        return `${pestanasCategorias(activa)}<div class="rejilla">${agruparConsumibles(objetos).map(({ objeto, cantidad }) => {
+            if (vistaDeGrupo) return articulo(objeto, '', '', cantidad);
+            let control = '';
+            let detalle = '';
+            if (objeto.ranura) {
+                if (equipoCompatible(objeto)) {
+                    const { botones, avisos } = controlesEquipar(objeto);
+                    control = botones + avisos;
+                    detalle = comparacion(objeto, heroe);
+                } else {
+                    detalle = '<small>Este héroe no puede equiparlo.</small>';
+                }
+            } else if (objeto.categoria === 'POCIONES') {
+                const revitaliza = objeto.efecto.tipo === 'REVITALIZACION';
+                const objetivoValido = puedeRecibirPocion(heroe, objeto.efecto);
+                control = boton(revitaliza ? 'Revivir a este héroe' : 'Usar en este héroe', 'pocion', objeto.id,
+                    objetivoValido ? '' : 'disabled');
+            }
+            return articulo(objeto, control, detalle, cantidad);
+        }).join('') || '<p class="ayuda">No hay objetos de esta categoría en el inventario.</p>'}</div>`;
     };
     let contenido;
     if (panel === 'recompensas') {
@@ -1395,46 +1486,32 @@ function mostrarCampamento() {
     } else if (panel === 'estado') {
         contenido = `<div class="rejilla estado-equipo">${partida.heroes.map(heroe => luchador(heroe, true)).join('')}</div>`;
     } else if (panel === 'inventario') {
-        const objetos = partida.inventario.filter(objeto => objeto.categoria === categoriaInventario && mostrarObjeto(objeto));
-        contenido = `${pestanasCategorias(categoriaInventario)}<div class="rejilla">${agruparConsumibles(objetos).map(({ objeto, cantidad }) => {
-            let control = '';
-            if (objeto.ranura) {
-                const { botones, avisos } = controlesEquipar(objeto);
-                control = botones + avisos;
-            } else if (objeto.categoria === 'POCIONES') {
-                const revitaliza = objeto.efecto.tipo === 'REVITALIZACION';
-                const objetivoValido = puedeRecibirPocion(heroe, objeto.efecto);
-                control = boton(revitaliza ? 'Revivir a este héroe' : 'Usar en este héroe', 'pocion', objeto.id,
-                    objetivoValido ? '' : 'disabled');
-            }
-            return articulo(objeto, control, comparacion(objeto, heroe), cantidad);
-        }).join('') || '<p class="ayuda">No hay objetos de esta categoría para este héroe.</p>'}</div>`;
+        contenido = listadoInventario(categoriasInventario.inventario);
+    } else if (panel === 'equipo' && vistaDeGrupo) {
+        contenido = listadoInventario(categoriasInventario.equipo);
     } else if (panel === 'equipo') {
-        const disponibles = partida.inventario.filter(objeto => objeto.ranura && equipoCompatible(objeto));
-        const posiciones = ['CABEZA', 'ARMAS', 'ARMADURAS', 'GUANTES', 'ESCUDO', 'BOTAS']
+        const posiciones = (heroe.tipo === 'FORASTERO' ? ['ARMAS', 'ARMADURAS']
+            : ['CABEZA', 'ARMAS', 'ARMADURAS', 'GUANTES', 'ESCUDO', 'BOTAS'])
             .filter(ranura => ranura !== 'ESCUDO' || clasesConEscudo.includes(heroe.tipo));
         contenido = `<div class="rejilla-equipamiento">${posiciones.map(ranura => {
             const izquierda = ranura === 'ESCUDO' && heroe.tipo === 'PICARO';
             const equipada = izquierda && heroe.equipo.DAGA_SECUNDARIA ? 'DAGA_SECUNDARIA' : ranura;
             return `
             <div class="ranura-equipo" data-ranura="${ranura}">
-                ${heroe.equipo[equipada] ? articulo(heroe.equipo[equipada], ranura === 'ARMAS' ? '' : boton('Desequipar', 'desequipar', equipada),
+                ${heroe.equipo[equipada] ? articulo(heroe.equipo[equipada], ranura === 'ARMAS' || heroe.equipo[equipada].fijo
+                    ? '' : boton('Desequipar', 'desequipar', equipada),
                     izquierda ? '<small>Mano izquierda</small>' : '', 1, { desplegable: true })
                     : `<article class="tarjeta"><h3>${izquierda ? 'Mano izquierda' : ranurasEquipo[ranura]}</h3><small>${ranura !== 'ESCUDO' ? 'Ranura vacía'
                         : heroe.equipo.ARMAS?.dosManos ? 'Ocupada por un arma de dos manos' : 'Ranura vacía'}</small></article>`}
             </div>`;
         }).join('')}</div>
-            <h3 class="fila">Armas y armaduras del inventario</h3>
-            <div class="rejilla">${disponibles.map(objeto => {
-                const { botones, avisos } = controlesEquipar(objeto);
-                return articulo(objeto, botones, comparacion(objeto, heroe) + avisos);
-            }).join('')
-                || '<p class="ayuda">No hay equipo compatible para este héroe en el inventario.</p>'}</div>`;
+            <h3 class="fila">Objetos del inventario</h3>
+            ${listadoInventario(categoriasInventario.equipo)}`;
     } else if (panel === 'tienda') {
         const vendiendo = categoria === 'VENDER';
         const articulos = vendiendo
             ? agruparConsumibles(partida.inventario).map(({ objeto, cantidad }) =>
-                articulo(objeto, boton(`Vender por ${objeto.precioVenta} MO`, 'vender', objeto.id), '', cantidad)).join('')
+                articulo(objeto, objeto.noVendible ? '' : boton(`Vender por ${objeto.precioVenta} MO`, 'vender', objeto.id), '', cantidad)).join('')
             : partida.tienda.filter(({objeto}) => objeto.categoria === categoria && mostrarObjeto(objeto)).map(({objeto, precio, existencias, victoriasParaReponer}) => {
                 const disponible = existencias !== 0 && (partida.oroIlimitado || partida.oro >= precio);
                 const etiqueta = objeto.id ? 'Recomprar' : 'Comprar';
@@ -1456,19 +1533,25 @@ function mostrarCampamento() {
                 .map(([atributo, valor]) => boton(`${atributo === 'PM' ? 'PC' : atributo} ${valor} · +1 punto`, 'atributo', atributo,
                     heroe.puntos ? '' : 'disabled')).join('')}</div>`;
     }
-    if (panel === 'inventario' || panel === 'equipo') {
-        contenido = `<h2>${paneles[panel]}</h2>
+    if (permiteTodos) {
+        const titulo = `<h2>${paneles[panel]}</h2>`;
+        contenido = vistaDeGrupo ? titulo + selector + contenido : `${titulo}
             <div class="campamento-con-ficha">
                 <div class="columna-heroe">${selector}${luchador(heroe, true)}</div>
                 <div class="contenido-heroe">${contenido}</div>
             </div>`;
     }
-    juego.innerHTML = `<div class="pestanas">${Object.entries(paneles)
+    juego.innerHTML = `<div class="pestanas pestanas-campamento">${Object.entries(paneles)
         .filter(([clave]) => (clave !== 'tienda' || partida.tienda.length) && (clave !== 'recompensas' || !inicial))
-        .map(([clave, etiqueta]) =>
-        boton(clave === 'nivel' && puntosPendientes ? `${etiqueta} · ${etiquetaPuntos(puntosPendientes)}` : etiqueta,
-            'panel', clave, `aria-pressed="${panel === clave}"`)).join('')}</div>
-        <section>${contenido}</section><div class="fila">${boton(inicial ? 'Iniciar combate' : 'Siguiente combate', 'avanzar', '', 'class="principal"')}</div>${inicial ? '' : historial()}`;
+        .map(([clave, etiqueta]) => {
+            const puntos = clave === 'nivel' && puntosPendientes;
+            const ayuda = puntos ? escapar(`${etiqueta} · ${etiquetaPuntos(puntos)}`) : '';
+            return boton(puntos ? `${etiqueta} (${puntos})` : etiqueta, 'panel', clave,
+                `aria-pressed="${panel === clave}"${ayuda ? ` title="${ayuda}" aria-label="${ayuda}"` : ''}`);
+        }).join('')}
+        ${inicial ? boton('Iniciar combate', 'avanzar', '', 'class="principal iniciar-combate"') : ''}</div>
+        <section>${contenido}</section>
+        ${inicial ? '' : `<div class="fila">${boton('Siguiente combate', 'avanzar', '', 'class="principal"')}</div>${historial()}`}`;
     for (const ficha of juego.querySelectorAll('.ficha-grupo.caido')) {
         const caido = partida.heroes.find(heroe => heroe.id === ficha.dataset.combatiente);
         void mostrarSpriteCombatiente(caido, ficha.querySelector('.figura-combate'));
@@ -1503,11 +1586,40 @@ document.addEventListener('click', async evento => {
             }, boton.closest('.objetivos-accion') ? boton : undefined);
             break;
         }
-        case 'crear': seleccion = []; dificultadElegida = 'FACIL'; rondaInicial = 1; await operar('crear'); break;
+        case 'elegir-dificultad':
+            eligiendoDificultad = !eligiendoDificultad;
+            mostrar();
+            juego.querySelector(eligiendoDificultad ? '#dificultad' : 'button[data-accion="elegir-dificultad"]')?.focus();
+            break;
+        case 'crear':
+            seleccion = [];
+            rondaInicial = 1;
+            if (await operar('crear')) {
+                eligiendoDificultad = false;
+                localStorage.setItem(`${clave}-dificultad`, dificultadElegida);
+                localStorage.setItem(`${clave}-ronda-inicial`, String(rondaInicial));
+                juego.querySelector('button[data-accion="clase"]')?.focus();
+            }
+            break;
+        case 'devorador-de-reyes': await operar('devorador-de-reyes'); break;
+        case 'portada':
+            if (partida.estado === 'SELECCION_PERSONAJES' || partida.estado === 'DERROTA'
+                || window.confirm('¿Volver a la portada y abandonar este asedio?')) {
+                paginaMiscelanea = null;
+                volverAlInicio();
+                juego.querySelector('button[data-accion="elegir-dificultad"]')?.focus();
+            }
+            break;
         case 'reiniciar':
             paginaMiscelanea = null;
-            if (partida.ronda && !window.confirm('¿Empezar una nueva partida? Se perderá el progreso actual.')) break;
-            if (await operar('reiniciar')) { seleccion = []; dificultadElegida = 'FACIL'; rondaInicial = 1; mostrar(); }
+            if (partida.ronda && !(partida.devoradorDeReyes && partida.estado === 'DERROTA')
+                && !window.confirm('¿Empezar una nueva partida? Se perderá el progreso actual.')) break;
+            if (await operar('reiniciar')) {
+                seleccion = [];
+                rondaInicial = 1;
+                localStorage.setItem(`${clave}-ronda-inicial`, String(rondaInicial));
+                mostrar();
+            }
             break;
         case 'conceptos':
             paginaMiscelanea = 'conceptos';
@@ -1542,19 +1654,23 @@ document.addEventListener('click', async evento => {
             juego.querySelector(`[data-valor="${valor}"]`)?.focus();
             break;
         case 'iniciar':
-            if (await operar('seleccion', { clases: seleccion })) {
+            if (await operar('seleccion', { clases: seleccion, dificultad: dificultadElegida })) {
                 await operar('preparar', { dificultad: dificultadElegida, ronda: dificultadElegida === 'PRUEBAS' ? rondaInicial : 1 });
             }
             break;
         case 'panel':
             panel = valor;
+            if (panel === 'inventario' || panel === 'equipo') {
+                todosLosHeroes = true;
+                categoriasInventario[panel] = 'TODOS';
+            }
             if (panel === 'nivel' && !partida.heroes.find(heroe => heroe.id === heroeElegido)?.puntos) {
                 heroeElegido = partida.heroes.find(heroe => heroe.puntos > 0)?.id ?? heroeElegido;
             }
             mostrar();
             break;
         case 'categoria':
-            if (panel === 'inventario') categoriaInventario = valor;
+            if (panel === 'inventario' || panel === 'equipo') categoriasInventario[panel] = valor;
             else categoria = valor;
             mostrar();
             juego.querySelector('button[data-accion="categoria"][aria-pressed="true"]')?.focus();
@@ -1586,12 +1702,12 @@ juego.addEventListener('change', evento => {
     if (ocupado) return;
     if (evento.target.id === 'dificultad') {
         dificultadElegida = evento.target.value;
-        mostrarSeleccion();
-        juego.querySelector('#dificultad').focus();
     } else if (evento.target.id === 'ronda-inicial') {
         rondaInicial = Number(evento.target.value);
+        localStorage.setItem(`${clave}-ronda-inicial`, String(rondaInicial));
     } else if (evento.target.id === 'heroe') {
-        heroeElegido = evento.target.value;
+        if (panel === 'inventario' || panel === 'equipo') todosLosHeroes = evento.target.value === 'TODOS';
+        if (evento.target.value !== 'TODOS') heroeElegido = evento.target.value;
         mostrarCampamento();
         juego.querySelector('#heroe').focus();
     }
@@ -1619,6 +1735,10 @@ async function iniciar() {
         if (guardada) {
             actualizar(await api(`${ruta}/${guardada}`));
             seleccion = partida.heroes.map(heroe => heroe.tipo);
+            const preferida = localStorage.getItem(`${clave}-dificultad`);
+            if (Object.hasOwn(dificultades, preferida)) dificultadElegida = preferida;
+            const rondaGuardada = Number(localStorage.getItem(`${clave}-ronda-inicial`));
+            if (partida.combatesDePruebas?.some(({ ronda }) => ronda === rondaGuardada)) rondaInicial = rondaGuardada;
         }
         mostrar();
     } catch (error) {

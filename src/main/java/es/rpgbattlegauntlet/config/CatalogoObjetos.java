@@ -95,6 +95,20 @@ public final class CatalogoObjetos {
             "sentencia_espectral", "Sentencia espectral", 6, false, 10, 0, 0, 0);
 
     private static final Map<String, Equipo> EQUIPOS = equipos();
+    private static final Map<String, Objeto> EQUIPO_FORASTERO = Map.of(
+            "rifle_luz", new Objeto(null, "rifle_luz", "Rifle Nova LX", ARMAS, null, false,
+                    new Bonificaciones(17, 0, 0, 0, 0, 0, 0, 0), 0, 0, 0, 0, 0,
+                    new Habilidad("barrido_nova", "Barrido Nova", "Dispara contra todos los enemigos. Ignora la DEF y la RES. Se puede esquivar.",
+                            14, ENEMIGOS, TipoEfecto.DANIO_FISICO, 12, 0, 0, 100, null, 0),
+                    FamiliaArma.RIFLE, null, RanuraEquipo.ARMAS, true),
+            "sable_luz", new Objeto(null, "sable_luz", "Sable Stryx", ARMAS, null, false,
+                    new Bonificaciones(20, 0, 0, 0, 0, 0, 0, 0), 0, 0, 0, 0, 0,
+                    new Habilidad("corte_stryx", "Corte Stryx", "Golpea a un enemigo. Ignora la DEF y la RES. Se puede esquivar.",
+                            8, ENEMIGO, TipoEfecto.DANIO_FISICO, 20, 0, 0, 100, null, 0),
+                    FamiliaArma.SABLE, null, RanuraEquipo.ARMAS, false),
+            "mono_combate", new Objeto(null, "mono_combate", "Uniforme de combate", ARMADURAS, null, false,
+                    new Bonificaciones(0, 10, 0, 8, 3, 0, 5, 0), 0, 0, 0, 0, 0,
+                    null, null, null, RanuraEquipo.ARMADURAS, false));
     private static final List<Pergamino> PERGAMINOS_DISPONIBLES = List.of(
             perg("pergamino_proyectil", "Proyectil mágico", TipoConsumible.DANIO, ENEMIGO, 65, 5, 65),
             perg("pergamino_cura", "Cura", TipoConsumible.CURACION, ALIADO, 90, 6, 75),
@@ -151,6 +165,7 @@ public final class CatalogoObjetos {
 
     public static Objeto regaloInicial(ClaseHeroe clase) {
         return switch (clase) {
+            case FORASTERO -> equipo("sable_luz", null, true);
             case SANADOR -> pergamino("pergamino_cura_grupal");
             case MAGO -> pergamino("pergamino_proyectil");
             case GUERRERO, PICARO, ARQUERO -> {
@@ -189,10 +204,14 @@ public final class CatalogoObjetos {
     }
 
     public static Objeto plantillaEquipo(String codigo, Calidad calidad) {
+        var exclusivo = EQUIPO_FORASTERO.get(codigo);
+        if (exclusivo != null) return exclusivo;
         return EQUIPOS.get(codigo).plantilla(calidad);
     }
 
     public static Optional<Habilidad> habilidadArma(String codigo) {
+        var exclusivo = EQUIPO_FORASTERO.get(codigo);
+        if (exclusivo != null) return Optional.ofNullable(exclusivo.habilidad());
         return Optional.ofNullable(EQUIPOS.get(codigo)).map(Equipo::habilidad);
     }
 
@@ -211,6 +230,7 @@ public final class CatalogoObjetos {
             case SANADOR -> List.of("baculo_clerigo", "tunica_clerigo", "capucha_clerigo", "botas");
             case ARQUERO -> List.of("arco_corto", "tunica_cazador", "capucha", "calzado_ligero");
             case PICARO -> List.of("daga", "daga", "tunica_ladron", "capucha_ladron", "calzado_ligero");
+            case FORASTERO -> List.of("rifle_luz", "mono_combate");
         };
     }
 
@@ -321,10 +341,10 @@ public final class CatalogoObjetos {
                 new Bonificaciones(fuerza, 0, inteligencia, 0, 0, critico, 0, 0),
                 minFuerza, minInteligencia, precio, habilidad, familia, enTienda, RanuraEquipo.ARMAS,
                 switch (familia) {
-                    case ARCO, BALLESTA, VARA, GARROTE, HACHA -> true;
+                    case ARCO, BALLESTA, VARA, GARROTE, HACHA, RIFLE -> true;
                     case ESPADA -> codigo.equals("espada_acero") || codigo.equals("espada_pesada")
                             || codigo.equals("espada_obsidiana");
-                    case DAGA -> false;
+                    case DAGA, SABLE -> false;
                 });
     }
 

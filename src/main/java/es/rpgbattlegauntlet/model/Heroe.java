@@ -44,6 +44,11 @@ public final class Heroe extends Combatiente {
         return armadura == null ? 0 : armadura.getResistenciaFuego();
     }
 
+    int resistenciaEstados() {
+        Objeto armadura = equipo.get(RanuraEquipo.ARMADURAS);
+        return armadura == null ? 0 : armadura.getResistenciaEstados();
+    }
+
     @Override
     void aplicarEstado(EstadoTemporal estado, int turnos) {
         Objeto armadura = equipo.get(RanuraEquipo.ARMADURAS);
@@ -119,7 +124,7 @@ public final class Heroe extends Combatiente {
             case MAGO, SANADOR -> super.reduccionAlDefenderse();
             case GUERRERO, PICARO -> escudo != null && escudo.codigo().equals("escudo_magico")
                     ? super.reduccionAlDefenderse() : 0;
-            case ARQUERO -> 0;
+            case ARQUERO, FORASTERO -> 0;
         };
     }
 
@@ -175,6 +180,10 @@ public final class Heroe extends Combatiente {
         if (ranura == RanuraEquipo.ARMAS) {
             throw new IllegalArgumentException("El arma equipada solo se puede sustituir por otra compatible");
         }
+        Objeto equipada = equipo.get(ranura);
+        if (equipada != null && equipada.isFijo()) {
+            throw new IllegalArgumentException("El uniforme de combate no se puede quitar");
+        }
         Objeto objeto = equipo.remove(ranura);
         if (objeto == null) {
             throw new IllegalArgumentException("La ranura está vacía");
@@ -214,6 +223,9 @@ public final class Heroe extends Combatiente {
             case ARCO, BALLESTA -> basico.conNombre("Disparo");
             case GARROTE -> basico.conNombre("Garrotazo");
             case HACHA -> basico.conNombre("Hachazo");
+            case RIFLE, SABLE -> new Habilidad(basico.id(), familia == FamiliaArma.RIFLE ? "Disparo de luz" : "Tajo de luz",
+                    "Ignora la DEF y la RES del enemigo. Se puede esquivar.",
+                    0, TipoObjetivo.ENEMIGO, TipoEfecto.DANIO_FISICO, 0, 0, 0, 100, null, 0);
         };
     }
 

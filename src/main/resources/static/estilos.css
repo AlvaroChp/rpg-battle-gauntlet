@@ -37,6 +37,7 @@ p { line-height: 1.5; }
 .marco { max-width: 76rem; padding: 2rem 1rem 4rem; margin: auto; }
 .inicio { display: grid; justify-items: center; align-content: center; min-height: min(68vh, 39rem); text-align: center; border: 1px solid var(--borde); padding: 2rem 1rem; background: repeating-linear-gradient(0deg, transparent 0 5px, #edba7207 6px 7px), radial-gradient(ellipse, #493323, #211916 70%); box-shadow: inset 0 0 0 5px #271d17; }
 .inicio p { color: var(--tenue); max-width: 32rem; }
+.titulo-portada { margin: 0; font-size: clamp(2.1rem, 9vw, 5rem); line-height: 1.1; }
 .inicio .subtitulo-portada { margin: 0 0 .5rem; color: var(--oro); font-size: clamp(1.25rem, 4vw, 1.85rem); }
 .historia-portada { max-inline-size: 65ch; text-align: start; }
 .historia-portada summary { margin-inline: auto; }
@@ -51,6 +52,10 @@ p { line-height: 1.5; }
 .ficha-seleccion:has([aria-pressed="true"]) { border-color: var(--oro); }
 .retrato-seleccion { display: grid; place-items: end center; height: 11rem; margin-bottom: .8rem; }
 .retrato-seleccion img { max-width: 100%; max-height: 11rem; scale: -1 1; }
+.ficha-seleccion[data-tipo="FORASTERO"] .retrato-seleccion img {
+    scale: -1.06 1.06;
+    transform-origin: center bottom;
+}
 .ficha-seleccion h2 { margin-bottom: .35rem; }
 .equipo-seleccion {
     display: grid;
@@ -269,6 +274,13 @@ p { line-height: 1.5; }
     translate: 0 5%;
     transform-origin: center bottom;
 }
+.luchador[data-tipo="FORASTERO"] .sprite-combate {
+    --escala-visual-sprite: 1.06;
+    transform-origin: center bottom;
+}
+.luchador[data-tipo="FORASTERO"] .sprite-vencido {
+    --escala-visual-sprite: 1.22;
+}
 .escenario[data-escenario="4"] > .bando-heroes {
     --escala-bando: .8;
 }
@@ -442,7 +454,14 @@ p { line-height: 1.5; }
     }
 }
 .fila, .pestanas { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin: .85rem 0; }
-.selector-combate-pruebas { min-width: 0; max-width: 100%; }
+.pestanas-campamento > button {
+    flex: 0 0 9.25rem;
+    block-size: 2.75rem;
+    padding: .35rem .5rem;
+    font-weight: 700;
+}
+.pestanas-campamento > .iniciar-combate { margin-inline-start: auto; }
+.selector-combate-pruebas { min-width: 0; max-width: 100%; margin-inline-start: auto; }
 .selector-combate-pruebas select { max-width: 100%; }
 .fila form { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .pestanas { border-bottom: 1px solid var(--borde); padding-bottom: .65rem; }

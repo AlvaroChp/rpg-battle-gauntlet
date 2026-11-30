@@ -18,15 +18,27 @@ import java.util.concurrent.ConcurrentHashMap;
 public class GestorPartidas {
 
     private static final class Sesion {
-        private final Partida partida = new Partida();
+        private final Partida partida;
         private long version;
         private boolean cerrada;
+
+        private Sesion(Partida partida) {
+            this.partida = partida;
+        }
     }
 
     private final Map<UUID, Sesion> sesiones = new ConcurrentHashMap<>();
 
     public VistaPartida crear() {
-        Sesion sesion = new Sesion();
+        return registrar(new Partida());
+    }
+
+    public VistaPartida crearDevoradorDeReyes() {
+        return registrar(Partida.iniciarDevoradorDeReyes());
+    }
+
+    private VistaPartida registrar(Partida partida) {
+        Sesion sesion = new Sesion(partida);
         synchronized (sesion) {
             sesiones.put(sesion.partida.getId(), sesion);
             return VistaPartida.de(sesion.partida, sesion.version);
@@ -52,13 +64,16 @@ public class GestorPartidas {
                 throw new IllegalStateException("La partida ha cambiado. Actualiza el estado e inténtalo de nuevo");
             }
             Partida partida = sesion.partida;
+            if (partida.esDevoradorDeReyes() && !java.util.Set.of("reiniciar", "avanzar", "accion").contains(operacion)) {
+                throw new IllegalArgumentException("Esa operación no está disponible en Devorador de Reyes");
+            }
             switch (operacion) {
                 case "reiniciar" -> {
                     sesion.cerrada = true;
                     sesiones.remove(id, sesion);
-                    return crear();
+                    return partida.esDevoradorDeReyes() ? crearDevoradorDeReyes() : crear();
                 }
-                case "seleccion" -> partida.seleccionarHeroes(peticion.clases());
+                case "seleccion" -> partida.seleccionarHeroes(peticion.clases(), peticion.dificultad());
                 case "preparar" -> partida.prepararCampamento(Objects.requireNonNullElse(peticion.dificultad(), Dificultad.FACIL),
                         peticion.ronda() == 0 ? 1 : peticion.ronda());
                 case "iniciar" -> partida.iniciarCombate(Objects.requireNonNullElse(peticion.dificultad(), Dificultad.FACIL),

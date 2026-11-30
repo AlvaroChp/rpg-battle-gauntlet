@@ -58,6 +58,6 @@ public final class CatalogoHabilidades {
     }
 
     public static List<Habilidad> deClase(ClaseHeroe clase) {
-        return POR_CLASE.get(clase);
+        return POR_CLASE.getOrDefault(clase, List.of());
     }
 }

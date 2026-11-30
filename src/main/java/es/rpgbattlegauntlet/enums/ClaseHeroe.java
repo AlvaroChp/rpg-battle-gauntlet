@@ -5,5 +5,10 @@ public enum ClaseHeroe {
     MAGO,
     ARQUERO,
     SANADOR,
-    PICARO
+    PICARO,
+    FORASTERO;
+
+    public boolean soloPruebas() {
+        return this == FORASTERO;
+    }
 }

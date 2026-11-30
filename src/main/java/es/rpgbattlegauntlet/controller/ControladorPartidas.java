@@ -38,7 +38,7 @@ public class ControladorPartidas {
         this.gestor = gestor;
     }
 
-    public record Perfil(ClaseHeroe clase, EstadisticasBase base, List<Objeto> equipoInicial, Objeto regaloInicial) {}
+    public record Perfil(ClaseHeroe clase, EstadisticasBase base, List<Objeto> equipoInicial, Objeto regaloInicial, boolean soloPruebas) {}
     public record PasivaEnemigo(String nombre, String descripcion) {}
     public record FichaEnemigo(TipoEnemigo tipo, EstadisticasBase base, Map<Dificultad, Integer> pvPorDificultad, List<Habilidad> habilidades,
                                GeneradorBotin.BotinPosible botin, int penetracionFiloFantasma, List<PasivaEnemigo> pasivas) {}
@@ -60,7 +60,7 @@ public class ControladorPartidas {
     }
 
     private static List<PasivaEnemigo> pasivas(Enemigo enemigo) {
-        return switch (enemigo.getTipo()) {
+        List<PasivaEnemigo> pasivas = switch (enemigo.getTipo()) {
             case CABALLERO_OSCURO -> List.of(new PasivaEnemigo("Furia maldita",
                     "Aumenta gradualmente el daño físico según los PV perdidos, hasta un "
                             + enemigo.getBonoMaximoFuriaMaldita() + " %."));
@@ -82,18 +82,33 @@ public class ControladorPartidas {
                             + " % el daño de hielo y es inmune a Escarcha."));
             default -> List.of();
         };
+        if (!enemigo.getTipo().inmuneAQuemadura()) return pasivas;
+        var conInmunidad = new java.util.ArrayList<>(pasivas);
+        int resistenciaFuego = enemigo.getResistenciaFuego();
+        String descripcion = "No puede sufrir el estado Quemadura.";
+        if (resistenciaFuego > 0) descripcion += " Recibe un " + resistenciaFuego + " % menos de daño de fuego.";
+        conInmunidad.add(new PasivaEnemigo("Inmunidad a Quemadura", descripcion));
+        return List.copyOf(conInmunidad);
     }
 
     @GetMapping("/clases")
     public List<Perfil> clases() {
         return Arrays.stream(ClaseHeroe.values())
                 .map(clase -> new Perfil(clase, CatalogoHeroes.crearHeroe(clase).getEstadisticasBase(),
-                        CatalogoObjetos.inicial(clase), CatalogoObjetos.regaloInicial(clase))).toList();
+                        CatalogoObjetos.inicial(clase), CatalogoObjetos.regaloInicial(clase), clase.soloPruebas())).toList();
     }
 
     @PostMapping
     public ResponseEntity<VistaPartida> crear() {
-        VistaPartida partida = gestor.crear();
+        return creada(gestor.crear());
+    }
+
+    @PostMapping("/devorador-de-reyes")
+    public ResponseEntity<VistaPartida> crearDevoradorDeReyes() {
+        return creada(gestor.crearDevoradorDeReyes());
+    }
+
+    private static ResponseEntity<VistaPartida> creada(VistaPartida partida) {
         return ResponseEntity.created(URI.create("/api/partidas/" + partida.id())).body(partida);
     }
 

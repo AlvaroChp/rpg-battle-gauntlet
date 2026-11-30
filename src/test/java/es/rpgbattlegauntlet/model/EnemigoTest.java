@@ -19,6 +19,15 @@ import static org.junit.jupiter.api.Assertions.*;
 class EnemigoTest {
 
     @ParameterizedTest
+    @CsvSource({"DRAGON,true", "DRAGON_ESCARCHA,true", "DRAGON_OBSIDIANA,true", "DIOS_DRAGON,true",
+            "GUIVERNO,false", "DRACONIANO_CIMITARRA,true", "DRACONIANO_BALLESTA,true", "GOBLIN,false"})
+    void dragonesYDraconianosSonInmunesAQuemaduraSalvoElGuiverno(TipoEnemigo tipo, boolean inmune) {
+        var enemigo = CatalogoEnemigos.crear(tipo);
+        enemigo.aplicarEstado(EstadoTemporal.QUEMADO, 2);
+        assertEquals(!inmune, enemigo.tieneEstado(EstadoTemporal.QUEMADO));
+    }
+
+    @ParameterizedTest
     @CsvSource({
             "GOBLIN,65,12,10,5,0,4,11,5,10",
             "GOBLIN_ARQUERO,55,16,9,3,0,4,12,8,10",

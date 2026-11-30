@@ -1,6 +1,12 @@
 # AETHERION — Las cenizas de Uralia
 
-Proyecto individual de segundo de DAW para el módulo de DWES. El objetivo es crear un RPG medieval para navegador en el que un equipo de tres héroes supere diez combates por turnos en Normal, o quince en Difícil, Experto y Pruebas, con un dragón como jefe final.
+Proyecto individual de segundo de DAW para el módulo de DWES. AETHERION es un RPG por turnos para navegador. En la campaña, elige tres héroes y supera diez combates en Normal o quince en Difícil, Experto y Pruebas. Experto y Pruebas permiten abrir la ruta dracónica con el Pergamino de Dragón.
+
+## Devorador de Reyes
+
+Este modo se abre junto a **Nueva partida** en la portada. Controlas a Azrath y te enfrentas a tres héroes elegidos al azar al empezar. La IA controla a los héroes. Tras cada derrota, los mismos tres ganan experiencia y oro, invierten sus puntos de nivel y compran mejoras compatibles con lo que pueden pagar. Ambos bandos recuperan sus PV y PC al empezar la revancha.
+
+En los cuatro primeros asedios, los héroes combaten con el 20 %, 40 %, 60 % y 80 % de sus PV, FUE, DEF, INT y RES base respectivamente. A partir del quinto disponen de todos sus atributos y siguen progresando con cada derrota. En este modo, Azrath puede preparar Incendio de ceniza desde su primer turno, una vez por asedio, y no pronuncia sus diálogos de campaña. Cuando Azrath cae, el juego indica cuántos asedios has superado.
 
 ## Fase 1 · Preparación del proyecto
 
@@ -15,7 +21,7 @@ Con un JDK 21 instalado, ejecuta desde la raíz:
 ./mvnw spring-boot:run
 ```
 
-En Windows, usa `mvnw.cmd` con los mismos argumentos. El servidor arranca en el puerto 8080 por defecto. Las pruebas JUnit comprueban el arranque del servidor, las estadísticas iniciales de las cinco clases, la validación de equipos y las reglas del motor de combate. Abre **http://localhost:8080** para jugar. Pulsa **Ctrl+C** para detener el servidor. Si el puerto está ocupado, puedes pasar otro con `./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081` y abrir el puerto elegido.
+En Windows, usa `mvnw.cmd` con los mismos argumentos. El servidor arranca en el puerto 8080 por defecto. Las pruebas JUnit comprueban el arranque del servidor, las estadísticas iniciales de las clases, la validación de equipos y las reglas del motor de combate. Abre **http://localhost:8080** para jugar. Pulsa **Ctrl+C** para detener el servidor. Si el puerto está ocupado, puedes pasar otro con `./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081` y abrir el puerto elegido.
 
 Al iniciar con `spring-boot:run`, Maven configura el servidor para leer los recursos directamente de `src/main/resources/static`. Para actualizar una imagen, sustituye el PNG conservando su ruta y recarga la página. Las imágenes se vuelven a descargar en cada recarga, incluso si conservan el mismo nombre.
 
@@ -36,7 +42,7 @@ La clase `AplicacionGauntlet` está en el paquete raíz `es.rpgbattlegauntlet`. 
 
 ## Fase 2 · Héroes y selección de equipo
 
-Cada partida empieza en `SELECCION_PERSONAJES` con el equipo vacío. La selección recibe exactamente tres clases distintas y conserva el orden elegido. Se puede cambiar el equipo durante esta etapa. Repetir la misma selección en el mismo orden conserva los identificadores de los héroes. La partida permanece en selección hasta que se inicia un combate.
+En la campaña, **Nueva partida** abre el selector de dificultad en la portada. Después eliges tres clases distintas y puedes cambiar el grupo antes de iniciar la aventura. En Pruebas puedes escoger el combate inicial desde la selección de héroes.
 
 | Clase | PV | PC | FUE | DEF | INT | RES | VEL | DES | Esquiva |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -45,8 +51,21 @@ Cada partida empieza en `SELECCION_PERSONAJES` con el equipo vacío. La selecci�
 | Arquero | 100 | 30 | 13 | 7 | 5 | 8 | 14 | 15 | 10 % |
 | Sanador | 90 | 90 | 5 | 8 | 15 | 13 | 8 | 3 | 5 % |
 | Pícaro | 85 | 25 | 12 | 6 | 4 | 7 | 17 | 20 | 15 % |
+| Forastero | 130 | 60 | 18 | 8 | 12 | 8 | 14 | 16 | 10 % |
 
 Los héroes empiezan con los puntos de vida (PV) y los puntos de concentración (PC) completos. El catálogo centraliza los atributos base, que servirán para comprobar requisitos. Las estadísticas base, los modificadores de equipo y los estados temporales se mantienen por separado.
+
+### Gabriel, el Forastero
+
+Gabriel es un agente de las fuerzas especiales de Sylen que llegó a Aetherion desde Mirandaris. Actualmente se puede elegir solo en **Pruebas**. Empieza con el rifle y el uniforme equipados y el sable en el inventario. Sus tres piezas son exclusivas, tienen fondo negro y carecen de variantes de calidad.
+
+| Equipo | Bonificaciones y ataque |
+| --- | --- |
+| Rifle Nova LX | +17 FUE. Disparo de luz cuesta 0 PC. Barrido Nova golpea a todos los enemigos por 14 PC. |
+| Sable Stryx | +20 FUE. Tajo de luz cuesta 0 PC. Corte Stryx golpea a un enemigo por 8 PC. |
+| Uniforme de combate | +10 DEF, +8 RES, +3 VEL y +5 puntos de esquiva. Reduce a la mitad la probabilidad de sufrir estados infligidos por enemigos. Permanece equipado. |
+
+Los ataques de ambas armas ignoran la DEF y la RES del enemigo y admiten esquiva. Al cambiar de arma también cambian los sprites de Gabriel en pie y vencido.
 
 ## Fase 3 · Combate por turnos
 
@@ -79,6 +98,8 @@ El ataque básico y Defenderse son gratuitos y consumen una acción. Defenderse 
 El historial registra una entrada por objetivo afectado, con daño o curación efectiva, esquiva y crítico. Los consumibles que recuperan PC también registran la concentración recuperada.
 
 ### Estados alterados
+
+Al llegar a 0 PV, un combatiente pierde todos sus estados y sus indicadores desaparecen aunque el combate siga. Azrath, Vorgath, Vitrion, el Dios Dragón y ambos draconianos son inmunes a Quemadura y reciben un 50 % menos de daño de fuego. El Guiverno cuenta como dragón y puede quemarse y recibir daño de fuego completo. Vorgath también es inmune a Escarcha.
 
 - **Protecciones.** Defensa, Interceptando, Bendición y Esquiva proceden de las habilidades de los héroes. Protección divina reduce el daño del grupo un 50 % durante dos turnos. Guardia ósea y Guardia oscura reducen un 45 % y un 55 % el daño recibido. Purificado protege de Veneno, Quemadura y Escarcha durante dos turnos.
 - **Penalizaciones.** Quemadura, Veneno y Escarcha duran dos turnos. Quemadura quita un 2 % de PV máximos y resta 4 VEL. Veneno quita un 4 % de PV máximos, o un 2 % si el afectado se defiende o usa un consumible. Escarcha añade 4 PC a las habilidades de pago. El fuego elimina Escarcha e impide la Quemadura durante ese turno. Ralentización resta 4 VEL y Defensa debilitada resta 5 DEF. Coraza agrietada resta 24 DEF y Vínculo roto aumenta el daño recibido un 25 %.
@@ -331,6 +352,7 @@ Spring MVC sirve la API y, desde el mismo origen, los archivos estáticos. `Gest
 | --- | --- |
 | `GET /api/partidas/clases` | Clases y estadísticas base |
 | `POST /api/partidas` | Crea una partida y devuelve `201 Created` |
+| `POST /api/partidas/devorador-de-reyes` | Crea un asedio con Azrath como combatiente controlado por el jugador |
 | `GET /api/partidas/{id}` | Estado, turnos, recursos, equipo, inventario, botín y recompensas |
 | `GET /api/partidas/{id}/historial` | Historial de todas las rondas jugadas |
 | `POST /api/partidas/{id}/{operación}` | Ejecuta una operación y devuelve la vista actualizada |
@@ -339,7 +361,7 @@ Envía la `version` de la última vista con cada operación. El servidor valida 
 
 | Operación | Campos JSON además de `version` |
 | --- | --- |
-| `seleccion` | `clases`, lista de tres códigos distintos |
+| `seleccion` | `clases`, lista de tres códigos distintos, y `dificultad` con valor `PRUEBAS` si se elige al Forastero |
 | `preparar` | Abre el campamento inicial. Recibe `dificultad` y, en Pruebas, la `ronda` inicial. |
 | `iniciar` | `dificultad` opcional (`PRUEBAS`, `FACIL`, `DIFICIL` o `EXPERTO`). El valor por defecto es `FACIL`, que se muestra como Normal. |
 | `accion` | `turno`, `actor`, `habilidad` y `objetivo` cuando sea individual |
@@ -367,11 +389,15 @@ Antes del primer combate se puede escoger Pruebas, Normal, Difícil o Experto. N
 
 Los archivos `index.html`, `estilos.css` y `juego.js` se sirven desde `src/main/resources/static`. La interfaz usa sprites y estilos locales, sin frameworks. El cliente usa `fetch` para obtener el estado y enviar las decisiones del jugador. El backend calcula todos los resultados y valida las operaciones.
 
+En el campamento, Inventario y Equipamiento abren con **Todos** en el selector de héroe. Esa vista muestra también los objetos que nadie puede equipar. Elige un héroe para consultar sus ranuras o equipar una pieza. En el campamento inicial, **Iniciar combate** está a la derecha de las pestañas.
+
 ## Fase 13 · Pruebas y equilibrio
 
 Ejecuta `./mvnw clean verify` para compilar, probar y empaquetar el JAR en `target/`. Puedes arrancar el resultado directamente con `java -jar target/rpg-battle-gauntlet-0.1.0-SNAPSHOT.jar`.
 
-JUnit cubre la selección, las estadísticas, los turnos, las fórmulas, la IA, la progresión por diez rondas y por las quince de Experto y Pruebas, las recompensas, el inventario, los requisitos, el botín controlado, el consumo, la tienda, las operaciones HTTP y los reintentos simultáneos. Las pruebas de reglas inyectan el azar para controlar los resultados. La prueba de progresión debilita los enemigos deliberadamente para comprobar el flujo de estados. Las simulaciones de equilibrio usan combates reales, tienda y atributos, sin recoger botín.
+JUnit cubre la campaña y Devorador de Reyes, además de la selección, las estadísticas, los turnos, las fórmulas, la IA, las recompensas, el inventario, el equipo, el botín, la tienda y la API. Las pruebas de reglas inyectan el azar para controlar los resultados.
+
+El [informe de 90 expediciones con Gabriel](work/archivo-de-pruebas/gabriel-experto/resultados.csv) compara el rifle, el sable y un grupo de control en la ruta dracónica de Experto. El simulador recoge botín, compra equipo y usa tres semillas para cada pareja de compañeros. La prueba permitió iniciar Experto con Gabriel en una copia temporal de `Partida`. La disponibilidad del Forastero en el juego sigue limitada a Pruebas.
 
 `CampanaTest` reproduce 30 partidas con semillas 0 a 29 y un equipo de arquero, sanador y guerrero. La estrategia mejora el arma del arquero y del guerrero, invierte en PV y usa pociones, curación y pergaminos de tienda para el tramo final. Ignora todo el botín. Las 30 ejecuciones prueban que esa estrategia puede completar la campaña con las reglas y recursos de tienda. Probar otras composiciones y estrategias permitiría medir un equilibrio más amplio.
 

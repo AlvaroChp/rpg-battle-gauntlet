@@ -55,6 +55,7 @@ public final class Combate {
     private final List<Combatiente> participantes;
     private final RandomGenerator azar;
     private final boolean modoPruebas;
+    private final boolean devoradorDeReyes;
     private final List<Enemigo> refuerzos;
     private final Enemigo azrathTrasladado;
     private final int accionesPreviasDeAzrath;
@@ -77,10 +78,20 @@ public final class Combate {
 
     Combate(List<Heroe> heroes, List<? extends Combatiente> enemigos, RandomGenerator azar, int primerTurno,
             boolean modoPruebas, List<Enemigo> refuerzos) {
+        this(heroes, enemigos, azar, primerTurno, modoPruebas, refuerzos, false);
+    }
+
+    static Combate asedio(List<Heroe> heroes, Enemigo azrath, RandomGenerator azar, int primerTurno) {
+        return new Combate(heroes, List.of(azrath), azar, primerTurno, false, List.of(), true);
+    }
+
+    private Combate(List<Heroe> heroes, List<? extends Combatiente> enemigos, RandomGenerator azar, int primerTurno,
+                    boolean modoPruebas, List<Enemigo> refuerzos, boolean devoradorDeReyes) {
         this.turno = primerTurno;
         this.primerTurno = primerTurno;
         this.heroes = List.copyOf(heroes);
         this.modoPruebas = modoPruebas;
+        this.devoradorDeReyes = devoradorDeReyes;
         this.enemigos = new ArrayList<>(enemigos);
         this.refuerzos = new ArrayList<>(refuerzos);
         azrathTrasladado = refuerzos.isEmpty() ? null : (Enemigo) enemigos.getFirst();
@@ -100,7 +111,7 @@ public final class Combate {
                 registrarDialogoJefe(enemigo, true);
             }
         }
-        ejecutarTurnosEnemigos();
+        ejecutarTurnosAutomaticos();
     }
 
     public synchronized List<Combatiente> getEnemigos() {
@@ -164,6 +175,9 @@ public final class Combate {
 
     public synchronized Objeto ejecutar(AccionCombate accion) {
         Combatiente actor = validarTurno(accion.turno(), accion.actor());
+        if (devoradorDeReyes && !(actor instanceof Enemigo)) {
+            throw new IllegalArgumentException("En este modo solo controlas a Azrath");
+        }
 
         Habilidad habilidad = habilidades(actor).stream()
                 .filter(candidata -> candidata.id().equals(accion.habilidad()))
@@ -181,7 +195,8 @@ public final class Combate {
         int primerEvento = historial.size();
         ejecutarHabilidad(actor, habilidad, objetivos);
         Objeto objetoRobado = robo ? historial.get(primerEvento).objetoRobado() : null;
-        ejecutarTurnosEnemigos();
+        if (devoradorDeReyes) ((Enemigo) actor).registrarAccion();
+        ejecutarTurnosAutomaticos();
         return objetoRobado;
     }
 
@@ -215,7 +230,7 @@ public final class Combate {
             return azrath;
         }
         ejecutarConsumible(actor, objeto, objetivos);
-        ejecutarTurnosEnemigos();
+        ejecutarTurnosAutomaticos();
         return null;
     }
 
@@ -253,8 +268,8 @@ public final class Combate {
                 int calculado = CalculoCombate.danioPergamino(actor, objetivo, efecto.cantidad(),
                         efecto.incendiario(), efecto.escarcha());
                 danio = infligirDanio(objetivo, reducirPrimerGolpeDirecto(objetivo, calculado));
-                if (efecto.incendiario()) aplicarEstado(objetivo, QUEMADO, 2, 50, false);
-                if (efecto.escarcha() && objetivo.estaVivo()) objetivo.aplicarEstado(ESCARCHA, 2);
+                if (efecto.incendiario()) aplicarEstado(actor, objetivo, QUEMADO, 2, 50, false);
+                if (efecto.escarcha()) aplicarEstado(actor, objetivo, ESCARCHA, 2, 100, false);
             }
             case CURACION -> curacion = objetivo.recibirCuracion(efecto.cantidad());
             case CURA_TOTAL -> curacion = objetivo.recibirCuracion(
@@ -322,6 +337,7 @@ public final class Combate {
     }
 
     private void registrarDialogo(Combatiente actor, String evento, String frase) {
+        if (devoradorDeReyes && actor instanceof Enemigo enemigo && enemigo.getTipo() == TipoEnemigo.DRAGON) return;
         historial.add(new EventoCombate(turno, actor.getId(), tipo(actor), evento, actor.getId(),
                 tipo(actor), 0, 0, 0, false, false, null, 0, null, frase));
     }
@@ -338,7 +354,11 @@ public final class Combate {
         return actor;
     }
 
-    private void ejecutarTurnosEnemigos() {
+    private void ejecutarTurnosAutomaticos() {
+        if (devoradorDeReyes) {
+            while (pendientes.peek() instanceof Heroe heroe) ejecutarTurnoHeroe(heroe);
+            return;
+        }
         while (pendientes.peek() instanceof Enemigo enemigo) {
             Combatiente caido = InteligenciaEnemiga.aliadoParaRevitalizar(enemigo, enemigos);
             if (caido != null) {
@@ -351,6 +371,33 @@ public final class Combate {
             enemigo.reiniciarReduccionPrimerGolpe();
             enemigo.registrarAccion();
         }
+    }
+
+    private void ejecutarTurnoHeroe(Heroe heroe) {
+        Combatiente azrath = enemigos.getFirst();
+        var disponibles = habilidades(heroe).stream()
+                .filter(habilidad -> costeReal(heroe, habilidad) <= heroe.getPmActuales()).toList();
+        var herido = heroes.stream().filter(Combatiente::estaVivo)
+                .filter(aliado -> 2 * aliado.getPvActuales() <= aliado.getEstadisticasBase().pvMaximos())
+                .min(Comparator.comparingDouble(aliado -> (double) aliado.getPvActuales()
+                        / aliado.getEstadisticasBase().pvMaximos())).orElse(null);
+        if (herido != null) {
+            var cura = disponibles.stream().filter(habilidad -> habilidad.efecto() == TipoEfecto.CURACION
+                    && (habilidad.objetivo() == TipoObjetivo.ALIADO || habilidad.objetivo() == TipoObjetivo.ALIADOS
+                    || habilidad.objetivo() == TipoObjetivo.PROPIO && herido == heroe))
+                    .max(Comparator.comparingInt(habilidad -> CalculoCombate.curacion(heroe, habilidad))).orElse(null);
+            if (cura != null) {
+                UUID objetivo = cura.objetivo() == TipoObjetivo.ALIADOS ? null : herido.getId();
+                ejecutarHabilidad(heroe, cura, objetivos(heroe, cura.objetivo(), objetivo));
+                return;
+            }
+        }
+        var ataque = disponibles.stream().filter(Combate::esAtaque)
+                .max(Comparator.comparingDouble(habilidad -> CalculoCombate.danio(heroe, azrath, habilidad, false)
+                        * (habilidad.golpes() == 1 ? 1 : habilidad.golpes() * Equilibrio.DANIO_POR_DAGA_DOBLE / 100.0)
+                        - .65 * habilidad.costePm())).orElseThrow();
+        UUID objetivo = ataque.objetivo() == TipoObjetivo.ENEMIGO ? azrath.getId() : null;
+        ejecutarHabilidad(heroe, ataque, objetivos(heroe, ataque.objetivo(), objetivo));
     }
 
     private int costeReal(Combatiente actor, Habilidad habilidad) {
@@ -451,6 +498,17 @@ public final class Combate {
     }
 
     private List<Habilidad> habilidades(Combatiente actor) {
+        if (devoradorDeReyes && actor instanceof Enemigo azrath) {
+            var opciones = new ArrayList<>(List.of(CatalogoHabilidades.ATAQUE_BASICO, CatalogoHabilidades.DEFENDER,
+                    CatalogoEnemigos.GARRA, CatalogoEnemigos.ALIENTO, CatalogoEnemigos.RUGIDO));
+            if (azrath.tieneEstado(CARGA_INCENDIO_CENIZA)) {
+                opciones.add(CatalogoEnemigos.INCENDIO_CENIZA);
+            } else if (!azrath.haIniciadoAtaqueUnico()
+                    && costeReal(azrath, CatalogoEnemigos.INCENDIO_CENIZA) <= azrath.getPmActuales()) {
+                opciones.add(CatalogoEnemigos.PREPARAR_INCENDIO_CENIZA);
+            }
+            return opciones;
+        }
         Habilidad basico = actor instanceof Heroe heroe ? heroe.ataqueBasico() : CatalogoHabilidades.ATAQUE_BASICO;
         var opciones = new ArrayList<>(List.of(basico, CatalogoHabilidades.DEFENDER));
         if (actor instanceof Heroe heroe) {
@@ -540,7 +598,9 @@ public final class Combate {
                 curacion = objetivo.revivir(habilidad.potencia());
                 ((Enemigo) actor).registrarReanimacion();
             }
-            case MARCAR -> ((Enemigo) actor).marcarObjetivo(objetivo.getId());
+            case MARCAR -> {
+                if (superaResistenciaEstado(actor, objetivo, 100)) ((Enemigo) actor).marcarObjetivo(objetivo.getId());
+            }
             case ESTADO -> { }
             case ROBO -> {
                 int probabilidadRobo = ((Heroe) actor).probabilidadRobo();
@@ -556,7 +616,7 @@ public final class Combate {
             }
         }
         if (!esquivado && habilidad.estado() != null) {
-            aplicarEstado(objetivo, habilidad.estado(), habilidad.duracion(), habilidad.probabilidadEstado(), interceptando);
+            aplicarEstado(actor, objetivo, habilidad.estado(), habilidad.duracion(), habilidad.probabilidadEstado(), interceptando);
         }
         if (interceptando && !esquivado) objetivo.retirarEstado(INTERCEPTANDO);
         int curacionActor = 0;
@@ -579,7 +639,8 @@ public final class Combate {
         return objetivo instanceof Enemigo enemigo ? enemigo.reducirPrimerGolpeDirecto(danio) : danio;
     }
 
-    private void aplicarEstado(Combatiente objetivo, EstadoTemporal estado, int duracion, int probabilidad, boolean interceptando) {
+    private void aplicarEstado(Combatiente actor, Combatiente objetivo, EstadoTemporal estado, int duracion,
+                               int probabilidad, boolean interceptando) {
         if (estado == QUEMADO) {
             if (objetivo.retirarEstado(ESCARCHA)) inmunesAQuemaduraEsteTurno.add(objetivo.getId());
             if (inmunesAQuemaduraEsteTurno.contains(objetivo.getId())) return;
@@ -587,7 +648,15 @@ public final class Combate {
         if (!objetivo.estaVivo()) return;
         boolean protegido = interceptando || objetivo.tieneEstado(DEFENSA) || objetivo.tieneEstado(BENDICION);
         int efectiva = estado.causaDanioPeriodico() && protegido ? probabilidad / 2 : probabilidad;
-        if (efectiva >= 100 || azar.nextInt(100) < efectiva) objetivo.aplicarEstado(estado, duracion);
+        if (superaResistenciaEstado(actor, objetivo, efectiva)) objetivo.aplicarEstado(estado, duracion);
+    }
+
+    private boolean superaResistenciaEstado(Combatiente actor, Combatiente objetivo, int probabilidad) {
+        int efectiva = probabilidad;
+        if (actor instanceof Enemigo && objetivo instanceof Heroe heroe) {
+            efectiva = probabilidad * (100 - heroe.resistenciaEstados()) / 100;
+        }
+        return efectiva >= 100 || azar.nextInt(100) < efectiva;
     }
 
     private void avanzarTurno(List<EstadoTemporal> daniosPendientes, boolean venenoAgravado) {
@@ -600,9 +669,11 @@ public final class Combate {
                     case QUEMADO -> CalculoCombate.danioQuemadura(actor);
                     default -> estado.danioPeriodico();
                 };
+                var estadosAntesDelDanio = actor.getEstados();
                 int danio = infligirDanio(actor, potencia);
                 historial.add(new EventoCombate(turno, actor.getId(), tipo(actor), estado.eventoDanio(), actor.getId(),
-                        tipo(actor), danio, 0, 0, false, false, null));
+                        tipo(actor), danio, 0, 0, false, false, null, 0,
+                        EventoCombate.CambioEstados.entre(estadosAntesDelDanio, actor.getEstados())));
                 if (!actor.estaVivo()) {
                     registrarDialogoJefe(actor, false);
                     break;

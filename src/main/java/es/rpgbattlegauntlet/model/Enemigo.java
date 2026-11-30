@@ -48,7 +48,13 @@ public final class Enemigo extends Combatiente {
     }
 
     @Override
+    public int getResistenciaFuego() {
+        return tipo.inmuneAQuemadura() ? 50 : 0;
+    }
+
+    @Override
     void aplicarEstado(EstadoTemporal estado, int turnos) {
+        if (estado == EstadoTemporal.QUEMADO && tipo.inmuneAQuemadura()) return;
         if (tipo == TipoEnemigo.DRAGON_ESCARCHA && estado == ESCARCHA) return;
         if (tipo == TipoEnemigo.ESQUELETO && estado == ENVENENADO) return;
         super.aplicarEstado(estado, turnos);

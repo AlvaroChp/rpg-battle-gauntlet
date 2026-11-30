@@ -20,6 +20,34 @@ import static org.junit.jupiter.api.Assertions.*;
 class EquipamientoTest {
 
     @Test
+    void elForasteroSoloEstaEnPruebasYAlternaSusDosArmasExclusivas() {
+        var partida = new Partida(new Random(0));
+        var clases = List.of(FORASTERO, GUERRERO, MAGO);
+        assertThrows(IllegalArgumentException.class, () -> partida.seleccionarHeroes(clases));
+        partida.seleccionarHeroes(clases, es.rpgbattlegauntlet.enums.Dificultad.PRUEBAS);
+        assertThrows(IllegalArgumentException.class, () -> partida.prepararCampamento(es.rpgbattlegauntlet.enums.Dificultad.FACIL, 1));
+        partida.prepararCampamento(es.rpgbattlegauntlet.enums.Dificultad.PRUEBAS, 1);
+        var forastero = partida.getEquipo().getFirst();
+        var guerrero = partida.getEquipo().get(1);
+        var rifle = forastero.getEquipo().get(ARMAS);
+        var uniforme = forastero.getEquipo().get(ARMADURAS);
+        var sable = partida.getInventario().stream().filter(o -> o.codigo().equals("sable_luz")).findFirst().orElseThrow();
+        assertEquals("rifle_luz", rifle.codigo());
+        assertEquals("mono_combate", uniforme.codigo());
+        assertTrue(List.of(rifle, uniforme, sable).stream().allMatch(objeto -> objeto.calidad() == null));
+        assertThrows(IllegalArgumentException.class, () -> partida.desequipar(forastero.getId(), ARMADURAS));
+        assertThrows(IllegalArgumentException.class, () -> partida.vender(sable.id()));
+        assertThrows(IllegalArgumentException.class, () -> partida.equipar(guerrero.getId(), sable.id()));
+        assertFalse(CatalogoObjetos.equipo("botas", NORMAL, false).cumpleRequisitos(forastero));
+        partida.equipar(forastero.getId(), sable.id());
+        assertEquals("Tajo de luz", forastero.ataqueBasico().nombre());
+        assertTrue(partida.getInventario().contains(rifle));
+        partida.equipar(forastero.getId(), rifle.id());
+        assertEquals("Disparo de luz", forastero.ataqueBasico().nombre());
+        assertSame(uniforme, forastero.getEquipo().get(ARMADURAS));
+    }
+
+    @Test
     void seisRanurasSumanBonosYSeCambianPorSeparado() {
         var guerrero = heroe(GUERRERO);
         var torso = equipar(guerrero, "pesada");

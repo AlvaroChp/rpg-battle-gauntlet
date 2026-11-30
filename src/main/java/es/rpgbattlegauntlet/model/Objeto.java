@@ -54,6 +54,9 @@ public record Objeto(UUID id, String codigo, String nombre, Categoria categoria,
     }
 
     public List<ClaseHeroe> getClasesCompatibles() {
+        if (isFijo()) {
+            return List.of(ClaseHeroe.FORASTERO);
+        }
         if (ranura == RanuraEquipo.ESCUDO) {
             return List.of(ClaseHeroe.GUERRERO, ClaseHeroe.PICARO);
         }
@@ -63,6 +66,18 @@ public record Objeto(UUID id, String codigo, String nombre, Categoria categoria,
         return familiaArma == null ? List.of() : familiaArma.clasesCompatibles();
     }
 
+    public boolean isFijo() {
+        return "mono_combate".equals(codigo);
+    }
+
+    public int getResistenciaEstados() {
+        return isFijo() ? 50 : 0;
+    }
+
+    public boolean isNoVendible() {
+        return isFijo() || familiaArma == FamiliaArma.RIFLE || familiaArma == FamiliaArma.SABLE;
+    }
+
     public boolean cumpleRequisitos(Heroe heroe) {
         return cumpleRequisitos(heroe, false);
     }
@@ -70,7 +85,8 @@ public record Objeto(UUID id, String codigo, String nombre, Categoria categoria,
     boolean cumpleRequisitos(Heroe heroe, boolean ignorarAtributos) {
         var base = heroe.getEstadisticasBase();
         var clases = getClasesCompatibles();
-        return (ignorarAtributos || base.fuerza() >= fuerzaMinima && base.inteligencia() >= inteligenciaMinima)
+        return (heroe.getClase() != ClaseHeroe.FORASTERO || ranura == null || clases.contains(ClaseHeroe.FORASTERO))
+                && (ignorarAtributos || base.fuerza() >= fuerzaMinima && base.inteligencia() >= inteligenciaMinima)
                 && (clases.isEmpty() || clases.contains(heroe.getClase()));
     }
 }

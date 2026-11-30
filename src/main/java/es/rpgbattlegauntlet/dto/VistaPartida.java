@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-public record VistaPartida(UUID id, long version, EstadoPartida estado, Dificultad dificultad,
+public record VistaPartida(UUID id, long version, EstadoPartida estado, Dificultad dificultad, boolean devoradorDeReyes,
                            List<Dificultad> dificultadesDisponibles, int ronda, int totalRondas, int oro, boolean oroIlimitado, List<Luchador> heroes,
                            List<Luchador> enemigos, int turno, int primerTurnoCombate, List<UUID> orden, List<Habilidad> habilidades, List<UUID> objetivosRobo,
                            List<Objeto> inventario, List<Objeto> botin, List<Oferta> tienda,
@@ -22,7 +22,7 @@ public record VistaPartida(UUID id, long version, EstadoPartida estado, Dificult
 
     public static VistaPartida de(Partida partida, long version) {
         Combate combate = partida.getCombate();
-        return new VistaPartida(partida.getId(), version, partida.getEstado(), partida.getDificultad(),
+        return new VistaPartida(partida.getId(), version, partida.getEstado(), partida.getDificultad(), partida.esDevoradorDeReyes(),
                 List.of(Dificultad.values()), partida.getRonda(), partida.getTotalRondas(), partida.getOro(), partida.tieneOroIlimitado(),
                 partida.getEquipo().stream().map(Luchador::de).toList(),
                 combate == null ? List.of() : combate.getEnemigos().stream().map(Luchador::de).toList(),

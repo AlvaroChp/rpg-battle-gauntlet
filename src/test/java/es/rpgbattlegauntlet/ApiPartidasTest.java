@@ -21,6 +21,28 @@ class ApiPartidasTest {
     private TestRestTemplate cliente;
 
     @Test
+    void devoradorDeReyesSeAbreDesdeSuRutaYPermiteControlarAAzrath() {
+        var alta = cliente.postForEntity("/api/partidas/devorador-de-reyes", null, JsonNode.class);
+        assertEquals(HttpStatus.CREATED, alta.getStatusCode());
+        String ruta = alta.getHeaders().getLocation().getPath();
+        var partida = alta.getBody();
+        assertTrue(partida.path("devoradorDeReyes").asBoolean());
+        assertEquals("COMBATE", partida.path("estado").asText());
+        assertEquals(3, partida.path("heroes").size());
+        var azrath = partida.path("enemigos").get(0);
+        assertEquals("DRAGON", azrath.path("tipo").asText());
+        assertEquals(azrath.path("id"), partida.path("orden").get(0));
+
+        String objetivo = partida.path("heroes").get(0).path("id").asText();
+        var respuesta = cliente.postForEntity(ruta + "/accion", Map.of(
+                "version", partida.path("version").asLong(), "turno", partida.path("turno").asInt(),
+                "actor", azrath.path("id").asText(), "habilidad", "garra", "objetivo", objetivo), JsonNode.class);
+        assertEquals(HttpStatus.OK, respuesta.getStatusCode());
+        assertTrue(respuesta.getBody().path("historial").valueStream().anyMatch(evento ->
+                evento.path("actor").equals(azrath.path("id")) && evento.path("habilidad").asText().equals("garra")));
+    }
+
+    @Test
     void bestiarioIncluyeEstadisticasArmasHabilidadesYBotin() {
         var respuesta = cliente.getForEntity("/api/partidas/bestiario", JsonNode.class);
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
@@ -103,7 +125,7 @@ class ApiPartidasTest {
         assertEquals(HttpStatus.OK, portada.getStatusCode());
         assertTrue(portada.getBody().contains("<title>AETHERION — Las cenizas de Uralia</title>"));
         var perfiles = cliente.getForObject("/api/partidas/clases", JsonNode.class);
-        assertEquals(5, perfiles.size());
+        assertEquals(6, perfiles.size());
         var calzadoPorClase = Map.of("GUERRERO", List.of("botas_pesadas"), "MAGO", List.of("botas"), "SANADOR", List.of("botas"),
                 "ARQUERO", List.of("calzado_ligero"), "PICARO", List.of("calzado_ligero"));
         perfiles.valueStream().forEach(perfil -> assertEquals(

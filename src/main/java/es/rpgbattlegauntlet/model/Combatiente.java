@@ -120,6 +120,7 @@ public class Combatiente {
 
     void recibirDanio(int cantidad) {
         pvActuales = Math.max(0, pvActuales - cantidad);
+        if (!estaVivo()) limpiarEstados();
     }
 
     int recibirCuracion(int cantidad) {
@@ -151,7 +152,7 @@ public class Combatiente {
     }
 
     void aplicarEstado(EstadoTemporal estado, int turnos) {
-        if (estado.sePuedePurificar() && tieneEstado(EstadoTemporal.PURIFICADO)) return;
+        if (!estaVivo() || estado.sePuedePurificar() && tieneEstado(EstadoTemporal.PURIFICADO)) return;
         estados.merge(estado, turnos, Math::max);
     }
 

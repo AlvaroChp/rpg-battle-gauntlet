@@ -27,6 +27,7 @@ import java.util.random.RandomGenerator;
 public final class Partida {
 
     private static final int TAMANO_EQUIPO = 3;
+    private static final int PRIMER_ASEDIO_CON_ATRIBUTOS_COMPLETOS = 5;
 
     private final UUID id = UUID.randomUUID();
     private final RandomGenerator azar;
@@ -41,6 +42,8 @@ public final class Partida {
     private Combate combate;
     private Dificultad dificultad = Dificultad.FACIL;
     private boolean reinoDraconico;
+    private boolean devoradorDeReyes;
+    private final Map<Heroe, EstadisticasBase> atributosAntesDelAsedio = new LinkedHashMap<>();
 
     public Partida() {
         this(RandomGenerator.getDefault());
@@ -54,9 +57,56 @@ public final class Partida {
         return id;
     }
 
+    public static Partida iniciarDevoradorDeReyes() {
+        return iniciarDevoradorDeReyes(RandomGenerator.getDefault());
+    }
+
+    static Partida iniciarDevoradorDeReyes(RandomGenerator azar) {
+        var partida = new Partida(azar);
+        var clases = new ArrayList<>(List.of(ClaseHeroe.values()));
+        clases.removeIf(ClaseHeroe::soloPruebas);
+        java.util.Collections.shuffle(clases, partida.azar);
+        partida.seleccionarHeroes(clases.subList(0, TAMANO_EQUIPO));
+        partida.devoradorDeReyes = true;
+        partida.ronda = 1;
+        partida.abrirAsedio(1);
+        return partida;
+    }
+
+    public boolean esDevoradorDeReyes() {
+        return devoradorDeReyes;
+    }
+
+    private Combate abrirAsedio(int turno) {
+        if (ronda < PRIMER_ASEDIO_CON_ATRIBUTOS_COMPLETOS) {
+            for (Heroe heroe : equipo) {
+                var base = heroe.getEstadisticasBase();
+                atributosAntesDelAsedio.put(heroe, base);
+                int pv = Math.max(1, atributoDeAsedio(base.pvMaximos()));
+                heroe.recibirDanio(heroe.getPvActuales() - pv);
+                heroe.cambiarEstadisticas(new EstadisticasBase(pv, base.pmMaximos(), atributoDeAsedio(base.fuerza()),
+                        atributoDeAsedio(base.defensa()), atributoDeAsedio(base.inteligencia()),
+                        atributoDeAsedio(base.resistencia()), base.velocidad(), base.critico(), base.esquiva(), base.destreza()));
+            }
+        }
+        combate = Combate.asedio(equipo, CatalogoEnemigos.crear(TipoEnemigo.DRAGON, Dificultad.FACIL), azar, turno);
+        return combate;
+    }
+
+    private int atributoDeAsedio(int atributo) {
+        return atributo * ronda / PRIMER_ASEDIO_CON_ATRIBUTOS_COMPLETOS;
+    }
+
     public synchronized EstadoPartida getEstado() {
         if (combate == null) {
             return ronda == 0 ? EstadoPartida.SELECCION_PERSONAJES : EstadoPartida.CAMPAMENTO_INICIAL;
+        }
+        if (devoradorDeReyes) {
+            return switch (combate.getResultado()) {
+                case EN_CURSO -> EstadoPartida.COMBATE;
+                case GANADO -> EstadoPartida.DERROTA;
+                case PERDIDO -> EstadoPartida.ENTRE_COMBATES;
+            };
         }
         return switch (combate.getResultado()) {
             case EN_CURSO -> EstadoPartida.COMBATE;
@@ -71,6 +121,7 @@ public final class Partida {
     }
 
     public synchronized int getTotalRondas() {
+        if (devoradorDeReyes) return 0;
         return reinoDraconico ? CatalogoEncuentros.totalRondasReinoDraconico() : CatalogoEncuentros.totalRondas(dificultad);
     }
 
@@ -100,6 +151,9 @@ public final class Partida {
             throw new IllegalStateException("Solo puedes iniciar el combate con un equipo completo en selección");
         }
         Objects.requireNonNull(modo);
+        if (modo != Dificultad.PRUEBAS && equipo.stream().anyMatch(heroe -> heroe.getClase().soloPruebas())) {
+            throw new IllegalArgumentException("El Forastero solo está disponible en Pruebas");
+        }
         if (rondaInicial < 1 || rondaInicial > CatalogoEncuentros.totalRondasReinoDraconico()
                 || rondaInicial != 1 && modo != Dificultad.PRUEBAS) {
             throw new IllegalArgumentException("Solo puedes elegir un combate inicial del 1 al 20 en modo Pruebas");
@@ -122,6 +176,15 @@ public final class Partida {
     }
 
     public synchronized Combate avanzarRonda(int rondaCompletada) {
+        if (devoradorDeReyes) {
+            if (getEstado() != EstadoPartida.ENTRE_COMBATES || rondaCompletada != ronda) {
+                throw new IllegalStateException("Azrath debe superar el asedio actual");
+            }
+            historialAnterior.addAll(combate.getHistorial());
+            progresarAsediantes();
+            ronda++;
+            return abrirAsedio(combate.getTurno() + 1);
+        }
         if (getEstado() == EstadoPartida.CAMPAMENTO_INICIAL && rondaCompletada == ronda) {
             return iniciarDesdeCampamento();
         }
@@ -168,6 +231,7 @@ public final class Partida {
     }
 
     public synchronized List<Oferta> getOfertas() {
+        if (devoradorDeReyes) return List.of();
         boolean pruebasDirectasContraAzrath = dificultad == Dificultad.PRUEBAS
                 && ronda == CatalogoEncuentros.RONDA_AZRATH && getEstado() == EstadoPartida.CAMPAMENTO_INICIAL;
         boolean ofrecerPergamino = pruebasDirectasContraAzrath
@@ -229,6 +293,7 @@ public final class Partida {
     public synchronized void vender(UUID idObjeto) {
         exigirCampamento();
         Objeto objeto = objetoEnInventario(idObjeto);
+        if (objeto.isNoVendible()) throw new IllegalArgumentException("El equipo del Forastero no se puede vender");
         inventario.remove(idObjeto);
         if (!tieneOroIlimitado()) {
             oro += objeto.precioVenta();
@@ -299,6 +364,16 @@ public final class Partida {
         if (getEstado() != EstadoPartida.ENTRE_COMBATES || (recompensa != null && recompensa.ronda() == ronda)) {
             return;
         }
+        if (devoradorDeReyes) {
+            atributosAntesDelAsedio.forEach(Heroe::cambiarEstadisticas);
+            atributosAntesDelAsedio.clear();
+            int experiencia = Equilibrio.experienciaRonda(ronda);
+            int monedas = Equilibrio.oroRonda(ronda, combate.getCantidadTurnos(), 0, 0);
+            recompensa = new Recompensa(ronda, monedas, experiencia, combate.getCantidadTurnos(), 0, 0);
+            oro += monedas;
+            equipo.forEach(heroe -> heroe.ganarExperiencia(experiencia));
+            return;
+        }
         var supervivientes = equipo.stream().filter(Heroe::estaVivo).toList();
         int turnos = combate.getCantidadTurnos();
         int consumibles = combate.getConsumiblesUsados();
@@ -319,6 +394,55 @@ public final class Partida {
                 botin.put(pocion.id(), pocion);
             }
         }
+    }
+
+    private void progresarAsediantes() {
+        var ofertas = tienda.ofertas(false, false, false);
+        for (Heroe heroe : equipo) {
+            var clase = heroe.getClase();
+            boolean usaMagia = clase == ClaseHeroe.MAGO || clase == ClaseHeroe.SANADOR;
+            Atributo ataque = usaMagia ? Atributo.INT : Atributo.FUE;
+            while (heroe.getPuntos() > 0) {
+                Atributo atributo = switch (heroe.getPuntos() % 3) {
+                    case 1 -> Atributo.PV;
+                    case 2 -> Atributo.RES;
+                    default -> ataque;
+                };
+                heroe.invertir(atributo, 1);
+            }
+            Objeto mejora = null;
+            int mejorDiferencia = 0;
+            for (Oferta oferta : ofertas) {
+                Objeto pieza = oferta.objeto();
+                if (pieza.ranura() == null || oferta.precio() > oro || !pieza.cumpleRequisitos(heroe)) continue;
+                Objeto arma = heroe.getEquipo().get(RanuraEquipo.ARMAS);
+                if (pieza.ranura() == RanuraEquipo.ESCUDO
+                        && (arma.dosManos() || heroe.getEquipo().containsKey(RanuraEquipo.DAGA_SECUNDARIA))) continue;
+                if (pieza.ranura() == RanuraEquipo.ARMAS && (pieza.dosManos() && heroe.getEquipo().containsKey(RanuraEquipo.ESCUDO)
+                        || heroe.getEquipo().containsKey(RanuraEquipo.DAGA_SECUNDARIA)
+                        && pieza.familiaArma() != es.rpgbattlegauntlet.enums.FamiliaArma.DAGA)) continue;
+                var equipada = heroe.getEquipo().get(pieza.ranura());
+                int diferencia = valorParaAsedio(pieza, usaMagia) - valorParaAsedio(equipada, usaMagia);
+                if (diferencia > mejorDiferencia) {
+                    mejora = pieza;
+                    mejorDiferencia = diferencia;
+                }
+            }
+            if (mejora != null) {
+                var piezaComprada = tienda.comprar(mejora.codigo(), null, oro, false, ofertas);
+                oro -= mejora.precioCatalogo();
+                heroe.equipar(piezaComprada);
+            }
+            heroe.revivir(100);
+            heroe.recuperarMagia(heroe.getEstadisticasBase().pmMaximos());
+        }
+    }
+
+    private static int valorParaAsedio(Objeto objeto, boolean usaMagia) {
+        if (objeto == null) return 0;
+        var bonos = objeto.bonificaciones();
+        int ataque = usaMagia ? 2 * bonos.inteligencia() + bonos.potenciaMagica() : 2 * bonos.fuerza() + bonos.critico();
+        return ataque + bonos.defensa() + 2 * bonos.resistencia() + bonos.velocidad() + bonos.esquiva();
     }
 
     private Heroe heroe(UUID idHeroe) {
@@ -349,6 +473,10 @@ public final class Partida {
     }
 
     public synchronized void seleccionarHeroes(List<ClaseHeroe> clases) {
+        seleccionarHeroes(clases, Dificultad.FACIL);
+    }
+
+    public synchronized void seleccionarHeroes(List<ClaseHeroe> clases, Dificultad modo) {
         if (getEstado() != EstadoPartida.SELECCION_PERSONAJES) {
             throw new IllegalStateException("La selección ya ha terminado");
         }
@@ -359,6 +487,9 @@ public final class Partida {
         var clasesDistintas = new HashSet<>(clases);
         if (clasesDistintas.contains(null) || clasesDistintas.size() != TAMANO_EQUIPO) {
             throw new IllegalArgumentException("Debes seleccionar tres clases diferentes");
+        }
+        if (modo != Dificultad.PRUEBAS && clases.stream().anyMatch(ClaseHeroe::soloPruebas)) {
+            throw new IllegalArgumentException("El Forastero solo está disponible en Pruebas");
         }
 
         if (equipo.stream().map(Heroe::getClase).toList().equals(clases)) {

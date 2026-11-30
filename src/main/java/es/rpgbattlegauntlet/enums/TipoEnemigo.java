@@ -6,7 +6,8 @@ public enum TipoEnemigo {
 
     public boolean esDragon() {
         return switch (this) {
-            case DRAGON, GUIVERNO, DRAGON_ESCARCHA, DRAGON_OBSIDIANA, DIOS_DRAGON -> true;
+            case DRAGON, DRACONIANO_CIMITARRA, DRACONIANO_BALLESTA, GUIVERNO,
+                    DRAGON_ESCARCHA, DRAGON_OBSIDIANA, DIOS_DRAGON -> true;
             default -> false;
         };
     }
@@ -16,5 +17,9 @@ public enum TipoEnemigo {
             case DRACONIANO_CIMITARRA, DRACONIANO_BALLESTA, GUIVERNO, DRAGON_ESCARCHA, DRAGON_OBSIDIANA, DIOS_DRAGON -> true;
             default -> false;
         };
+    }
+
+    public boolean inmuneAQuemadura() {
+        return esDragon() && this != GUIVERNO;
     }
 }
