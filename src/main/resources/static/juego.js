@@ -163,7 +163,7 @@ const observarTextosAtaque = new ResizeObserver(entradas => {
 let partida;
 let perfiles = [];
 let fichasBestiario;
-let viendoBestiario = false;
+let paginaMiscelanea = null;
 
 const historiasEnemigos = {
     GOBLIN: 'Los goblins de las galerías marcan sus dagas curvas con una muesca por cada incursión. La hoja curvada les permite cortar los tendones de enemigos más altos y huir antes de que puedan responder.',
@@ -677,7 +677,9 @@ function mostrar() {
     resumen.innerHTML = partida ? `
         ${partida.ronda ? `<span>${dificultades[partida.dificultad] ?? dificultades.FACIL}</span><span>Ronda ${partida.ronda} de ${partida.totalRondas}</span><span>${partida.oroIlimitado ? '∞' : partida.oro} MO</span>` : ''}
         ${boton('Reiniciar', 'reiniciar')}` : '';
-    if (viendoBestiario) {
+    if (paginaMiscelanea === 'conceptos') {
+        mostrarConceptos();
+    } else if (paginaMiscelanea === 'bestiario') {
         mostrarBestiario();
     } else if (!partida) {
         juego.innerHTML = `<section class="inicio">
@@ -764,20 +766,11 @@ function mostrarSeleccion() {
             </article>`;
         }).join('')}
             <article class="tarjeta ficha-seleccion">
-                <h2>Cómo jugar</h2>
-                <details class="detalle-seleccion" data-detalle="guia"${detallesAbiertos.has('guia') ? ' open' : ''}>
-                    <summary><span>Ver conceptos básicos</span><span>Ocultar conceptos básicos</span></summary>
-                    <p><strong>Equipo y turnos.</strong> Elige tres héroes y supera diez rondas en Normal o quince en Difícil, Experto y Pruebas. La velocidad (VEL) decide el orden. En cada turno puedes atacar, usar una habilidad o un objeto, o defenderte.</p>
-                    <p><strong>Vida y concentración.</strong> Los Puntos de Vida (PV) son la salud de nuestro personaje. Con 0 PV, el héroe cae. Los puntos de concentración (PC) se gastan al usar habilidades. La poción roja recupera 80 PV, la verde recupera 50 PC y la azul recupera 50 PV y 30 PC. El ataque básico y Defenderse son gratuitos.</p>
-                    <p><strong>Interceptar.</strong> Therakon puede gastar 4 PC para proteger el próximo golpe que reciba o ponerse en el lugar de un aliado ante un ataque individual. La postura termina al empezar su siguiente turno. Un escudo equipado eleva del 40 % al 65 % la reducción del daño físico al Defenderse y la del daño del golpe interceptado. Al Defenderse, los magos, los sanadores y quienes llevan un escudo mágico reducen también el daño mágico un 40 %.</p>
-                    <p><strong>Daño físico.</strong> La fuerza (FUE) aumenta el daño y la defensa (DEF) lo reduce.</p>
-                    <p><strong>Magia.</strong> La inteligencia (INT) mejora el daño mágico y la curación. La resistencia (RES) reduce el daño mágico. Los ataques mágicos siempre aciertan y carecen de crítico.</p>
-                    <p><strong>Quemadura, Veneno y Escarcha.</strong> Cada estado dura dos turnos del objetivo. La Quemadura quita un 2 % de los PV máximos por turno y reduce la VEL en 4. El Veneno quita un 4 % por turno, o un 2 % si el afectado se defiende o usa una poción o pergamino. Defenderse o Bendición reducen a la mitad la probabilidad de sufrir Quemadura o Veneno. Escarcha añade 4 PC a las habilidades de pago. Un golpe de fuego elimina Escarcha y evita que el objetivo se queme en ese turno.</p>
-                    <p><strong>Esquiva.</strong> Es la probabilidad de evitar un golpe físico por completo. Una prenda como la capucha puede aumentarla. La precisión del arma o del ataque puede reducir la esquiva del objetivo para ese golpe.</p>
-                    <p><strong>Crítico.</strong> Cuando un golpe físico acierta, puede infligir un 50 % más de daño. Cada punto de destreza (DES) aporta un punto porcentual de crítico base. El equipo y el ataque pueden añadir bonos, como los de la daga y su Estocada rápida.</p>
-                    <p><strong>Campamento.</strong> Entre rondas puedes recoger botín, comprar equipo y gastar puntos de nivel. Cada arma concede un ataque propio. La Poción dorada revive a un aliado caído con el 25 % de sus PV máximos.</p>
-                </details>
-                ${boton('Abrir bestiario', 'bestiario')}
+                <h2>Miscelánea</h2>
+                <div class="fila">
+                    ${boton('Conceptos básicos', 'conceptos')}
+                    ${boton('Bestiario', 'bestiario')}
+                </div>
             </article>
         </div>
         <div class="fila"><label>Dificultad <select id="dificultad">${modos.map(codigo =>
@@ -796,8 +789,17 @@ function listaHabilidadesEnemigo(habilidades) {
         · ${habilidad.costePm} PC <small>${escapar(habilidad.descripcion)}</small></li>`).join('')}</ul>`;
 }
 
+function mostrarConceptos() {
+    juego.innerHTML = `<div class="fila">${boton('Volver a la selección', 'cerrar-miscelanea')}</div>`;
+    juego.append(document.querySelector('#guia-conceptos').content.cloneNode(true));
+    const espada = {codigo: 'espada_antigua', familiaArma: 'ESPADA', calidad: 'NORMAL'};
+    juego.querySelector('.ejemplo-iconos').innerHTML = `
+        <span>${iconoAtaque(espada, true)} Espadazo · 0 PC</span>
+        <span>${iconoAtaque(espada, false)} Corte de ultratumba · 4 PC</span>`;
+}
+
 function mostrarBestiario() {
-    juego.innerHTML = `<div class="fila">${boton('Volver a la selección', 'cerrar-bestiario')}</div>
+    juego.innerHTML = `<div class="fila">${boton('Volver a la selección', 'cerrar-miscelanea')}</div>
         <h1>Bestiario</h1>
         <p>PV por dificultad · Normal / Difícil / Experto. El guion indica que el enemigo no aparece en esa dificultad.</p>
         <div class="rejilla seleccion-heroes bestiario">${fichasBestiario.map(({ tipo, base, pvPorDificultad, habilidades, botin, pasivas }) => {
@@ -985,10 +987,10 @@ function iconoObjeto(objeto, calidadIcono = objeto.calidad) {
 
 function iconoAtaque(arma, basico) {
     if (!arma) return '';
-    if (arma.familiaArma === 'HACHA' || arma.codigo === 'espada_pesada') {
-        return iconoObjeto(arma, basico ? 'SIN_CALIDAD' : arma.calidad);
-    }
     if (!basico) return iconoObjeto(arma);
+    if (arma.familiaArma === 'HACHA') {
+        return '<span class="icono-objeto icono-hacha" data-calidad="SIN_CALIDAD" aria-hidden="true">🪓</span>';
+    }
     const ruta = iconosPorFamilia[arma.familiaArma];
     return ruta ? `<img class="icono-objeto" data-calidad="SIN_CALIDAD" src="imagenes/${ruta}?v=consumibles-44" alt="" width="40" height="40">` : '';
 }
@@ -1503,28 +1505,35 @@ document.addEventListener('click', async evento => {
         }
         case 'crear': seleccion = []; dificultadElegida = 'FACIL'; rondaInicial = 1; await operar('crear'); break;
         case 'reiniciar':
-            viendoBestiario = false;
+            paginaMiscelanea = null;
             if (partida.ronda && !window.confirm('¿Empezar una nueva partida? Se perderá el progreso actual.')) break;
             if (await operar('reiniciar')) { seleccion = []; dificultadElegida = 'FACIL'; rondaInicial = 1; mostrar(); }
+            break;
+        case 'conceptos':
+            paginaMiscelanea = 'conceptos';
+            mostrar();
+            juego.querySelector('button[data-accion="cerrar-miscelanea"]').focus();
             break;
         case 'bestiario':
             ocupado = true;
             try {
                 fichasBestiario ??= await api(`${ruta}/bestiario`);
-                viendoBestiario = true;
+                paginaMiscelanea = 'bestiario';
                 mostrar();
-                juego.querySelector('button[data-accion="cerrar-bestiario"]').focus();
+                juego.querySelector('button[data-accion="cerrar-miscelanea"]').focus();
             } catch (error) {
                 informar(error.message);
             } finally {
                 ocupado = false;
             }
             break;
-        case 'cerrar-bestiario':
-            viendoBestiario = false;
+        case 'cerrar-miscelanea': {
+            const paginaAnterior = paginaMiscelanea;
+            paginaMiscelanea = null;
             mostrar();
-            juego.querySelector('button[data-accion="bestiario"]').focus();
+            juego.querySelector(`button[data-accion="${paginaAnterior}"]`)?.focus();
             break;
+        }
         case 'clase':
             if (seleccion.includes(valor)) seleccion = seleccion.filter(clase => clase !== valor);
             else if (seleccion.length < 3) seleccion = [...seleccion, valor];

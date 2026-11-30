@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#171211">
     <title>AETHERION — Las cenizas de Uralia</title>
-    <link rel="stylesheet" href="/estilos.css?v=dialogos-apertura">
-    <script src="/juego.js?v=campamento-azrath" defer></script>
+    <link rel="stylesheet" href="/estilos.css?v=conceptos-basicos">
+    <script src="/juego.js?v=conceptos-basicos" defer></script>
 </head>
 <body>
 <header class="cabecera">
@@ -14,6 +14,94 @@
     <div id="resumen" class="resumen"></div>
 </header>
 <main id="juego" class="marco" aria-busy="false"></main>
+<template id="guia-conceptos">
+    <article class="guia-conceptos">
+        <h1>Conceptos básicos</h1>
+        <nav class="fila" aria-label="Secciones de la guía">
+            <a href="#guia-combate">Combate</a>
+            <a href="#guia-heroes">Héroes</a>
+            <a href="#guia-estados">Estados</a>
+            <a href="#guia-armas">Armas</a>
+            <a href="#guia-objetos">Objetos</a>
+            <a href="#guia-tienda">Tienda</a>
+            <a href="#guia-nivel">Nivel</a>
+        </nav>
+        <section class="panel" id="guia-combate">
+            <h2>Combate y turnos</h2>
+            <p>Elige tres héroes. Normal tiene diez combates. Difícil, Experto y Pruebas tienen quince en la ruta principal. Experto y Pruebas permiten abrir la ruta dracónica con el Pergamino de Dragón. En Pruebas puedes elegir el combate inicial, tienes oro ilimitado y tus habilidades no gastan PC.</p>
+            <p>La Velocidad (VEL) determina el orden de turnos. Selecciona una acción y, si lo requiere, confirma su objetivo. El ataque básico y Defenderse cuestan 0 PC. Al llegar a 0 PV, el combatiente cae. Debajo del orden de turnos puedes desplegar el historial.</p>
+            <dl>
+                <dt>Daño físico</dt><dd>La Fuerza (FUE) aumenta la potencia y la Defensa (DEF) del objetivo reduce el daño. La esquiva puede evitar el golpe. La precisión reduce la esquiva para ese ataque.</dd>
+                <dt>Críticos</dt><dd>Un golpe físico que acierte puede hacer un 50 % más de daño. Cada punto de Destreza (DES) añade un punto porcentual al crítico base. También cuentan los bonos del arma, del equipo y de la habilidad.</dd>
+                <dt>Magia</dt><dd>La Inteligencia (INT) aumenta el daño mágico y la curación. La Resistencia (RES) reduce el daño mágico. Los ataques mágicos no se esquivan y no hacen crítico. El Pulso de vara usa el 100 % de la INT total como potencia y cuesta 0 PC.</dd>
+                <dt>Defenderse</dt><dd>Reduce el daño físico un 40 % hasta tu siguiente turno, o un 65 % con escudo. El mago, la sanadora y los portadores de un escudo mágico también reducen el daño mágico un 40 %.</dd>
+            </dl>
+        </section>
+        <section class="panel" id="guia-heroes">
+            <h2>Habilidades de cada héroe</h2>
+            <dl>
+                <dt>Therakon · Guerrero</dt><dd><strong>Golpe poderoso (5 PC)</strong> inflige daño físico contundente. <strong>Interceptar (4 PC)</strong> cubre el primer golpe que le acierte hasta su próximo turno, tanto si lo atacan a él como si se interpone por un aliado ante un ataque individual. Reduce el daño físico o mágico un 40 %, o un 65 % con escudo. Un golpe esquivado no consume la postura. En área, cada aliado recibe su propio golpe.</dd>
+                <dt>Vaelthar · Mago</dt><dd><strong>Bola de fuego (9 PC)</strong> inflige daño mágico a un enemigo y tiene un 50 % de probabilidad de quemarlo. <strong>Descarga arcana (13 PC)</strong> inflige daño mágico a todos los enemigos vivos.</dd>
+                <dt>Lyra · Arquera</dt><dd><strong>Disparo preciso (4 PC)</strong> reduce la esquiva del objetivo en 25 puntos al calcular el impacto. <strong>Flecha perforante (6 PC)</strong> ignora el 50 % de la DEF y ralentiza durante un turno.</dd>
+                <dt>Dabria · Sanadora</dt><dd><strong>Curación (8 PC)</strong> recupera PV de un aliado vivo, incluida ella misma. <strong>Bendición (6 PC)</strong> reduce el daño que recibe un aliado un 25 % durante dos turnos.</dd>
+                <dt>Lykos · Pícaro</dt><dd><strong>Robar (5 PC)</strong> intenta llevar al inventario un objeto que el enemigo aún conserve. Puedes repetirlo hasta agotar su botín. La probabilidad parte del 20 %, sube dos puntos por DES y suma los bonos de robo del equipo, con un máximo del 90 %. Una probabilidad mayor favorece la calidad del botín robado. <strong>Esquivar (4 PC)</strong> añade 50 puntos de esquiva durante un turno.</dd>
+            </dl>
+        </section>
+        <section class="panel" id="guia-estados">
+            <h2>Estados alterados</h2>
+            <h3>Protección y beneficios</h3>
+            <ul>
+                <li><strong>Defensa, Interceptando, Bendición y Esquiva</strong> aplican las protecciones de las habilidades descritas arriba.</li>
+                <li><strong>Protección divina</strong> reduce un 50 % el daño al grupo durante dos turnos. <strong>Guardia ósea</strong> y <strong>Guardia oscura</strong> reducen un 45 % y un 55 % el daño del enemigo que las usa.</li>
+                <li><strong>Purificado</strong> da inmunidad a Quemadura, Veneno y Escarcha durante dos turnos. Al usar el pergamino de Purificación también se eliminan esos tres estados del objetivo.</li>
+            </ul>
+            <h3>Penalizaciones</h3>
+            <ul>
+                <li><strong>Quemadura</strong> quita un 2 % de los PV máximos por turno y resta 4 VEL durante dos turnos. Con Defensa, Interceptar o Bendición, la probabilidad de sufrir Quemadura o Veneno se reduce a la mitad.</li>
+                <li><strong>Veneno</strong> dura dos turnos. Quita un 4 % de los PV máximos por turno, o un 2 % si el afectado se defiende o usa una poción o un pergamino.</li>
+                <li><strong>Escarcha</strong> dura dos turnos y añade 4 PC a las habilidades que ya cuestan PC. Un ataque de fuego elimina Escarcha e impide sufrir Quemadura ese turno.</li>
+                <li><strong>Ralentización</strong> resta 4 VEL. <strong>Defensa debilitada</strong> resta 5 DEF. La duración depende de la habilidad que las aplique.</li>
+                <li><strong>Coraza agrietada</strong> resta 24 DEF al dragón de obsidiana tras Derrumbe. <strong>Vínculo roto</strong> aumenta un 25 % el daño que recibe el Dios Dragón tras Ruptura del vínculo. Cada apertura dura un turno.</li>
+            </ul>
+            <h3>Preparaciones enemigas</h3>
+            <p>Las preparaciones de Furia animal, Onda rúnica, Incendio de ceniza, Nube ponzoñosa, Aliento glacial, Derrumbe y Ruptura del vínculo anuncian un ataque próximo. Un crítico puede cancelar la preparación de Furia animal. La Marca espectral señala a quién atacará el Verdugo con Sentencia espectral, y Contraataque preparado advierte de una respuesta a un golpe. Regresión elimina los estados de ambos bandos, incluidas las preparaciones.</p>
+        </section>
+        <section class="panel" id="guia-armas">
+            <h2>Armas y equipamiento</h2>
+            <ul>
+                <li><strong>Guerrero</strong> puede llevar espadas de una mano, espadones, dagas, garrotes y hachas.</li>
+                <li><strong>Pícaro</strong> puede llevar espadas de una mano, dagas, garrotes y hachas. Es el único que puede equipar una daga en cada mano.</li>
+                <li><strong>Arquera</strong> puede llevar arcos y ballestas.</li>
+                <li><strong>Mago y sanadora</strong> pueden llevar varas y báculos.</li>
+            </ul>
+            <p>El guerrero y el pícaro pueden usar un escudo con un arma de una mano. La segunda daga del pícaro ocupa esa misma mano y exige una daga como arma principal. Con dos dagas, el ataque básico y el especial golpean con ambas al 75 % del daño habitual por golpe. El especial combina sus efectos y suma los costes de PC.</p>
+            <p>En Equipamiento, elige un héroe y una pieza compatible. La Fuerza y la Inteligencia base determinan los requisitos de equipo. El equipo que sustituyas regresa al inventario. Las calidades modifican las estadísticas y el valor.</p>
+            <h3>Iconos de ataque</h3>
+            <p>El ataque básico muestra el icono de la familia del arma. El especial muestra el del modelo equipado y su calidad. Por ejemplo, con la Espada antigua verás la espada genérica en Espadazo y la Espada antigua en Corte de ultratumba. La misma regla se aplica a las demás familias. El Especial doble muestra la daga principal.</p>
+            <div class="ejemplo-iconos fila" aria-label="Ejemplo con la Espada antigua"></div>
+        </section>
+        <section class="panel" id="guia-objetos">
+            <h2>Pociones y pergaminos</h2>
+            <p>En combate, abre <strong>Objetos</strong>, elige el consumible y confirma el objetivo. Usarlo gasta una acción y 0 PC. En el campamento puedes usar las pociones desde Inventario.</p>
+            <ul>
+                <li><strong>Poción roja</strong> recupera 80 PV. <strong>Poción verde</strong> recupera 50 PC. <strong>Poción azul</strong> recupera 50 PV y 30 PC. Las tres se usan en héroes vivos.</li>
+                <li><strong>Poción dorada</strong> revive a un aliado caído con el 25 % de sus PV máximos.</li>
+                <li><strong>Pergaminos</strong> se usan en combate y el héroe necesita la INT base indicada. Los ofensivos tienen potencia fija y se mitigan con RES y protección. También hay pergaminos de curación, protección, Purificación y Regresión.</li>
+            </ul>
+        </section>
+        <section class="panel" id="guia-tienda">
+            <h2>Tienda y botín</h2>
+            <p>En el campamento inicial y entre combates puedes comprar armas, armaduras, pociones y pergaminos, vender objetos y recomprar los que admitan segunda mano. Elige un héroe para ver el equipo compatible y compararlo con lo que lleva.</p>
+            <p>Tras ganar, recoge el botín en Recompensas antes de avanzar. Los objetos que el pícaro roba entran directamente en el inventario. Las armas de jefe se desbloquean al vencer su encuentro y la tienda dracónica tiene su propio catálogo.</p>
+            <p>Las armas, armaduras, pociones y Proyectil mágico tienen existencias ilimitadas. Otros pergaminos pueden agotarse y algunos se reponen tras dos o tres victorias. En Pruebas, los artículos del catálogo disponibles tienen existencias ilimitadas. En Experto y Pruebas, el Pergamino de Dragón se ofrece tras el combate 14. También está disponible en Pruebas si empiezas directamente contra Azrath.</p>
+        </section>
+        <section class="panel" id="guia-nivel">
+            <h2>Experiencia y niveles</h2>
+            <p>Los héroes que siguen en pie al ganar reciben experiencia. En la pestaña <strong>Nivel</strong> del campamento, elige a un héroe y reparte sus puntos. Cada subida da tres puntos, salvo el nivel 12, que da cinco. Un punto añade 12 PV máximos, 8 PC máximos o una unidad del atributo base que elijas.</p>
+            <p>Al subir, un héroe vivo recupera hasta 30 PV y 20 PC. Si inviertes en PV o PC, el aumento también se añade al recurso actual de un héroe vivo.</p>
+        </section>
+    </article>
+</template>
 <p id="aviso" class="aviso" role="status" hidden></p>
 <noscript>Activa JavaScript para jugar.</noscript>
 </body>

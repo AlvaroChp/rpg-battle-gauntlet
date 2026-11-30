@@ -67,6 +67,21 @@ p { line-height: 1.5; }
 .detalle-seleccion:not([open]) summary span:last-child, .detalle-seleccion[open] summary span:first-child { display: none; }
 .detalle-seleccion summary + p { margin-top: .65rem; }
 .ficha-seleccion button { align-self: start; margin-top: auto; }
+.guia-conceptos { max-inline-size: 72ch; margin-inline: auto; }
+.guia-conceptos > section { margin-block: 1rem; }
+.guia-conceptos nav a { color: var(--oro); }
+.guia-conceptos dt { font-weight: bold; }
+.guia-conceptos dd { margin: .2rem 0 .75rem; }
+.guia-conceptos li + li { margin-top: .45rem; }
+.ejemplo-iconos > span {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .25rem .55rem;
+    border: 1px solid var(--borde);
+    border-radius: 3px;
+}
+.icono-hacha { display: inline-grid; place-items: center; }
 .bestiario h3 { margin: .65rem 0 .25rem; }
 .bestiario h3 + p, .bestiario ul { margin: 0; }
 .bestiario ul { padding-inline-start: 1.25rem; }

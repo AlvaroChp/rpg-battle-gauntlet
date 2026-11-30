@@ -1,4 +1,4 @@
-# RPG Battle Gauntlet
+# AETHERION — Las cenizas de Uralia
 
 Proyecto individual de segundo de DAW para el módulo de DWES. El objetivo es crear un RPG medieval para navegador en el que un equipo de tres héroes supere diez combates por turnos en Normal, o quince en Difícil, Experto y Pruebas, con un dragón como jefe final.
 
@@ -44,7 +44,7 @@ Cada partida empieza en `SELECCION_PERSONAJES` con el equipo vacío. La selecci�
 | Mago | 75 | 100 | 4 | 5 | 18 | 14 | 9 | 3 | 5 % |
 | Arquero | 100 | 30 | 13 | 7 | 5 | 8 | 14 | 15 | 10 % |
 | Sanador | 90 | 90 | 5 | 8 | 15 | 13 | 8 | 3 | 5 % |
-| Pícaro | 85 | 25 | 12 | 6 | 4 | 7 | 17 | 25 | 15 % |
+| Pícaro | 85 | 25 | 12 | 6 | 4 | 7 | 17 | 20 | 15 % |
 
 Los héroes empiezan con los puntos de vida (PV) y los puntos de concentración (PC) completos. El catálogo centraliza los atributos base, que servirán para comprobar requisitos. Las estadísticas base, los modificadores de equipo y los estados temporales se mantienen por separado.
 
@@ -74,9 +74,15 @@ Cada ciclo ordena a los participantes vivos por velocidad efectiva descendente. 
 | Sanador | Curación · 8 PC | Bendición · 6 PC |
 | Pícaro | Robar · 5 PC | Esquivar · 4 PC |
 
-El ataque básico y Defenderse son gratuitos y consumen una acción. Defenderse reduce el daño un 40 % durante un turno, o un 65 % con un escudo equipado. Interceptar protege al guerrero del primer golpe que le acierte antes de su próximo turno, incluso si el enemigo lo ataca directamente. Reduce el daño físico o mágico de ese golpe un 40 % sin escudo o un 65 % con escudo. Si el guerrero esquiva, conserva la postura. Si el golpe acierta, la postura se consume y la probabilidad de que ese golpe le cause quemadura o veneno se reduce a la mitad. Si el enemigo apunta a un aliado con un ataque individual, el guerrero se interpone y recibe el golpe en su lugar. En ataques de área, cada aliado recibe su propio golpe. Bendición aplica un 25 % a un aliado durante dos turnos. Esquivar concede 50 puntos porcentuales de esquiva durante un turno. Flecha perforante resta 4 de velocidad durante un turno al alcanzar al objetivo. Disparo preciso resta hasta 25 puntos porcentuales de esquiva en su tirada. Robar tiene una probabilidad de éxito del 20 % más dos puntos porcentuales por punto de destreza, con un tope del 90 %. Cada robo exitoso añade un objeto al inventario. Puedes repetir Robar contra el mismo enemigo hasta agotar sus objetos. Si derrotas al enemigo, solo puede soltar objetos que aún conserve. El dragón puede ser objetivo de Robar y lleva el Pergamino de Dragón. El pergamino requiere 22 INT base y derrota al dragón de un solo golpe.
+El ataque básico y Defenderse son gratuitos y consumen una acción. Defenderse reduce el daño un 40 % durante un turno, o un 65 % con un escudo equipado. Interceptar protege al guerrero del primer golpe que le acierte antes de su próximo turno, incluso si el enemigo lo ataca directamente. Reduce el daño físico o mágico de ese golpe un 40 % sin escudo o un 65 % con escudo. Si el guerrero esquiva, conserva la postura. Si el golpe acierta, la postura se consume y la probabilidad de que ese golpe le cause quemadura o veneno se reduce a la mitad. Si el enemigo apunta a un aliado con un ataque individual, el guerrero se interpone y recibe el golpe en su lugar. En ataques de área, cada aliado recibe su propio golpe. Bendición aplica un 25 % a un aliado durante dos turnos. Esquivar concede 50 puntos porcentuales de esquiva durante un turno. Flecha perforante resta 4 de velocidad durante un turno al alcanzar al objetivo. Disparo preciso resta hasta 25 puntos porcentuales de esquiva en su tirada. Robar tiene una probabilidad de éxito del 20 % más dos puntos porcentuales por punto de destreza, más los bonos de robo del equipo, con un tope del 90 %. Una probabilidad mayor favorece la calidad del botín robado. Cada robo exitoso añade un objeto al inventario. Puedes repetir Robar contra el mismo enemigo hasta agotar sus objetos. Si derrotas al enemigo, solo puede soltar objetos que aún conserve. El dragón puede ser objetivo de Robar y lleva el Pergamino de Dragón. El pergamino requiere 22 INT base. Usarlo contra Azrath en Experto o Pruebas abre la ruta dracónica.
 
 El historial registra una entrada por objetivo afectado, con daño o curación efectiva, esquiva y crítico. Los consumibles que recuperan PC también registran la concentración recuperada.
+
+### Estados alterados
+
+- **Protecciones.** Defensa, Interceptando, Bendición y Esquiva proceden de las habilidades de los héroes. Protección divina reduce el daño del grupo un 50 % durante dos turnos. Guardia ósea y Guardia oscura reducen un 45 % y un 55 % el daño recibido. Purificado protege de Veneno, Quemadura y Escarcha durante dos turnos.
+- **Penalizaciones.** Quemadura, Veneno y Escarcha duran dos turnos. Quemadura quita un 2 % de PV máximos y resta 4 VEL. Veneno quita un 4 % de PV máximos, o un 2 % si el afectado se defiende o usa un consumible. Escarcha añade 4 PC a las habilidades de pago. El fuego elimina Escarcha e impide la Quemadura durante ese turno. Ralentización resta 4 VEL y Defensa debilitada resta 5 DEF. Coraza agrietada resta 24 DEF y Vínculo roto aumenta el daño recibido un 25 %.
+- **Preparaciones.** Furia animal, Onda rúnica, Incendio de ceniza, Nube ponzoñosa, Aliento glacial, Derrumbe y Ruptura del vínculo anuncian ataques. La Marca espectral señala al objetivo de Sentencia espectral. Contraataque preparado advierte de una respuesta. Regresión elimina los estados temporales de ambos bandos.
 
 ## Fase 4 · Enemigos e IA
 
@@ -146,9 +152,9 @@ Cada ronda crea enemigos nuevos con sus estadísticas de catálogo. Los héroes 
 
 `CatalogoObjetos` describe el catálogo fijo y los objetos iniciales. Cada unidad adquirida o equipada tiene su propio UUID. En el campamento inicial y entre combates se puede intercambiar equipo entre los héroes a través del inventario común. El objeto sustituido vuelve al inventario. Las armas equipadas solo se pueden sustituir por otra arma compatible. Las armaduras se pueden desequipar. El inventario no tiene límite de espacio.
 
-Cada héroe tiene seis ranuras para **arma, torso, guantes, botas, cabeza y escudo**. Las armaduras, túnicas y ropas van en torso. Las capuchas y yelmos van en cabeza. Las cinco ranuras de protección comparten el apartado **Armaduras** de la tienda. Sus bonificaciones se suman y las demás ranuras permanecen al cambiar una pieza. La FUE y la INT **base** determinan si se cumplen los requisitos de atributos de una pieza. Guerrero y pícaro pueden usar espadas, dagas y garrotes. Mago y sanadora pueden usar varas. La arquera puede usar arcos y ballestas. Las túnicas añaden potencia mágica al daño y a la curación. Las armaduras pesadas aplican su penalización a la velocidad efectiva. La armadura pesada de la tienda y del botín requiere 16 FUE base en todas sus calidades. La armadura pesada básica del guerrero requiere 15 FUE base. Las habilidades de clase siguen disponibles al cambiar de arma.
+Cada héroe tiene seis ranuras para **arma, torso, guantes, botas, cabeza y escudo**. Las armaduras, túnicas y ropas van en torso. Las capuchas y yelmos van en cabeza. Las cinco ranuras de protección comparten el apartado **Armaduras** de la tienda. Sus bonificaciones se suman y las demás ranuras permanecen al cambiar una pieza. La FUE y la INT **base** determinan si se cumplen los requisitos de atributos de una pieza. El guerrero y el pícaro pueden usar espadas de una mano, dagas, garrotes y hachas. Los espadones son exclusivos del guerrero. El mago y la sanadora pueden usar varas y báculos, y la arquera puede usar arcos y ballestas. Las túnicas añaden potencia mágica al daño y a la curación. Las armaduras pesadas aplican su penalización a la velocidad efectiva. La armadura pesada de la tienda y del botín requiere 16 FUE base en todas sus calidades. La armadura pesada básica del guerrero requiere 15 FUE base. Las habilidades de clase siguen disponibles al cambiar de arma.
 
-El escudo es exclusivo de guerrero y pícaro y exige tener equipada un arma de una mano. Arcos, ballestas, varas, garrotes, espadas pesadas y espadas malditas son de dos manos en todas sus calidades. Si se equipa una de ellas, el escudo y el arma anterior regresan al inventario. Los escudos siguen otorgando un 65 % de reducción con Defenderse o Interceptar.
+El escudo es exclusivo de guerrero y pícaro y exige tener equipada un arma de una mano. Arcos, ballestas, varas, garrotes, hachas y espadones son de dos manos en todas sus calidades. Solo el pícaro puede llevar una daga en cada mano. La segunda daga comparte la ranura con el escudo y requiere una daga principal. El ataque básico y el especial golpean con las dos al 75 % del daño de cada una. El especial combina sus efectos y suma sus costes de PC. Si se equipa una de ellas, el escudo y el arma anterior regresan al inventario. Los escudos siguen otorgando un 65 % de reducción con Defenderse o Interceptar.
 
 | Pieza | Bonificaciones normales | Precio o procedencia |
 | --- | --- | --- |
@@ -156,6 +162,7 @@ El escudo es exclusivo de guerrero y pícaro y exige tener equipada un arma de u
 | Túnica de cazador | +4 DEF | Equipo inicial de la Arquera, requiere 8 FUE base |
 | Calzado ligero básico | +1 DEF y +5 puntos porcentuales de esquiva | Equipo inicial de la Arquera y el Pícaro o botín de Goblin |
 | Botas Aladas | +2 DEF, +5 VEL y +12 puntos porcentuales de esquiva | Tienda, 280 MO |
+| Botas | +2 DEF | Equipo inicial del Mago y la Sanadora |
 | Botas reforzadas | +4 DEF | 130 MO o botín |
 | Botas pesadas básicas | +6 DEF | Equipo inicial del Guerrero o botín de Ogro |
 | Casco reforzado | +3 DEF y +1 RES | 190 MO |
@@ -174,9 +181,9 @@ El escudo es exclusivo de guerrero y pícaro y exige tener equipada un arma de u
 | Clase | Arma inicial | Torso inicial | Accesorios iniciales | Aporte al grupo |
 | --- | --- | --- | --- | --- |
 | Guerrero | Espada básica | Armadura pesada básica | Guantes de cuero y botas pesadas básicas | Poción roja |
-| Mago | Vara Kryptoi | Túnica de mago | Sombrero de mago | Proyectil mágico |
+| Mago | Vara Kryptoi | Túnica de mago | Sombrero de mago y Botas | Proyectil mágico |
 | Arquera | Arco corto | Túnica de cazador | Capucha de cazador y calzado ligero | Poción azul |
-| Sanadora | Báculo de clérigo | Túnica de clérigo | Capucha de clérigo | Cura grupal |
+| Sanadora | Báculo de clérigo | Túnica de clérigo | Capucha de clérigo y Botas | Cura grupal |
 | Pícaro | Dos dagas | Túnica de ladrón | Capucha de ladrón y calzado ligero | Poción verde |
 
 Cada tipo de arma concede su propio ataque. Sus tres calidades comparten el ataque y modifican las bonificaciones del arma.
@@ -267,12 +274,12 @@ Las siguientes piezas se consiguen como botín o mediante Robar. Los consumibles
 | Vara de osario | +10 INT, dos manos, Descarga fúnebre por 7 PC | 18 INT | 200 MO |
 | Capucha funeraria | +1 DEF y +2 RES | — | 75 MO |
 | Coraza rúnica | +13 DEF y −4 VEL | 20 FUE | 220 MO |
-| Hacha espectral | +11 FUE, dos manos y Sentencia espectral por 6 PC. Filo fantasma ignora la DEF y la RES para todo el daño directo del portador, incluidos los pergaminos ofensivos | 18 FUE | 210 MO |
+| Hacha espectral | +11 FUE, dos manos y Sentencia espectral por 6 PC. Filo fantasma ignora la DEF y la RES con los ataques de esta hacha | 18 FUE | 210 MO |
 | Yelmo espectral | +2 DEF y +2 puntos porcentuales de esquiva | 14 FUE | 105 MO |
 
 ## Fase 8 · Tienda y economía
 
-La tienda abre en el campamento inicial y entre combates. Tiene cuatro apartados de compra y una pestaña **Vender** que muestra todo el inventario. El equipo inicial se puede vender y queda fuera del catálogo y de la recompra. Las armas de los jefes se desbloquean al ganar su encuentro. La tienda dracónica tiene su propio catálogo. El Pergamino de Dragón se ofrece por 800 MO después del combate 14 en las dificultades que habilitan esa oferta.
+La tienda abre en el campamento inicial y entre combates. Tiene cuatro apartados de compra y una pestaña **Vender** que muestra todo el inventario. El equipo inicial se puede vender y queda fuera del catálogo y de la recompra. Las armas de los jefes se desbloquean al ganar su encuentro. La tienda dracónica tiene su propio catálogo. El Pergamino de Dragón se ofrece por 800 MO después del combate 14 en Experto y Pruebas. También se ofrece en el campamento inicial de Pruebas si eliges directamente el combate 15 contra Azrath.
 
 Las armas, armaduras, pociones y Proyectil mágico tienen existencias ilimitadas. Fuera de Pruebas, la tienda ofrece una unidad de cada otro pergamino. Cura, Cura mayor, Llamarada, Ventisca y Purificación se reponen tras dos victorias desde la compra. Cura grupal, Protección divina, Tormenta eléctrica y Regresión se reponen tras tres. Cura total, Meteorito y Pergamino de Dragón se ofrecen una vez por partida. Los artículos de segunda mano se recompran por unidad y conservan su UUID, variante, estadísticas y precio de recompra.
 
@@ -354,11 +361,11 @@ Ejemplo de cuerpo para seleccionar el equipo tras crear una partida con versión
 
 ## Fase 12 · Interfaz web
 
-La portada permite crear una partida y seleccionar tres clases. En combate se muestran los dos bandos, barras de PV y PC, actor actual, orden pendiente, estados, acciones con objetivos válidos e historial. El campamento contiene Recompensas, Inventario, Equipamiento, Tienda y Nivel. La tienda compara con la ranura equipada del héroe elegido. Victoria y derrota permiten reiniciar. Al recargar, el navegador recupera el progreso si el servidor sigue ejecutándose.
+La portada de AETHERION incluye la historia de Uralia y permite crear una partida. En la selección de tres héroes, **Miscelánea** abre **Conceptos básicos** o **Bestiario**. La guía explica el combate, las habilidades de los héroes, los estados, la compatibilidad de armas, los objetos, la tienda y las subidas de nivel. En combate se muestran los dos bandos, barras de PV y PC, actor actual, orden pendiente, estados, acciones con objetivos válidos e historial. El botón del ataque básico muestra el icono general de la familia. El botón del especial muestra el modelo equipado y su calidad, como la espada genérica de Espadazo y la Espada antigua de Corte de ultratumba. Con dos dagas, el especial muestra la daga principal. El campamento contiene Recompensas, Inventario, Equipamiento, Tienda y Nivel. La tienda compara con la ranura equipada del héroe elegido. Victoria y derrota permiten reiniciar. Al recargar, el navegador recupera el progreso si el servidor sigue ejecutándose.
 
 Antes del primer combate se puede escoger Pruebas, Normal, Difícil o Experto. Normal está seleccionada por defecto y usa el equilibrio original. En Difícil los enemigos tienen ×1,25 PV e infligen ×1,50 de daño. En Experto tienen ×1,30 PV e infligen ×2,00 de daño. En Pruebas todos los enemigos tienen 1 PV y la partida tiene oro ilimitado. Todo el catálogo fijo tiene existencias ilimitadas, incluidos los pergaminos. Cada artículo de segunda mano se recompra por unidad. La dificultad se conserva durante toda la partida.
 
-Los archivos `index.html`, `estilos.css` y `juego.js` se sirven desde `src/main/resources/static`. Se usan símbolos provisionales y estilos locales sin imágenes externas ni frameworks. El cliente usa `fetch` para obtener el estado y enviar las decisiones del jugador. El backend calcula todos los resultados y valida las operaciones.
+Los archivos `index.html`, `estilos.css` y `juego.js` se sirven desde `src/main/resources/static`. La interfaz usa sprites y estilos locales, sin frameworks. El cliente usa `fetch` para obtener el estado y enviar las decisiones del jugador. El backend calcula todos los resultados y valida las operaciones.
 
 ## Fase 13 · Pruebas y equilibrio
 
