@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: aetherion-gauntlet
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /
