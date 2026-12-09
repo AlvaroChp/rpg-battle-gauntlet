@@ -21,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Random;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 
@@ -49,7 +50,7 @@ public final class Partida {
     private final Map<Heroe, EstadisticasBase> atributosAntesDelAsedio = new LinkedHashMap<>();
 
     public Partida() {
-        this(RandomGenerator.getDefault());
+        this(new Random());
     }
 
     public Partida(RandomGenerator azar) {
@@ -61,7 +62,7 @@ public final class Partida {
     }
 
     public static Partida iniciarDevoradorDeReyes() {
-        return iniciarDevoradorDeReyes(RandomGenerator.getDefault());
+        return iniciarDevoradorDeReyes(new Random());
     }
 
     static Partida iniciarDevoradorDeReyes(RandomGenerator azar) {
