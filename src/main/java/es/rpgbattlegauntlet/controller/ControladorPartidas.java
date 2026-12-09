@@ -38,7 +38,7 @@ public class ControladorPartidas {
         this.gestor = gestor;
     }
 
-    public record Perfil(ClaseHeroe clase, EstadisticasBase base, List<Objeto> equipoInicial, Objeto regaloInicial, boolean soloPruebas) {}
+    public record Perfil(ClaseHeroe clase, EstadisticasBase base, List<Objeto> equipoInicial, Objeto regaloInicial, boolean secreta) {}
     public record PasivaEnemigo(String nombre, String descripcion) {}
     public record FichaEnemigo(TipoEnemigo tipo, EstadisticasBase base, Map<Dificultad, Integer> pvPorDificultad, List<Habilidad> habilidades,
                                GeneradorBotin.BotinPosible botin, int penetracionFiloFantasma, List<PasivaEnemigo> pasivas) {}
@@ -95,7 +95,7 @@ public class ControladorPartidas {
     public List<Perfil> clases() {
         return Arrays.stream(ClaseHeroe.values())
                 .map(clase -> new Perfil(clase, CatalogoHeroes.crearHeroe(clase).getEstadisticasBase(),
-                        CatalogoObjetos.inicial(clase), CatalogoObjetos.regaloInicial(clase), clase.soloPruebas())).toList();
+                        CatalogoObjetos.inicial(clase), CatalogoObjetos.regaloInicial(clase), clase.esSecreta())).toList();
     }
 
     @PostMapping

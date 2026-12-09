@@ -3,6 +3,8 @@ package es.rpgbattlegauntlet;
 import com.fasterxml.jackson.databind.JsonNode;
 import es.rpgbattlegauntlet.enums.Dificultad;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
@@ -205,6 +207,35 @@ class ApiPartidasTest {
         assertEquals(1, partida.path("enemigos").size());
         assertEquals("DRAGON", partida.path("enemigos").get(0).path("tipo").asText());
         assertEquals(1, partida.path("enemigos").get(0).path("pv").asInt());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Dificultad.class, names = {"FACIL", "DIFICIL", "EXPERTO"})
+    void gabrielRequiereKonamiEnLaPartidaActual(Dificultad dificultad) {
+        var alta = cliente.postForEntity("/api/partidas", null, JsonNode.class);
+        String ruta = alta.getHeaders().getLocation().getPath();
+        var clases = List.of("FORASTERO", "GUERRERO", "MAGO");
+        assertFalse(alta.getBody().path("gabrielDesbloqueado").asBoolean());
+        assertEquals(HttpStatus.BAD_REQUEST, cliente.postForEntity(ruta + "/seleccion",
+                Map.of("version", 0, "clases", clases, "dificultad", dificultad), JsonNode.class).getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, cliente.postForEntity(ruta + "/desbloquear-gabriel",
+                Map.of("version", 0, "teclas", List.of("ArrowUp", "b", "a")), JsonNode.class).getStatusCode());
+
+        var teclas = List.of("ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown",
+                "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a");
+        var desbloqueada = cliente.postForObject(ruta + "/desbloquear-gabriel",
+                Map.of("version", 0, "teclas", teclas), JsonNode.class);
+        assertTrue(desbloqueada.path("gabrielDesbloqueado").asBoolean());
+        assertTrue(cliente.getForObject(ruta, JsonNode.class).path("gabrielDesbloqueado").asBoolean());
+
+        cliente.postForObject(ruta + "/seleccion",
+                Map.of("version", 1, "clases", clases, "dificultad", dificultad), JsonNode.class);
+        var combate = cliente.postForObject(ruta + "/iniciar",
+                Map.of("version", 2, "dificultad", dificultad), JsonNode.class);
+        assertEquals("COMBATE", combate.path("estado").asText());
+        assertEquals("FORASTERO", combate.path("heroes").get(0).path("tipo").asText());
+        var nueva = cliente.postForObject(ruta + "/reiniciar", Map.of("version", 3), JsonNode.class);
+        assertFalse(nueva.path("gabrielDesbloqueado").asBoolean());
     }
 
     @Test

@@ -28,6 +28,8 @@ public final class Partida {
 
     private static final int TAMANO_EQUIPO = 3;
     private static final int PRIMER_ASEDIO_CON_ATRIBUTOS_COMPLETOS = 5;
+    private static final List<String> CODIGO_KONAMI = List.of(
+            "ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a");
 
     private final UUID id = UUID.randomUUID();
     private final RandomGenerator azar;
@@ -43,6 +45,7 @@ public final class Partida {
     private Dificultad dificultad = Dificultad.FACIL;
     private boolean reinoDraconico;
     private boolean devoradorDeReyes;
+    private boolean gabrielDesbloqueado;
     private final Map<Heroe, EstadisticasBase> atributosAntesDelAsedio = new LinkedHashMap<>();
 
     public Partida() {
@@ -64,7 +67,7 @@ public final class Partida {
     static Partida iniciarDevoradorDeReyes(RandomGenerator azar) {
         var partida = new Partida(azar);
         var clases = new ArrayList<>(List.of(ClaseHeroe.values()));
-        clases.removeIf(ClaseHeroe::soloPruebas);
+        clases.removeIf(ClaseHeroe::esSecreta);
         java.util.Collections.shuffle(clases, partida.azar);
         partida.seleccionarHeroes(clases.subList(0, TAMANO_EQUIPO));
         partida.devoradorDeReyes = true;
@@ -151,9 +154,7 @@ public final class Partida {
             throw new IllegalStateException("Solo puedes iniciar el combate con un equipo completo en selección");
         }
         Objects.requireNonNull(modo);
-        if (modo != Dificultad.PRUEBAS && equipo.stream().anyMatch(heroe -> heroe.getClase().soloPruebas())) {
-            throw new IllegalArgumentException("El Forastero solo está disponible en Pruebas");
-        }
+        validarClasesSecretas(modo, equipo.stream().map(Heroe::getClase).toList());
         if (rondaInicial < 1 || rondaInicial > CatalogoEncuentros.totalRondasReinoDraconico()
                 || rondaInicial != 1 && modo != Dificultad.PRUEBAS) {
             throw new IllegalArgumentException("Solo puedes elegir un combate inicial del 1 al 20 en modo Pruebas");
@@ -472,6 +473,26 @@ public final class Partida {
         return equipo;
     }
 
+    public boolean isGabrielDesbloqueado() {
+        return gabrielDesbloqueado;
+    }
+
+    public synchronized void desbloquearGabriel(List<String> teclas) {
+        if (getEstado() != EstadoPartida.SELECCION_PERSONAJES) {
+            throw new IllegalStateException("Solo puedes desbloquear a Gabriel durante la selección de héroes");
+        }
+        if (!CODIGO_KONAMI.equals(teclas)) {
+            throw new IllegalArgumentException("Código Konami incorrecto");
+        }
+        gabrielDesbloqueado = true;
+    }
+
+    private void validarClasesSecretas(Dificultad modo, List<ClaseHeroe> clases) {
+        if (modo != Dificultad.PRUEBAS && !gabrielDesbloqueado && clases.stream().anyMatch(ClaseHeroe::esSecreta)) {
+            throw new IllegalArgumentException("Gabriel requiere el código Konami fuera de Pruebas");
+        }
+    }
+
     public synchronized void seleccionarHeroes(List<ClaseHeroe> clases) {
         seleccionarHeroes(clases, Dificultad.FACIL);
     }
@@ -488,9 +509,7 @@ public final class Partida {
         if (clasesDistintas.contains(null) || clasesDistintas.size() != TAMANO_EQUIPO) {
             throw new IllegalArgumentException("Debes seleccionar tres clases diferentes");
         }
-        if (modo != Dificultad.PRUEBAS && clases.stream().anyMatch(ClaseHeroe::soloPruebas)) {
-            throw new IllegalArgumentException("El Forastero solo está disponible en Pruebas");
-        }
+        validarClasesSecretas(modo, clases);
 
         if (equipo.stream().map(Heroe::getClase).toList().equals(clases)) {
             return;

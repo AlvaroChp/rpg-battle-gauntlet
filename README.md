@@ -2,6 +2,17 @@
 
 Proyecto individual de segundo de DAW para el módulo de DWES. AETHERION es un RPG por turnos para navegador. En la campaña, elige tres héroes y supera diez combates en Normal o quince en Difícil, Experto y Pruebas. Experto y Pruebas permiten abrir la ruta dracónica con el Pergamino de Dragón.
 
+## Arranque rápido
+
+Desde la raíz del repositorio, con JDK 21 e Internet para la primera ejecución, ejecuta `.\mvnw.cmd spring-boot:run` en PowerShell o `./mvnw spring-boot:run` en Linux y macOS. Abre [el juego en localhost](http://localhost:8080).
+
+## Prueba los dos modos en dos minutos
+
+1. En **Nueva partida**, elige **Pruebas** y selecciona Guerrero, Arquero y Sanador. Entra en el campamento y pulsa **Iniciar combate**. Los enemigos tienen 1 PV en esta dificultad, así que puedes ganar enseguida y explorar las recompensas.
+2. Para probar **Devorador de Reyes** sin abandonar la campaña, abre el juego en una ventana privada. Pulsa **Devorador de Reyes** en la portada y, cuando llegue el turno de Azrath, elige una acción para enfrentarte al grupo de héroes.
+
+![Portada de AETHERION con los botones Nueva partida y Devorador de Reyes](docs/aetherion-portada.png)
+
 ## Devorador de Reyes
 
 Este modo se abre junto a **Nueva partida** en la portada. Controlas a Azrath y te enfrentas a tres héroes elegidos al azar al empezar. La IA controla a los héroes. Tras cada derrota, los mismos tres ganan experiencia y oro, invierten sus puntos de nivel y compran mejoras compatibles con lo que pueden pagar. Ambos bandos recuperan sus PV y PC al empezar la revancha.
@@ -10,7 +21,7 @@ En los cuatro primeros asedios, los héroes combaten con el 20 %, 40 %, 60 % y 8
 
 ## Fase 1 · Preparación del proyecto
 
-La base usa Java 21, Spring Boot 3.5.16, Spring MVC y JUnit 5. El Maven Wrapper fija Maven 3.9.12 y descarga esa versión en la primera ejecución. Para descargar Maven y las dependencias hace falta conexión a Internet. La lógica se ejecutará en Java. El cliente HTML, CSS y JavaScript se comunicará con el servidor mediante una API REST y las partidas se almacenarán inicialmente en memoria.
+La base usa Java 21, Spring Boot 3.5.16, Spring MVC y JUnit 5. El Maven Wrapper fija Maven 3.9.12 y descarga esa versión en la primera ejecución. La lógica se ejecuta en Java. El cliente HTML, CSS y JavaScript se comunica con el servidor mediante una API REST y las partidas se almacenan en memoria.
 
 ## Compilar y ejecutar
 
@@ -57,7 +68,14 @@ Los héroes empiezan con los puntos de vida (PV) y los puntos de concentración 
 
 ### Gabriel, el Forastero
 
-Gabriel es un agente de las fuerzas especiales de Sylen que llegó a Aetherion desde Mirandaris. Actualmente se puede elegir solo en **Pruebas**. Empieza con el rifle y el uniforme equipados y el sable en el inventario. Sus tres piezas son exclusivas, tienen fondo negro y carecen de variantes de calidad.
+Gabriel es un agente de las fuerzas especiales de Sylen que llegó a Aetherion desde Mirandaris. Empieza con el rifle y el uniforme equipados y el sable en el inventario. Sus tres piezas son exclusivas, tienen fondo negro y carecen de variantes de calidad.
+
+<details>
+<summary>Spoiler sobre Gabriel</summary>
+
+En **Normal**, **Difícil** y **Experto**, pulsa **↑ ↑ ↓ ↓ ← → ← → B A** en la pantalla **Elige a tus héroes**. El código Konami revela su ficha para el intento actual. En **Pruebas**, Gabriel aparece directamente.
+
+</details>
 
 | Equipo | Bonificaciones y ataque |
 | --- | --- |
@@ -173,7 +191,7 @@ Cada ronda crea enemigos nuevos con sus estadísticas de catálogo. Los héroes 
 
 `CatalogoObjetos` describe el catálogo fijo y los objetos iniciales. Cada unidad adquirida o equipada tiene su propio UUID. En el campamento inicial y entre combates se puede intercambiar equipo entre los héroes a través del inventario común. El objeto sustituido vuelve al inventario. Las armas equipadas solo se pueden sustituir por otra arma compatible. Las armaduras se pueden desequipar. El inventario no tiene límite de espacio.
 
-Cada héroe tiene seis ranuras para **arma, torso, guantes, botas, cabeza y escudo**. Las armaduras, túnicas y ropas van en torso. Las capuchas y yelmos van en cabeza. Las cinco ranuras de protección comparten el apartado **Armaduras** de la tienda. Sus bonificaciones se suman y las demás ranuras permanecen al cambiar una pieza. La FUE y la INT **base** determinan si se cumplen los requisitos de atributos de una pieza. El guerrero y el pícaro pueden usar espadas de una mano, dagas, garrotes y hachas. Los espadones son exclusivos del guerrero. El mago y la sanadora pueden usar varas y báculos, y la arquera puede usar arcos y ballestas. Las túnicas añaden potencia mágica al daño y a la curación. Las armaduras pesadas aplican su penalización a la velocidad efectiva. La armadura pesada de la tienda y del botín requiere 16 FUE base en todas sus calidades. La armadura pesada básica del guerrero requiere 15 FUE base. Las habilidades de clase siguen disponibles al cambiar de arma.
+Cada héroe tiene seis ranuras para **arma, torso, guantes, botas, cabeza y escudo**. Las armaduras, túnicas y ropas van en torso. Las capuchas y yelmos van en cabeza. Las cinco ranuras de protección comparten el apartado **Armaduras** de la tienda. Sus bonificaciones se suman y las demás ranuras permanecen al cambiar una pieza. La FUE y la INT **base** determinan si se cumplen los requisitos de atributos de una pieza. El guerrero y el pícaro pueden usar espadas de una mano, dagas, garrotes y hachas. Los espadones son exclusivos del guerrero. El mago y la sanadora pueden usar varas y báculos, y la arquera puede usar arcos y ballestas. Las túnicas añaden potencia mágica al daño y a la curación. Las armaduras pesadas aplican su penalización a la velocidad efectiva. La armadura pesada de la tienda y del botín requiere 16 FUE base en todas sus calidades. La armadura pesada inicial del guerrero requiere 15 FUE base. Las habilidades de clase siguen disponibles al cambiar de arma.
 
 El escudo es exclusivo de guerrero y pícaro y exige tener equipada un arma de una mano. Arcos, ballestas, varas, garrotes, hachas y espadones son de dos manos en todas sus calidades. Solo el pícaro puede llevar una daga en cada mano. La segunda daga comparte la ranura con el escudo y requiere una daga principal. El ataque básico y el especial golpean con las dos al 75 % del daño de cada una. El especial combina sus efectos y suma sus costes de PC. Si se equipa una de ellas, el escudo y el arma anterior regresan al inventario. Los escudos siguen otorgando un 65 % de reducción con Defenderse o Interceptar.
 
@@ -181,11 +199,11 @@ El escudo es exclusivo de guerrero y pícaro y exige tener equipada un arma de u
 | --- | --- | --- |
 | Capucha de cazador | +1 DEF y +2 puntos porcentuales de esquiva | Equipo inicial de la Arquera o botín de Goblin |
 | Túnica de cazador | +4 DEF | Equipo inicial de la Arquera, requiere 8 FUE base |
-| Calzado ligero básico | +1 DEF y +5 puntos porcentuales de esquiva | Equipo inicial de la Arquera y el Pícaro o botín de Goblin |
+| Calzado ligero | +1 DEF y +5 puntos porcentuales de esquiva | Equipo inicial de la Arquera y el Pícaro o botín de Goblin |
 | Botas Aladas | +2 DEF, +5 VEL y +12 puntos porcentuales de esquiva | Tienda, 280 MO |
 | Botas | +2 DEF | Equipo inicial del Mago y la Sanadora |
 | Botas reforzadas | +4 DEF | 130 MO o botín |
-| Botas pesadas básicas | +6 DEF | Equipo inicial del Guerrero o botín de Ogro |
+| Botas pesadas | +6 DEF | Equipo inicial del Guerrero o botín de Ogro |
 | Casco reforzado | +3 DEF y +1 RES | 190 MO |
 | Casco oscuro | +3 DEF y +2 RES | Botín |
 | Escudo | +2 DEF y mejora de Defenderse e Interceptar | Botín |
@@ -201,7 +219,7 @@ El escudo es exclusivo de guerrero y pícaro y exige tener equipada un arma de u
 
 | Clase | Arma inicial | Torso inicial | Accesorios iniciales | Aporte al grupo |
 | --- | --- | --- | --- | --- |
-| Guerrero | Espada básica | Armadura pesada básica | Guantes de cuero y botas pesadas básicas | Poción roja |
+| Guerrero | Espada | Armadura pesada | Guantes de cuero y botas pesadas | Poción roja |
 | Mago | Vara Kryptoi | Túnica de mago | Sombrero de mago y Botas | Proyectil mágico |
 | Arquera | Arco corto | Túnica de cazador | Capucha de cazador y calzado ligero | Poción azul |
 | Sanadora | Báculo de clérigo | Túnica de clérigo | Capucha de clérigo y Botas | Cura grupal |
@@ -215,7 +233,7 @@ Cada tipo de arma concede su propio ataque. Sus tres calidades comparten el ataq
 | Daga de duelo | Puntada traicionera | 5 PC, potencia física +8, precisión +10 y crítico +20 puntos porcentuales |
 | Daga curva | Corte al tendón | 4 PC, potencia física +7 y −4 VEL durante un turno si acierta |
 | Daga ritual | Sangría ritual | 5 PC, potencia física +8 y recupera como PV la mitad del daño efectivamente infligido, redondeada hacia abajo |
-| Espada básica | Corte amplio | 4 PC, potencia física +10 y precisión +10 puntos porcentuales |
+| Espada | Corte amplio | 4 PC, potencia física +10 y precisión +10 puntos porcentuales |
 | Espadón de acero | Tajo certero | 4 PC, potencia física +12 y precisión +30 puntos porcentuales |
 | Espadón pesado | Tajo demoledor | 6 PC, potencia física +16 y 30 % de penetración |
 | Espada del esqueleto | Corte de ultratumba | 4 PC, potencia física +11 y ralentización durante un turno |
@@ -258,12 +276,12 @@ Para los enemigos de la siguiente tabla se hace una tirada independiente. Si la 
 | Verdugo espectral | 65 % | Hacha espectral 40 %, yelmo espectral 35 %, Cura mayor 25 % |
 | Dragón | 0 % | — |
 
-Estos enemigos del reino dracónico entregan todos los objetos de su fila al vencerlos, incluso si Lykos ya les robó algo. Cada pieza de equipo tira su calidad por separado. La Ballesta dracónica siempre es Superior.
+Estos enemigos del reino dracónico entregan todos los objetos de su fila al vencerlos, incluso si Lykos ya les robó algo. Cada pieza de equipo tira su calidad por separado. La ballesta de los draconianos siempre es Superior.
 
 | Enemigo | Botín garantizado |
 | --- | --- |
 | Draconiano con cimitarra | Cimitarra dracónica |
-| Draconiano con ballesta | Ballesta dracónica |
+| Draconiano con ballesta | Ballesta Superior |
 | Guiverno | Aguijón de los Riscos |
 | Vorgath | Ventisca, Cetro del Invierno y Armadura de escarcha |
 | Vitrion | Espadón de obsidiana y Armadura de obsidiana |
@@ -274,7 +292,7 @@ En un robo exitoso, cada cuatro puntos porcentuales de probabilidad de robo tras
 
 | Calidad | Probabilidad | Multiplicador | Venta sobre el valor base | Recompra sobre el valor base |
 | --- | ---: | ---: | ---: | ---: |
-| Desgastada | 35 % | 0,75 | 30 % | 60 % |
+| Inferior | 35 % | 0,75 | 30 % | 60 % |
 | Normal | 50 % | 1,00 | 50 % | 100 % |
 | Superior | 15 % | 1,25 | 75 % | 150 % |
 
@@ -361,7 +379,7 @@ Envía la `version` de la última vista con cada operación. El servidor valida 
 
 | Operación | Campos JSON además de `version` |
 | --- | --- |
-| `seleccion` | `clases`, lista de tres códigos distintos, y `dificultad` con valor `PRUEBAS` si se elige al Forastero |
+| `seleccion` | `clases`, lista de tres códigos distintos, y `dificultad` |
 | `preparar` | Abre el campamento inicial. Recibe `dificultad` y, en Pruebas, la `ronda` inicial. |
 | `iniciar` | `dificultad` opcional (`PRUEBAS`, `FACIL`, `DIFICIL` o `EXPERTO`). El valor por defecto es `FACIL`, que se muestra como Normal. |
 | `accion` | `turno`, `actor`, `habilidad` y `objetivo` cuando sea individual |
@@ -389,7 +407,7 @@ Antes del primer combate se puede escoger Pruebas, Normal, Difícil o Experto. N
 
 Los archivos `index.html`, `estilos.css` y `juego.js` se sirven desde `src/main/resources/static`. La interfaz usa sprites y estilos locales, sin frameworks. El cliente usa `fetch` para obtener el estado y enviar las decisiones del jugador. El backend calcula todos los resultados y valida las operaciones.
 
-En el campamento, Inventario y Equipamiento abren con **Todos** en el selector de héroe. Esa vista muestra también los objetos que nadie puede equipar. Elige un héroe para consultar sus ranuras o equipar una pieza. En el campamento inicial, **Iniciar combate** está a la derecha de las pestañas.
+En el campamento, **Inventario** muestra pociones y pergaminos. Pulsa **Usar** en una poción para elegir al destinatario y ver sus PV y PC actuales y máximos. Los pergaminos se usan en combate. **Equipamiento** abre con **Todos** y muestra también las piezas que nadie puede equipar. Elige un héroe para consultar sus ranuras o equipar una pieza. En el campamento inicial, **Iniciar combate** está a la derecha de las pestañas.
 
 ## Fase 13 · Pruebas y equilibrio
 
@@ -397,8 +415,10 @@ Ejecuta `./mvnw clean verify` para compilar, probar y empaquetar el JAR en `targ
 
 JUnit cubre la campaña y Devorador de Reyes, además de la selección, las estadísticas, los turnos, las fórmulas, la IA, las recompensas, el inventario, el equipo, el botín, la tienda y la API. Las pruebas de reglas inyectan el azar para controlar los resultados.
 
-El [informe de 90 expediciones con Gabriel](work/archivo-de-pruebas/gabriel-experto/resultados.csv) compara el rifle, el sable y un grupo de control en la ruta dracónica de Experto. El simulador recoge botín, compra equipo y usa tres semillas para cada pareja de compañeros. La prueba permitió iniciar Experto con Gabriel en una copia temporal de `Partida`. La disponibilidad del Forastero en el juego sigue limitada a Pruebas.
+El [informe de 90 expediciones con Gabriel](work/archivo-de-pruebas/gabriel-experto/resultados.csv) compara el rifle, el sable y un grupo de control en la ruta dracónica de Experto. El simulador recoge botín, compra equipo y usa tres semillas para cada pareja de compañeros.
 
 `CampanaTest` reproduce 30 partidas con semillas 0 a 29 y un equipo de arquero, sanador y guerrero. La estrategia mejora el arma del arquero y del guerrero, invierte en PV y usa pociones, curación y pergaminos de tienda para el tramo final. Ignora todo el botín. Las 30 ejecuciones prueban que esa estrategia puede completar la campaña con las reglas y recursos de tienda. Probar otras composiciones y estrategias permitiría medir un equilibrio más amplio.
 
-También se verificó el JAR en Chrome. El recorrido creó una partida, eligió héroes, ganó el primer combate, visitó los cuatro apartados de la tienda, compró una poción y asignó un punto de atributo. Después recargó la página, comprobó el diseño a 360 px, avanzó a la ronda 2 y reinició la partida. El resultado de la compilación final fue de 71 pruebas sin fallos ni errores.
+La suite se ejecutó con `mvnw.cmd verify` y registró 260 pruebas sin fallos, errores ni omisiones.
+
+En una comprobación manual anterior del JAR en Chrome se creó una partida, se eligieron héroes, se ganó el primer combate, se visitaron los cuatro apartados de la tienda, se compró una poción y se asignó un punto de atributo. Después se recargó la página, se comprobó el diseño a 360 px, se avanzó a la ronda 2 y se reinició la partida.

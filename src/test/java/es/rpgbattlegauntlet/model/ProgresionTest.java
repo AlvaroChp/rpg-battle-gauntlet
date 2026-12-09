@@ -51,7 +51,7 @@ class ProgresionTest {
         var mago = partida.getEquipo().getLast();
         assertEquals(19, guerrero.getEstadisticasBase().fuerza() + guerrero.getBonificaciones().fuerza());
         assertEquals("escudo", guerrero.getEquipo().get(RanuraEquipo.ESCUDO).codigo());
-        assertEquals("Botas pesadas básicas", guerrero.getEquipo().get(RanuraEquipo.BOTAS).nombre());
+        assertEquals("Botas pesadas", guerrero.getEquipo().get(RanuraEquipo.BOTAS).nombre());
         assertFalse(guerrero.getEquipo().containsKey(RanuraEquipo.GUANTES));
         assertEquals(31, guerrero.getDefensaEfectiva());
         assertEquals(3, guerrero.getVelocidadEfectiva());
@@ -539,20 +539,20 @@ class ProgresionTest {
     void tiradasSeparanProbabilidadTipoYCalidad() {
         assertTrue(GeneradorBotin.tirar(GOBLIN, azar(35)).isEmpty());
         var daga = GeneradorBotin.tirar(GOBLIN, azar(34, 24, 34)).orElseThrow();
-        assertEquals("Daga curva astillada", daga.nombre());
+        assertEquals("Daga curva Inferior", daga.nombre());
         assertEquals(INFERIOR, daga.calidad());
         assertEquals(35, daga.precioVenta());
         assertEquals(69, daga.precioRecompra());
-        assertEquals("Daga curva afilada", GeneradorBotin.tirar(GOBLIN, azar(34, 25, 85)).orElseThrow().nombre());
-        assertEquals("Daga curva astillada", GeneradorBotin.tirar(GOBLIN, azar(34, 44, 34)).orElseThrow().nombre());
-        assertEquals("Calzado ligero gastado", GeneradorBotin.tirar(GOBLIN, azar(34, 90, 34)).orElseThrow().nombre());
-        assertEquals("Calzado ligero de buena factura", GeneradorBotin.tirar(GOBLIN, azar(34, 95, 85)).orElseThrow().nombre());
-        assertEquals("Botas reforzadas templadas", GeneradorBotin.tirar(OGRO, azar(64, 80, 85)).orElseThrow().nombre());
+        assertEquals("Daga curva Superior", GeneradorBotin.tirar(GOBLIN, azar(34, 25, 85)).orElseThrow().nombre());
+        assertEquals("Daga curva Inferior", GeneradorBotin.tirar(GOBLIN, azar(34, 44, 34)).orElseThrow().nombre());
+        assertEquals("Calzado ligero Inferior", GeneradorBotin.tirar(GOBLIN, azar(34, 90, 34)).orElseThrow().nombre());
+        assertEquals("Calzado ligero Superior", GeneradorBotin.tirar(GOBLIN, azar(34, 95, 85)).orElseThrow().nombre());
+        assertEquals("Botas reforzadas Superior", GeneradorBotin.tirar(OGRO, azar(64, 80, 85)).orElseThrow().nombre());
         var botasPesadas = GeneradorBotin.tirar(OGRO, azar(64, 90, 85)).orElseThrow();
-        assertEquals("Botas pesadas templadas", botasPesadas.nombre());
+        assertEquals("Botas pesadas Superior", botasPesadas.nombre());
         assertEquals(8, botasPesadas.bonificaciones().defensa());
         assertTrue(GeneradorBotin.tirar(GOBLIN_ARQUERO, azar(40)).isEmpty());
-        assertEquals("Arco goblin reforzado", GeneradorBotin.tirar(GOBLIN_ARQUERO, azar(39, 74, 85)).orElseThrow().nombre());
+        assertEquals("Arco goblin Superior", GeneradorBotin.tirar(GOBLIN_ARQUERO, azar(39, 74, 85)).orElseThrow().nombre());
         assertEquals("daga_curva", GeneradorBotin.tirar(GOBLIN_ARQUERO, azar(39, 75, 35)).orElseThrow().codigo());
         var capucha = GeneradorBotin.tirar(GOBLIN, azar(0, 45, 35)).orElseThrow();
         assertEquals(NORMAL, capucha.calidad());
@@ -560,8 +560,8 @@ class ProgresionTest {
         assertEquals(SUPERIOR, oscura.calidad());
         assertEquals(-5, oscura.bonificaciones().velocidad());
         assertEquals(20, oscura.fuerzaMinima());
-        assertEquals("Bastón de chamán ritual", GeneradorBotin.tirar(CHAMAN, azar(49, 29, 85)).orElseThrow().nombre());
-        assertEquals("Túnica de chamán ritual", GeneradorBotin.tirar(CHAMAN, azar(49, 30, 85)).orElseThrow().nombre());
+        assertEquals("Bastón de chamán Superior", GeneradorBotin.tirar(CHAMAN, azar(49, 29, 85)).orElseThrow().nombre());
+        assertEquals("Túnica de chamán Superior", GeneradorBotin.tirar(CHAMAN, azar(49, 30, 85)).orElseThrow().nombre());
         assertEquals("tunica_chaman", GeneradorBotin.elegirBotinRobado(CHAMAN, azar(59, 35), 75, Set.of()).codigo());
         var proyectil = GeneradorBotin.tirar(CHAMAN, azar(49, 60)).orElseThrow();
         var comprado = CatalogoObjetos.tienda().stream()
@@ -579,7 +579,7 @@ class ProgresionTest {
     void botinDraconicoUsaLaBallestaSuperiorYVentiscaAplicaEscarcha() {
         for (var tipo : List.of(DRACONIANO_CIMITARRA, DRACONIANO_BALLESTA)) {
             var robado = GeneradorBotin.elegirBotinRobado(tipo, azar(50), 75, Set.of());
-            assertEquals("Ballesta dracónica", robado.nombre());
+            assertEquals("Ballesta Superior", robado.nombre());
             assertEquals(SUPERIOR, robado.calidad());
         }
         var botinVorgath = GeneradorBotin.alVencer(DRAGON_ESCARCHA, Set.of(), azar(34, 85));

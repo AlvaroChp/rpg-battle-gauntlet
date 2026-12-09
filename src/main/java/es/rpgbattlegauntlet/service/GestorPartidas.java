@@ -74,6 +74,7 @@ public class GestorPartidas {
                     return partida.esDevoradorDeReyes() ? crearDevoradorDeReyes() : crear();
                 }
                 case "seleccion" -> partida.seleccionarHeroes(peticion.clases(), peticion.dificultad());
+                case "desbloquear-gabriel" -> partida.desbloquearGabriel(peticion.teclas());
                 case "preparar" -> partida.prepararCampamento(Objects.requireNonNullElse(peticion.dificultad(), Dificultad.FACIL),
                         peticion.ronda() == 0 ? 1 : peticion.ronda());
                 case "iniciar" -> partida.iniciarCombate(Objects.requireNonNullElse(peticion.dificultad(), Dificultad.FACIL),

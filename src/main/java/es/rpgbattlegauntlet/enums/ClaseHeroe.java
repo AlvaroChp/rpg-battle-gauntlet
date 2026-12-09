@@ -8,7 +8,7 @@ public enum ClaseHeroe {
     PICARO,
     FORASTERO;
 
-    public boolean soloPruebas() {
+    public boolean esSecreta() {
         return this == FORASTERO;
     }
 }

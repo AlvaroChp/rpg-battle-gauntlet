@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class EquipamientoTest {
 
     @Test
-    void elForasteroSoloEstaEnPruebasYAlternaSusDosArmasExclusivas() {
+    void elForasteroSePuedeElegirSinCodigoEnPruebasYAlternaSusDosArmasExclusivas() {
         var partida = new Partida(new Random(0));
         var clases = List.of(FORASTERO, GUERRERO, MAGO);
         assertThrows(IllegalArgumentException.class, () -> partida.seleccionarHeroes(clases));

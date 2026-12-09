@@ -14,7 +14,6 @@ const nombres = {
     GUIVERNO: 'Guiverno', DRAGON_ESCARCHA: 'Vorgath', DRAGON_OBSIDIANA: 'Vitrion',
     DIOS_DRAGON: 'Dios Dragón',
     ARMAS: 'Armas', ARMADURAS: 'Armaduras', POCIONES: 'Pociones', PERGAMINOS: 'Pergaminos',
-    NORMAL: 'Normal', INFERIOR: 'Desgastada', SUPERIOR: 'Superior',
     DEFENSA: 'Defensa', INTERCEPTANDO: 'Listo para interceptar', BENDICION: 'Bendición', EVASION: 'Esquiva',
     RALENTIZACION: 'Ralentización', ENVENENADO: 'Veneno', QUEMADO: 'Quemadura', DEFENSA_DEBILITADA: 'Defensa debilitada',
     ESCARCHA: 'Escarcha · +4 PC', CORAZA_AGRIETADA: 'Coraza agrietada', VINCULO_ROTO: 'Vínculo roto',
@@ -216,6 +215,7 @@ let eligiendoDificultad = false;
 let panel = 'recompensas';
 let categoria = 'ARMAS';
 const categoriasInventario = { inventario: 'TODOS', equipo: 'TODOS' };
+let pocionAbierta;
 let todosLosHeroes = true;
 let heroeElegido;
 let accionElegida;
@@ -223,6 +223,9 @@ let objetosAbiertos = false;
 let heroesQueSubieron = [];
 let ocupado = false;
 let tiempoAviso;
+const codigoKonami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+let teclasKonami = [];
+let partidaKonami;
 
 function escapar(valor) {
     return String(valor ?? '').replace(/[&<>"']/g, signo => ({
@@ -269,6 +272,7 @@ function actualizar(nueva) {
         heroesQueSubieron = nueva.heroes.filter(heroe => heroe.nivel > nivelesPrevios.get(heroe.id));
     }
     if (nueva.id !== partida?.id || nueva.estado !== partida?.estado) {
+        pocionAbierta = null;
         panel = nueva.estado === 'CAMPAMENTO_INICIAL' ? 'estado' : 'recompensas';
         if (nueva.estado === 'CAMPAMENTO_INICIAL' && nueva.dificultad === 'PRUEBAS' && nueva.ronda === 15
             && nueva.tienda.some(({objeto}) => objeto.codigo === 'pergamino_requiem_dragon')) {
@@ -792,7 +796,7 @@ function mostrarSeleccion() {
                 }).join('')}</select></label>` : ''}
         </div>
         <p class="ayuda">${seleccion.length} de 3 clases seleccionadas</p>
-        <div class="rejilla seleccion-heroes">${perfiles.filter(perfil => !perfil.soloPruebas || dificultadElegida === 'PRUEBAS')
+        <div class="rejilla seleccion-heroes">${perfiles.filter(perfil => !perfil.secreta || dificultadElegida === 'PRUEBAS' || partida.gabrielDesbloqueado)
             .map(({clase, base, equipoInicial, regaloInicial}) => {
             const { titulo, parrafos } = biografias[clase];
             const equipoAgrupado = new Map();
@@ -916,7 +920,7 @@ function mostrarEstados(figura, estados) {
     retrato.append(grupo);
 }
 
-function luchador(datos, enCampamento = false) {
+function luchador(datos, { enCampamento = false, mostrarEquipo = enCampamento } = {}) {
     const turnoActual = !enCampamento && partida.orden[0] === datos.id;
     const indicarTurno = turnoActual && datos.pv > 0;
     const sprite = spriteCombatiente(datos);
@@ -937,7 +941,7 @@ function luchador(datos, enCampamento = false) {
             ${enCampamento ? `<small>Nivel ${datos.nivel}</small>` : ''}
             ${barra('PV', datos.pv, datos.base.pvMaximos)}${barra('PC', datos.pm, datos.base.pmMaximos, 'magia')}
             ${enCampamento ? `<small>${datos.pv > 0 ? 'En pie' : 'Fuera de combate'}</small>` : ''}
-            ${enCampamento ? `<dl class="equipo-estado">
+            ${mostrarEquipo ? `<dl class="equipo-estado">
                 ${Object.entries(ranurasEquipo).filter(([ranura]) => ranura !== 'DAGA_SECUNDARIA').map(([ranura, etiqueta]) => {
                     const izquierda = datos.tipo === 'PICARO' && ranura === 'ESCUDO';
                     const pieza = izquierda ? datos.equipo.DAGA_SECUNDARIA ?? datos.equipo.ESCUDO : datos.equipo[ranura];
@@ -1356,7 +1360,6 @@ function describirEfectosDeEquipo(objeto) {
 }
 
 function articulo(objeto, controles, detalle = '', cantidad = 1, { desplegable = false } = {}) {
-    const calidad = objeto.calidad;
     const clases = objeto.clasesCompatibles?.map(nombre).join(', ') || 'Todos';
     const ranura = ranurasEquipo[objeto.ranura];
     const familia = objeto.familiaArma === 'ESPADA' && objeto.dosManos ? 'Espadón' : familiasArma[objeto.familiaArma];
@@ -1372,7 +1375,6 @@ function articulo(objeto, controles, detalle = '', cantidad = 1, { desplegable =
     const descripcionHabilidad = objeto.habilidad && `<small>${escapar(objeto.habilidad.descripcion)}</small>`;
     const informacion = `
         ${objeto.ranura ? `<small>${escapar(clases)}</small>` : ''}
-        ${calidad ? `<small>Calidad: ${escapar(nombre(calidad))}</small>` : ''}
         ${tipoEquipo ? `<small>${tipoEquipo}${objeto.dosManos && objeto.familiaArma !== 'VARA' ? ' · Dos manos' : ''}</small>` : ''}
         ${objeto.fijo ? '<small>Equipamiento fijo</small>' : ''}
         ${descripcion ? `<small>${descripcion}</small>` : ''}
@@ -1405,7 +1407,7 @@ function comparacion(objeto, heroe) {
 
 function mostrarCampamento() {
     const inicial = partida.estado === 'CAMPAMENTO_INICIAL';
-    const permiteTodos = panel === 'inventario' || panel === 'equipo';
+    const permiteTodos = panel === 'equipo';
     const vistaDeGrupo = permiteTodos && todosLosHeroes;
     const heroe = partida.heroes.find(jugador => jugador.id === heroeElegido) ?? partida.heroes[0];
     heroeElegido = heroe.id;
@@ -1423,7 +1425,7 @@ function mostrarCampamento() {
             || heroe.base.fuerza >= objeto.fuerzaMinima && heroe.base.inteligencia >= objeto.inteligenciaMinima;
     };
     const mostrarObjeto = objeto => !objeto.ranura || equipoCompatible(objeto);
-    const pestanasCategorias = (activa, enTienda = false) => `<div class="pestanas">${(enTienda ? categorias : ['TODOS', ...categorias]).map(apartado =>
+    const pestanasCategorias = (activa, enTienda = false, apartados = categorias) => `<div class="pestanas">${(enTienda ? apartados : ['TODOS', ...apartados]).map(apartado =>
         boton(apartado === 'TODOS' ? 'Todos' : nombre(apartado), 'categoria', apartado, `aria-pressed="${activa === apartado}"`)).join('')}
         ${enTienda ? boton('Vender', 'categoria', 'VENDER', `aria-pressed="${activa === 'VENDER'}"`) : ''}</div>`;
     const controlesEquipar = objeto => {
@@ -1437,28 +1439,33 @@ function mostrarCampamento() {
                 ? '<small>La daga secundaria volverá al inventario.</small>' : '');
         return { botones, avisos };
     };
-    const listadoInventario = activa => {
-        const objetos = partida.inventario.filter(objeto => activa === 'TODOS' || objeto.categoria === activa);
-        return `${pestanasCategorias(activa)}<div class="rejilla">${agruparConsumibles(objetos).map(({ objeto, cantidad }) => {
-            if (vistaDeGrupo) return articulo(objeto, '', '', cantidad);
-            let control = '';
-            let detalle = '';
-            if (objeto.ranura) {
-                if (equipoCompatible(objeto)) {
-                    const { botones, avisos } = controlesEquipar(objeto);
-                    control = botones + avisos;
-                    detalle = comparacion(objeto, heroe);
-                } else {
-                    detalle = '<small>Este héroe no puede equiparlo.</small>';
-                }
-            } else if (objeto.categoria === 'POCIONES') {
-                const revitaliza = objeto.efecto.tipo === 'REVITALIZACION';
-                const objetivoValido = puedeRecibirPocion(heroe, objeto.efecto);
-                control = boton(revitaliza ? 'Revivir a este héroe' : 'Usar en este héroe', 'pocion', objeto.id,
-                    objetivoValido ? '' : 'disabled');
-            }
-            return articulo(objeto, control, detalle, cantidad);
-        }).join('') || '<p class="ayuda">No hay objetos de esta categoría en el inventario.</p>'}</div>`;
+    const listadoInventario = (activa, apartados, ficha) => {
+        const objetos = partida.inventario.filter(objeto =>
+            apartados.includes(objeto.categoria) && (activa === 'TODOS' || objeto.categoria === activa));
+        return `${pestanasCategorias(activa, false, apartados)}<div class="rejilla-objetos">${agruparConsumibles(objetos).map(({ objeto, cantidad }) =>
+            ficha(objeto, cantidad)
+        ).join('') || '<p class="ayuda">No hay objetos de esta categoría en el inventario.</p>'}</div>`;
+    };
+    const listadoEquipo = () => listadoInventario(categoriasInventario.equipo, ['ARMAS', 'ARMADURAS'], objeto => {
+        if (vistaDeGrupo) return articulo(objeto, '');
+        if (!equipoCompatible(objeto)) return articulo(objeto, '', '<small>Este héroe no puede equiparlo.</small>');
+        const { botones, avisos } = controlesEquipar(objeto);
+        return articulo(objeto, botones + avisos, comparacion(objeto, heroe));
+    });
+    const fichaConsumible = (objeto, cantidad) => {
+        if (objeto.categoria !== 'POCIONES') return articulo(objeto, '', '', cantidad);
+        const abierta = pocionAbierta === objeto.id;
+        const destinos = partida.heroes.filter(jugador => puedeRecibirPocion(jugador, objeto.efecto));
+        const usar = boton('Usar', 'elegir-pocion', objeto.id,
+            `aria-expanded="${abierta}" ${destinos.length ? '' : 'disabled'}`);
+        const objetivos = abierta && destinos.length ? `<div class="objetivos-accion objetivos-pocion" role="group" aria-label="Objetivos">
+            ${destinos.map(jugador => `<button type="button" class="objetivo-pocion" data-accion="pocion"
+                data-valor="${escapar(jugador.id)}" data-objeto="${escapar(objeto.id)}">
+                <span>${escapar(nombre(jugador.tipo))}</span>
+                ${objeto.efecto.cantidad > 0 ? `<small>${jugador.pv}/${jugador.base.pvMaximos} PV</small>` : ''}
+                ${objeto.efecto.magia > 0 ? `<small>${jugador.pm}/${jugador.base.pmMaximos} PC</small>` : ''}
+            </button>`).join('')}</div>` : '';
+        return articulo(objeto, usar + objetivos, '', cantidad);
     };
     let contenido;
     if (panel === 'recompensas') {
@@ -1480,15 +1487,15 @@ function mostrarCampamento() {
             </details>
             ${heroesQueSubieron.length ? `<p role="status"><strong>${heroesQueSubieron.map(jugador =>
                 `${nombre(jugador.tipo)} sube al nivel ${jugador.nivel}`).join(' · ')}</strong></p>` : ''}
-            <h3>Botín</h3><div class="rejilla">${agruparConsumibles(partida.botin)
+            <h3>Botín</h3><div class="rejilla-objetos">${agruparConsumibles(partida.botin)
                 .map(({ objeto, cantidad }) => articulo(objeto, boton('Recoger', 'recoger', objeto.id), '', cantidad)).join('')
                 || '<p class="ayuda">No queda botín por recoger.</p>'}</div>`;
     } else if (panel === 'estado') {
-        contenido = `<div class="rejilla estado-equipo">${partida.heroes.map(heroe => luchador(heroe, true)).join('')}</div>`;
+        contenido = `<div class="rejilla estado-equipo">${partida.heroes.map(heroe => luchador(heroe, { enCampamento: true })).join('')}</div>`;
     } else if (panel === 'inventario') {
-        contenido = listadoInventario(categoriasInventario.inventario);
+        contenido = `<h2>Inventario</h2>${listadoInventario(categoriasInventario.inventario, ['POCIONES', 'PERGAMINOS'], fichaConsumible)}`;
     } else if (panel === 'equipo' && vistaDeGrupo) {
-        contenido = listadoInventario(categoriasInventario.equipo);
+        contenido = listadoEquipo();
     } else if (panel === 'equipo') {
         const posiciones = (heroe.tipo === 'FORASTERO' ? ['ARMAS', 'ARMADURAS']
             : ['CABEZA', 'ARMAS', 'ARMADURAS', 'GUANTES', 'ESCUDO', 'BOTAS'])
@@ -1504,9 +1511,7 @@ function mostrarCampamento() {
                     : `<article class="tarjeta"><h3>${izquierda ? 'Mano izquierda' : ranurasEquipo[ranura]}</h3><small>${ranura !== 'ESCUDO' ? 'Ranura vacía'
                         : heroe.equipo.ARMAS?.dosManos ? 'Ocupada por un arma de dos manos' : 'Ranura vacía'}</small></article>`}
             </div>`;
-        }).join('')}</div>
-            <h3 class="fila">Objetos del inventario</h3>
-            ${listadoInventario(categoriasInventario.equipo)}`;
+        }).join('')}</div>`;
     } else if (panel === 'tienda') {
         const vendiendo = categoria === 'VENDER';
         const articulos = vendiendo
@@ -1523,7 +1528,7 @@ function mostrarCampamento() {
             }).join('');
         const sinArticulos = vendiendo ? 'No tienes objetos para vender.' : 'No hay artículos de esta categoría para este héroe.';
         contenido = `<h2>${partida.ronda > 15 ? 'Tienda dracónica' : 'Tienda'}</h2>${vendiendo ? '' : selector}${pestanasCategorias(categoria, true)}
-            <div class="rejilla">${articulos || `<p class="ayuda">${sinArticulos}</p>`}</div>`;
+            <div class="rejilla-objetos">${articulos || `<p class="ayuda">${sinArticulos}</p>`}</div>`;
     } else {
         contenido = `<h2>Subida de nivel</h2>${selector}
             <p>Nivel ${heroe.nivel} · ${heroe.experiencia}/${heroe.experienciaSiguiente} EXP · ${heroe.puntos} puntos disponibles</p>
@@ -1537,9 +1542,11 @@ function mostrarCampamento() {
         const titulo = `<h2>${paneles[panel]}</h2>`;
         contenido = vistaDeGrupo ? titulo + selector + contenido : `${titulo}
             <div class="campamento-con-ficha">
-                <div class="columna-heroe">${selector}${luchador(heroe, true)}</div>
+                <div class="columna-heroe">${selector}${luchador(heroe, { enCampamento: true, mostrarEquipo: false })}</div>
                 <div class="contenido-heroe">${contenido}</div>
-            </div>`;
+            </div>
+            <h3 class="fila">Objetos del inventario</h3>
+            ${listadoEquipo()}`;
     }
     juego.innerHTML = `<div class="pestanas pestanas-campamento">${Object.entries(paneles)
         .filter(([clave]) => (clave !== 'tienda' || partida.tienda.length) && (clave !== 'recompensas' || !inicial))
@@ -1660,6 +1667,7 @@ document.addEventListener('click', async evento => {
             break;
         case 'panel':
             panel = valor;
+            pocionAbierta = null;
             if (panel === 'inventario' || panel === 'equipo') {
                 todosLosHeroes = true;
                 categoriasInventario[panel] = 'TODOS';
@@ -1670,6 +1678,7 @@ document.addEventListener('click', async evento => {
             mostrar();
             break;
         case 'categoria':
+            pocionAbierta = null;
             if (panel === 'inventario' || panel === 'equipo') categoriasInventario[panel] = valor;
             else categoria = valor;
             mostrar();
@@ -1681,10 +1690,16 @@ document.addEventListener('click', async evento => {
         case 'comprar': await operarTransaccion(boton, 'comprar', { codigo: valor }); break;
         case 'recomprar': await operarTransaccion(boton, 'comprar', { objeto: valor }); break;
         case 'vender': await operarTransaccion(boton, 'vender', { objeto: valor }); break;
+        case 'elegir-pocion':
+            pocionAbierta = pocionAbierta === valor ? null : valor;
+            mostrarCampamento();
+            juego.querySelector(`button[data-accion="elegir-pocion"][data-valor="${valor}"]`)?.focus();
+            break;
         case 'pocion': {
-            const objetivo = partida.heroes.find(heroe => heroe.id === heroeElegido);
+            const objetivo = partida.heroes.find(heroe => heroe.id === valor);
             const usuario = objetivo.pv > 0 ? objetivo : partida.heroes.find(heroe => heroe.pv > 0);
-            await operar('consumir', { actor: usuario.id, objetivo: objetivo.id, objeto: valor }, boton);
+            pocionAbierta = null;
+            await operar('consumir', { actor: usuario.id, objetivo: objetivo.id, objeto: boton.dataset.objeto }, boton);
             break;
         }
         case 'atributo':
@@ -1706,15 +1721,47 @@ juego.addEventListener('change', evento => {
         rondaInicial = Number(evento.target.value);
         localStorage.setItem(`${clave}-ronda-inicial`, String(rondaInicial));
     } else if (evento.target.id === 'heroe') {
-        if (panel === 'inventario' || panel === 'equipo') todosLosHeroes = evento.target.value === 'TODOS';
+        if (panel === 'equipo') todosLosHeroes = evento.target.value === 'TODOS';
         if (evento.target.value !== 'TODOS') heroeElegido = evento.target.value;
         mostrarCampamento();
         juego.querySelector('#heroe').focus();
     }
 });
 
+document.addEventListener('keydown', async evento => {
+    if (ocupado || paginaMiscelanea || partida?.estado !== 'SELECCION_PERSONAJES'
+        || partida.gabrielDesbloqueado || dificultadElegida === 'PRUEBAS') return;
+    if (evento.repeat || evento.ctrlKey || evento.altKey || evento.metaKey) return;
+    if (partidaKonami !== partida.id) {
+        partidaKonami = partida.id;
+        teclasKonami = [];
+    }
+
+    const tecla = evento.key.length === 1 ? evento.key.toLowerCase() : evento.key;
+    teclasKonami.push(tecla);
+    if (teclasKonami.length > codigoKonami.length) teclasKonami.shift();
+    if (teclasKonami.length !== codigoKonami.length || !codigoKonami.every((paso, i) => paso === teclasKonami[i])) return;
+
+    evento.preventDefault();
+    const teclas = teclasKonami;
+    teclasKonami = [];
+    if (await operar('desbloquear-gabriel', { teclas })) {
+        informar('Gabriel, el Forastero, se ha unido a la selección.');
+        juego.querySelector('button[data-accion="clase"][data-valor="FORASTERO"]')?.focus();
+    }
+});
+
 juego.addEventListener('keydown', evento => {
-    if (ocupado || evento.key !== 'Escape' || !evento.target.closest('.menu-acciones')) return;
+    if (ocupado || evento.key !== 'Escape') return;
+    if (pocionAbierta && evento.target.closest('.articulo')?.querySelector('.objetivos-pocion')) {
+        evento.preventDefault();
+        const objeto = pocionAbierta;
+        pocionAbierta = null;
+        mostrarCampamento();
+        juego.querySelector(`button[data-accion="elegir-pocion"][data-valor="${objeto}"]`)?.focus();
+        return;
+    }
+    if (!evento.target.closest('.menu-acciones')) return;
     if (!accionElegida && !objetosAbiertos) return;
     evento.preventDefault();
     const anterior = accionElegida;
